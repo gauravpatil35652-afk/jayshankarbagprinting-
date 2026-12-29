@@ -1,9 +1,9 @@
 // EDIT YOUR DETAILS HERE (used on every page)
 const BUSINESS = {
-  whatsapp: "",   // country code + number, digits only, e.g. 91XXXXXXXXXX
-  phone: "[Add phone number]",
-  address: "[Add shop address]",
-  hours: "[Add working hours]"
+  whatsapp: "918010096795",   // country code + number, digits only, e.g. 91XXXXXXXXXX
+  phone: "+91 80100 96795",
+  address: "G-16, MIDC, Ahilyanagar",
+  hours: "Open 24 hours"
 };
 
 document.querySelectorAll("[data-info]").forEach(el => {
