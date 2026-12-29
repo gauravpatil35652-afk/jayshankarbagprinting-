@@ -4,29 +4,49 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bag Details | Jay Shankar Bag Printing</title>
 <meta name="description" content="Explore custom printed non-woven bag details and request a quote.">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Bag Printing</span></a>
 <button id="menu" aria-expanded="false" aria-controls="nav" type="button">Menu</button>
 <nav id="nav"><a href="index.html">Home</a><a href="products.html" aria-current="page">Shop</a><a href="printing.html">Printing</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="cart.html">Cart (<span class="count">0</span>)</a></nav></div></header>
 <main>
-<section class="pagehead"><div class="wrap"><p><a href="products.html">Shop</a> / Bag details</p><h1 id="product-title">Bag details</h1><p id="product-intro">Choose your bag requirements and request a quotation.</p></div></section>
-<section><div class="wrap product-detail">
-<div class="product-visual"><img id="product-image" src="images/d-cut.svg" alt="Non-woven bag style"><div id="dcut-market-rates" class="market-rate-card" hidden></div></div>
-<div class="product-info"><span class="eyebrow">Custom bag printing</span><h2 id="product-heading">Select your bag</h2><p id="product-description"></p>
-<div class="product-facts"><div><strong>Custom size</strong><span>Share your required dimensions</span></div><div><strong>Logo & text</strong><span>Personalize with your business details</span></div><div><strong>Quotation</strong><span>Price confirmed as per size and quantity</span></div></div>
-<form id="detail-form" class="detail-form">
+<section class="product-breadcrumb"><div class="wrap"><a href="index.html">Home</a><span>›</span><a href="products.html">Bags</a><span>›</span><strong id="product-title">Bag details</strong></div></section>
+<section class="product-page"><div class="wrap product-detail">
+<div class="product-gallery"><div class="product-visual"><img id="product-image" src="images/d-cut.svg" alt="Non-woven bag style"></div><div class="product-thumbnails"><button class="active" type="button"><img id="product-thumb" src="images/d-cut.svg" alt=""></button></div></div>
+<div class="product-info">
+<p id="product-intro" class="product-style">Custom non-woven bag</p>
+<h1 id="product-heading">Select your bag</h1>
+<p id="product-description" class="product-description"></p>
+<p class="product-share"><button type="button" id="share-product">Share</button></p>
+<div class="gsm-options" id="gsm-options">
+<div class="gsm-head"><span>GSM</span><span>QTY (Bags)</span><span>Price per bag</span></div>
+<label><input type="radio" name="gsm" value="60"><span>60</span><strong>11500</strong><b>₹4.70 <small>LOW</small></b></label>
+<label><input type="radio" name="gsm" value="60"><span>60</span><strong>7500</strong><b>₹4.90</b></label>
+<label><input type="radio" name="gsm" value="60" checked><span>60</span><strong>3500</strong><b>₹5.30 <small class="moq">MOQ</small></b></label>
+</div>
+<div class="pin-row"><label for="pincode">Enter PINCODE to check delivery options</label><div><input id="pincode" inputmode="numeric" maxlength="6" placeholder="Enter PIN code"><button type="button" id="check-pincode">CHECK</button></div><p id="delivery-status" role="status">GST @18% extra | Freight charges extra</p></div>
+<p class="delivery-time">Delivery Time: <strong>10 Days</strong></p>
+<div class="product-actions"><button type="button" class="whatsapp-action" id="whatsapp-action">See this bag in your logo</button><button type="button" class="shortlist-action" id="detail-cart">Add to shortlist</button></div>
+<p id="detail-status" class="detail-status" role="status"></p>
+<form id="detail-form" class="detail-form" hidden>
 <label>Bag colour<select name="colour"><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Black</option><option>Pink</option><option>Orange</option><option>Other / discuss</option></select></label>
 <label>Required size (inch)<input name="size" placeholder="e.g. 12 x 16" required></label>
-<label>Quantity (bags)<input name="qty" type="number" min="1" value="500" required></label>
-<label>GSM / Other notes<textarea name="notes" rows="3" placeholder="Tell us GSM, printing colours or special requirements (optional)"></textarea></label>
+<label>Quantity (bags)<input name="qty" type="number" min="1" value="3500" required></label>
+<label>GSM / Other notes<textarea name="notes" rows="2" placeholder="GSM, printing colours or special requirements"></textarea></label>
 <button class="btn" type="submit">Add to Cart</button>
-<a class="btn ghost" id="quote-link" href="contact.html">Request a Quote</a>
-<p id="detail-status" role="status"></p>
-</form></div></div></section>
-<section class="alt"><div class="wrap"><h2>Need help choosing?</h2><p>Send us your bag size, approximate quantity and logo. We can discuss suitable material and printing options before confirming the order.</p><a class="btn" href="contact.html">Contact our team →</a></div></section>
+</form>
+<div class="product-benefits">
+<div><span>FAST</span><strong>Express Delivery<br>All Over India</strong></div>
+<div><span>RECYCLED</span><strong>Eco-Friendly<br>Bags</strong></div>
+<div><span>SAFE</span><strong>Honesty &amp;<br>Transparency</strong></div>
+</div>
+</div></div></section>
+<section class="product-content"><div class="wrap">
+<div class="product-section"><h2>Product Description</h2><p id="product-description-full">Reusable non-woven bags made for retail, promotions and everyday use.</p></div>
+<div class="product-section"><h2>Product Specifications</h2><div class="spec-table"><div><strong>Item</strong><strong>Description</strong></div><div><span>Bag Colour</span><span>Custom options available</span></div><div><span>Bag Size</span><span id="spec-size">Custom / As required</span></div><div><span>Capacity (kg)</span><span>Discuss as per size</span></div><div><span>Material</span><span>Non Woven Fabric (100% Virgin)</span></div><div><span>Printed</span><span>Yes</span></div><div><span>Printing Process</span><span id="spec-print">Flexo Printing</span></div><div><span>Recyclable</span><span>100% Recyclable</span></div><div><span>Reusable</span><span>Yes</span></div></div></div>
+</div></section>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=8"></script><script src="product-detail.js?v=8"></script>
+<script src="script.js?v=10"></script><script src="product-detail.js?v=10"></script>
 </body></html>
