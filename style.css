@@ -31,3 +31,12 @@ form label{display:block;font-weight:700;margin-bottom:14px}input,select,textare
 .product-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.product-facts div{background:var(--soft);border:1px solid var(--line);padding:12px;border-radius:6px}.product-facts strong,.product-facts span{display:block}.product-facts strong{font-size:.86rem;color:var(--green)}.product-facts span{font-size:.78rem;color:var(--muted);margin-top:4px}
 .detail-form{border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:var(--shadow)}.detail-form label{display:block;font-weight:700;margin-bottom:12px}.detail-form .btn{margin-top:4px}.detail-form #detail-status{margin-top:10px;color:var(--green);font-weight:700}
 @media(max-width:760px){.product-detail{grid-template-columns:1fr;gap:24px}.product-visual{min-height:260px;padding:18px}.product-visual img{height:245px}.product-facts{grid-template-columns:1fr 1fr}}
+
+
+.market-rate-card{width:100%;margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:8px;text-align:left}
+.market-rate-card h3{font-size:1.05rem;margin:0 0 6px;color:var(--green-dark)}
+.market-rate-card .market-note{font-size:.76rem;color:var(--muted);margin:9px 0 0;line-height:1.45}
+.market-rate-card table{font-size:.82rem;min-width:390px}
+.market-rate-card td,.market-rate-card th{padding:8px 7px}
+.market-rate-card th{background:var(--green-dark)}
+@media(max-width:760px){.market-rate-card{padding:12px}.market-rate-card table{font-size:.78rem}}
