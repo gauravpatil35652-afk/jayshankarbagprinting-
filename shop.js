@@ -63,7 +63,7 @@ const options = list => list.map(c => `<option>${c}</option>`).join("");
 function card(p) {
   return `<article class="card" data-id="${p.id}">
     <img src="images/${p.id}.svg" alt="${p.name} drawing">
-    <h3>${p.name}</h3><p>${p.desc}</p><p class="price">${priceText(p)}</p>
+    <h3>${p.name}</h3><p>${p.desc}</p><p class="price">${priceText(p)}</p><a class="details-link" href="product.html?id=${p.id}">View product details →</a>
     <form class="add">
       <label>Colour<select name="colour">${options(COLOURS)}</select></label>
       <label>Size (inch)<input name="size" placeholder="e.g. 12x16" required></label>
