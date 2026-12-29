@@ -16,6 +16,22 @@ document.getElementById("product-intro").textContent="Custom printed non-woven b
 document.getElementById("product-description").textContent=item.desc+" Suitable for: "+item.uses;
 document.getElementById("product-image").src="images/"+id+".svg";
 document.getElementById("product-image").alt=item.name;
+const marketRates=document.getElementById("dcut-market-rates");
+if(id==="d-cut"){
+ const rows=[
+  ["9 x 12","40–60","₹4.50","₹2.50"],
+  ["10 x 14","40–60","₹5.50","₹3.00"],
+  ["10 x 16","40–60","₹6.00","₹3.50"],
+  ["12 x 16","50–60","₹7.00","₹4.30"],
+  ["12 x 18","50–60","₹7.50","₹4.50"],
+  ["14 x 18","40–60","₹8.00","₹4.50"],
+  ["14 x 19","50–60","₹9.00","₹5.00"],
+  ["16 x 20","50–60","₹11.00","₹6.50"],
+  ["16 x 21","50–60","₹12.00","₹7.00"]
+ ];
+ marketRates.hidden=false;
+ marketRates.innerHTML='<h3>D-Cut Bag – Size-wise Market Rates</h3><p class="market-note">Indicative rates per piece • standard non-woven • approx. 40–60 GSM</p><div class="scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div><p class="market-note">*1 pc is an estimated sample/retail rate. **1000 pcs is an indicative bulk market reference. Prices vary by fabric quality, colour, printing, exact size and supplier; GST/freight may be extra. Confirm before order.</p>';
+}
 document.getElementById("quote-link").href="contact.html?bag="+encodeURIComponent(item.name);
 const form=document.getElementById("detail-form");
 form.addEventListener("submit",e=>{
