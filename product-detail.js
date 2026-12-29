@@ -33,10 +33,10 @@ if(id==="d-cut"){
  marketRates.innerHTML='<h3>D-Cut Bag – Size-wise Market Rates</h3><p class="market-note">Indicative rates per piece • standard non-woven • approx. 40–60 GSM</p><div class="scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div><p class="market-note">*1 pc is an estimated sample/retail rate. **1000 pcs is an indicative bulk market reference. Prices vary by fabric quality, colour, printing, exact size and supplier; GST/freight may be extra. Confirm before order.</p>';
 }
 document.getElementById("quote-link").href="contact.html?bag="+encodeURIComponent(item.name);
-const form=document.getElementById("detail-form");
-form.addEventListener("submit",e=>{
+const detailForm=document.getElementById("detail-form");
+detailForm.addEventListener("submit",e=>{
  e.preventDefault();
- const d=new FormData(form),key="jsbp-cart";
+ const d=new FormData(detailForm),key="jsbp-cart";
  let cart=[];try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old))cart=old;}catch(err){}
  cart.push({id,colour:d.get("colour"),size:d.get("size").trim(),qty:Math.max(1,Number(d.get("qty"))||1),notes:d.get("notes").trim()});
  try{localStorage.setItem(key,JSON.stringify(cart));}catch(err){}
