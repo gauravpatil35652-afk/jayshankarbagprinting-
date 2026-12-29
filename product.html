@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bag Details | Jay Shankar Bag Printing</title>
+<meta name="description" content="Explore custom printed non-woven bag details and request a quote.">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Bag Printing</span></a>
+<button id="menu" aria-expanded="false" aria-controls="nav" type="button">Menu</button>
+<nav id="nav"><a href="index.html">Home</a><a href="products.html" aria-current="page">Shop</a><a href="printing.html">Printing</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="cart.html">Cart (<span class="count">0</span>)</a></nav></div></header>
+<main>
+<section class="pagehead"><div class="wrap"><p><a href="products.html">Shop</a> / Bag details</p><h1 id="product-title">Bag details</h1><p id="product-intro">Choose your bag requirements and request a quotation.</p></div></section>
+<section><div class="wrap product-detail">
+<div class="product-visual"><img id="product-image" src="images/d-cut.svg" alt="Non-woven bag style"></div>
+<div class="product-info"><span class="eyebrow">Custom bag printing</span><h2 id="product-heading">Select your bag</h2><p id="product-description"></p>
+<div class="product-facts"><div><strong>Custom size</strong><span>Share your required dimensions</span></div><div><strong>Logo & text</strong><span>Personalize with your business details</span></div><div><strong>Quotation</strong><span>Price confirmed as per size and quantity</span></div></div>
+<form id="detail-form" class="detail-form">
+<label>Bag colour<select name="colour"><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Black</option><option>Pink</option><option>Orange</option><option>Other / discuss</option></select></label>
+<label>Required size (inch)<input name="size" placeholder="e.g. 12 x 16" required></label>
+<label>Quantity (bags)<input name="qty" type="number" min="1" value="500" required></label>
+<label>GSM / Other notes<textarea name="notes" rows="3" placeholder="Tell us GSM, printing colours or special requirements (optional)"></textarea></label>
+<button class="btn" type="submit">Add to Cart</button>
+<a class="btn ghost" id="quote-link" href="contact.html">Request a Quote</a>
+<p id="detail-status" role="status"></p>
+</form></div></div></section>
+<section class="alt"><div class="wrap"><h2>Need help choosing?</h2><p>Send us your bag size, approximate quantity and logo. We can discuss suitable material and printing options before confirming the order.</p><a class="btn" href="contact.html">Contact our team →</a></div></section>
+</main>
+<footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
+<script src="script.js"></script><script src="product-detail.js"></script>
+</body></html>
