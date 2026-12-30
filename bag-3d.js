@@ -5,7 +5,7 @@ const stage=document.getElementById("stage");
 if(stage){
  try{
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color(getComputedStyle(stage).backgroundColor||"#eef4ee");
+  scene.background=null; // Keep the premium CSS gradient visible behind the transparent 3D canvas.
   const camera=new THREE.PerspectiveCamera(34,1,.1,100);
   camera.position.set(0,0,8.8);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
