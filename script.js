@@ -3,7 +3,7 @@ const BUSINESS = {
   whatsapp: "918010096795",   // country code + number, digits only, e.g. 91XXXXXXXXXX
   phone: "+91 80100 96795",
   address: "G-16, MIDC, Ahilyanagar",
-  hours: "Open 24 hours",
+  hours: "9 am to 9 pm",
   // Paste full page links here, e.g. "https://www.instagram.com/yourpage". Empty ones are not shown.
   instagram: "",
   facebook: "",
