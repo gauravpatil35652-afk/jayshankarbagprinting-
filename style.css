@@ -59,3 +59,8 @@ form label{display:block;font-weight:700;margin-bottom:14px}input,select,textare
 .product-detail>*,.product-gallery,.product-visual,.market-rate-card{min-width:0;max-width:100%}.product-detail{grid-template-columns:minmax(0,1fr)}@media(min-width:861px){.product-detail{grid-template-columns:repeat(2,minmax(0,1fr))}}.market-rate-card .scroll{overflow-x:auto}
 .gsm-options label,.gsm-head{grid-template-columns:30px 40px 1fr 1fr}.gsm-head>:first-child{grid-column:span 2}
 .product-visual{display:block;overflow:hidden}
+.lang{width:auto;margin:0 0 0 12px;padding:6px 8px;border-radius:6px;font-size:.85rem}header .bar .lang{display:inline-block}
+.wa-float{position:fixed;right:14px;bottom:14px;z-index:20;background:#0b7a3b;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.map{width:100%;height:320px;border:0;border-radius:12px}
+footer{padding-bottom:80px}
+@media print{.wa-float,.lang{display:none!important}}

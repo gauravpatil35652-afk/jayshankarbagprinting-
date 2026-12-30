@@ -1,0 +1,1059 @@
+// Language switch, WhatsApp button, map and logo preview (used on every page)
+const WORDS = {
+"Menu": [
+"मेनू",
+"मेनू"
+],
+"Home": [
+"मुख्यपान",
+"होम"
+],
+"Shop": [
+"दुकान",
+"दुकान"
+],
+"Catalogue": [
+"कॅटलॉग",
+"कैटलॉग"
+],
+"Printing": [
+"प्रिंटिंग",
+"प्रिंटिंग"
+],
+"About": [
+"आमच्याबद्दल",
+"हमारे बारे में"
+],
+"Contact": [
+"संपर्क",
+"संपर्क"
+],
+"Cart (": [
+"कार्ट (",
+"कार्ट ("
+],
+"Custom printed non-woven bags": [
+"कस्टम प्रिंटेड नॉन-वोव्हन बॅग",
+"कस्टम प्रिंटेड नॉन-वोवन बैग"
+],
+"Make your brand stand out on every bag.": [
+"प्रत्येक बॅगवर तुमचा ब्रँड उठून दिसू द्या.",
+"हर बैग पर अपने ब्रांड को खास बनाएं।"
+],
+"Premium-looking carry bags printed with your shop name, logo and business details. Choose your bag style, share your quantity and get a quote from our team.": [
+"तुमच्या दुकानाचे नाव, लोगो आणि माहिती छापलेल्या आकर्षक कॅरी बॅग. बॅगचा प्रकार निवडा, नग सांगा आणि आमच्याकडून दर घ्या.",
+"आपकी दुकान के नाम, लोगो और जानकारी के साथ आकर्षक कैरी बैग। बैग का प्रकार चुनें, संख्या बताएं और हमसे रेट लें।"
+],
+"Explore Bag Collection": [
+"बॅग कलेक्शन पाहा",
+"बैग कलेक्शन देखें"
+],
+"Enquire on WhatsApp": [
+"WhatsApp वर चौकशी करा",
+"WhatsApp पर पूछें"
+],
+"D-Cut · U-Cut · Loop Handle · Box Bags": [
+"D-Cut · U-Cut · लूप हँडल · बॉक्स बॅग",
+"D-Cut · U-Cut · लूप हैंडल · बॉक्स बैग"
+],
+"Browse our collection": [
+"आमचे कलेक्शन पाहा",
+"हमारा कलेक्शन देखें"
+],
+"Choose the right bag for your business": [
+"तुमच्या व्यवसायासाठी योग्य बॅग निवडा",
+"अपने व्यापार के लिए सही बैग चुनें"
+],
+"Explore popular styles for retail stores, clothing shops, events and everyday shopping.": [
+"किराणा, कापड दुकान, कार्यक्रम आणि रोजच्या खरेदीसाठी लोकप्रिय प्रकार पाहा.",
+"रिटेल, कपड़े की दुकान, कार्यक्रम और रोज़ की खरीदारी के लिए लोकप्रिय प्रकार देखें।"
+],
+"Rates shown are approximate. Final rate is confirmed on WhatsApp.": [
+"दाखवलेले दर अंदाजे आहेत. अंतिम दर WhatsApp वर कळवू.",
+"दिखाए गए रेट अनुमानित हैं। अंतिम रेट WhatsApp पर बताया जाएगा।"
+],
+"D-Cut Bags": [
+"D-Cut बॅग",
+"D-Cut बैग"
+],
+"Flat bags with a punched handle. Common for garment, medical and gift shops.": [
+"पंच केलेल्या हँडलच्या सपाट बॅग. कापड, मेडिकल आणि गिफ्ट दुकानांसाठी.",
+"पंच हैंडल वाले सपाट बैग। कपड़े, मेडिकल और गिफ्ट दुकानों के लिए।"
+],
+"View product details →": [
+"बॅगची माहिती पाहा →",
+"बैग की जानकारी देखें →"
+],
+"Colour": [
+"रंग",
+"रंग"
+],
+"Red": [
+"लाल",
+"लाल"
+],
+"Blue": [
+"निळा",
+"नीला"
+],
+"Green": [
+"हिरवा",
+"हरा"
+],
+"Orange": [
+"नारिंगी",
+"नारंगी"
+],
+"Purple": [
+"जांभळा",
+"बैंगनी"
+],
+"Pink": [
+"गुलाबी",
+"गुलाबी"
+],
+"Black": [
+"काळा",
+"काला"
+],
+"Maroon": [
+"मरून",
+"मरून"
+],
+"White": [
+"पांढरा",
+"सफ़ेद"
+],
+"Yellow": [
+"पिवळा",
+"पीला"
+],
+"Size (inch)": [
+"साइज (इंच)",
+"साइज़ (इंच)"
+],
+"Quantity": [
+"नग",
+"संख्या"
+],
+"Add to cart": [
+"कार्टमध्ये टाका",
+"कार्ट में डालें"
+],
+"U-Cut Bags": [
+"U-Cut बॅग",
+"U-Cut बैग"
+],
+"Vest-style bags. Handy for grocery, vegetable and sweet shops.": [
+"बनियान आकाराच्या बॅग. किराणा, भाजी आणि मिठाई दुकानांसाठी.",
+"बनियान स्टाइल बैग। किराना, सब्ज़ी और मिठाई दुकानों के लिए।"
+],
+"Loop Handle Bags": [
+"लूप हँडल बॅग",
+"लूप हैंडल बैग"
+],
+"Stitched or sealed handles for showrooms, events and promotions.": [
+"शोरूम, कार्यक्रम आणि जाहिरातीसाठी शिवलेले किंवा सील केलेले हँडल.",
+"शोरूम, कार्यक्रम और प्रचार के लिए सिले या सील किए हैंडल।"
+],
+"Box Bags": [
+"बॉक्स बॅग",
+"बॉक्स बैग"
+],
+"Gusseted bags that stand upright. Good for boutiques, sweets and return gifts.": [
+"उभ्या राहणाऱ्या बॅग. बुटीक, मिठाई आणि रिटर्न गिफ्टसाठी.",
+"सीधे खड़े रहने वाले बैग। बुटीक, मिठाई और रिटर्न गिफ्ट के लिए।"
+],
+"Price on request": [
+"दरासाठी संपर्क करा",
+"रेट के लिए संपर्क करें"
+],
+"Side Gusset Bags": [
+"साइड गसेट बॅग",
+"साइड गसेट बैग"
+],
+"Folded sides give extra room for bulky items.": [
+"दुमडलेल्या बाजूंमुळे मोठ्या वस्तूंसाठी जास्त जागा.",
+"मुड़ी हुई साइड से बड़े सामान के लिए ज़्यादा जगह।"
+],
+"Drawstring Bags": [
+"ड्रॉस्ट्रिंग बॅग",
+"ड्रॉस्ट्रिंग बैग"
+],
+"Pull-cord closing. Useful for kits, shoes and gifts.": [
+"दोरीने बंद होणारी. किट, बूट आणि गिफ्टसाठी.",
+"डोरी से बंद होने वाला। किट, जूते और गिफ्ट के लिए।"
+],
+"Printing examples": [
+"प्रिंटिंगचे नमुने",
+"प्रिंटिंग के नमूने"
+],
+"Your logo. Your colours. Your identity.": [
+"तुमचा लोगो. तुमचे रंग. तुमची ओळख.",
+"आपका लोगो। आपके रंग। आपकी पहचान।"
+],
+"Take inspiration from custom bag designs made for different types of businesses and occasions.": [
+"विविध व्यवसाय आणि कार्यक्रमांसाठी बनवलेली डिझाइन पाहा.",
+"अलग-अलग व्यापार और अवसरों के लिए बने डिज़ाइन देखें।"
+],
+"Retail & clothing stores": [
+"रिटेल आणि कापड दुकाने",
+"रिटेल और कपड़े की दुकानें"
+],
+"Food & restaurant businesses": [
+"हॉटेल आणि खाद्य व्यवसाय",
+"होटल और खाद्य व्यापार"
+],
+"Weddings & special events": [
+"लग्न आणि विशेष कार्यक्रम",
+"शादी और खास कार्यक्रम"
+],
+"Product information": [
+"उत्पादनाची माहिती",
+"उत्पाद जानकारी"
+],
+"Made around your requirement": [
+"तुमच्या गरजेनुसार बनवलेली",
+"आपकी ज़रूरत के अनुसार"
+],
+"Share your preferred details so we can help select the right bag and printing option.": [
+"तुमची गरज सांगा, आम्ही योग्य बॅग आणि प्रिंटिंग निवडायला मदत करू.",
+"अपनी ज़रूरत बताएं, हम सही बैग और प्रिंटिंग चुनने में मदद करेंगे।"
+],
+"Specification": [
+"तपशील",
+"विवरण"
+],
+"Available options / details": [
+"उपलब्ध पर्याय",
+"उपलब्ध विकल्प"
+],
+"Bag styles": [
+"बॅगचे प्रकार",
+"बैग के प्रकार"
+],
+"D-Cut, U-Cut, Loop Handle, Box Bags": [
+"D-Cut, U-Cut, लूप हँडल, बॉक्स बॅग",
+"D-Cut, U-Cut, लूप हैंडल, बॉक्स बैग"
+],
+"Bag size": [
+"बॅग साइज",
+"बैग साइज़"
+],
+"As per requirement": [
+"गरजेनुसार",
+"ज़रूरत के अनुसार"
+],
+"Discuss based on intended use": [
+"वापरानुसार ठरवू",
+"उपयोग के अनुसार तय करें"
+],
+"Shop name, logo and business details": [
+"दुकानाचे नाव, लोगो आणि माहिती",
+"दुकान का नाम, लोगो और जानकारी"
+],
+"Share required quantity for quotation": [
+"दरासाठी लागणारे नग सांगा",
+"रेट के लिए संख्या बताएं"
+],
+"Easy ordering": [
+"सोपी ऑर्डर",
+"आसान ऑर्डर"
+],
+"How to place an order": [
+"ऑर्डर कशी द्यावी",
+"ऑर्डर कैसे दें"
+],
+"From your first enquiry to final production, we keep the process simple.": [
+"पहिल्या चौकशीपासून उत्पादनापर्यंत प्रक्रिया सोपी आहे.",
+"पहली पूछताछ से उत्पादन तक प्रक्रिया आसान है।"
+],
+"Share your requirement": [
+"तुमची गरज सांगा",
+"अपनी ज़रूरत बताएं"
+],
+"Tell us the bag type, size, colour and quantity.": [
+"बॅगचा प्रकार, साइज, रंग आणि नग सांगा.",
+"बैग का प्रकार, साइज़, रंग और संख्या बताएं।"
+],
+"Send your artwork": [
+"डिझाइन पाठवा",
+"अपना डिज़ाइन भेजें"
+],
+"Share your logo and the exact text for printing.": [
+"लोगो आणि छापायचा अचूक मजकूर पाठवा.",
+"लोगो और छपने वाला सही टेक्स्ट भेजें।"
+],
+"Confirm the quote": [
+"दर निश्चित करा",
+"रेट पक्का करें"
+],
+"Review the design and quotation before production.": [
+"उत्पादनापूर्वी डिझाइन आणि दर तपासा.",
+"उत्पादन से पहले डिज़ाइन और रेट जांचें।"
+],
+"Production & delivery": [
+"उत्पादन आणि डिलिव्हरी",
+"उत्पादन और डिलीवरी"
+],
+"Coordinate the order completion and delivery details.": [
+"ऑर्डर पूर्ण करणे आणि डिलिव्हरी ठरवू.",
+"ऑर्डर पूरा करने और डिलीवरी की व्यवस्था करें।"
+],
+"Let's get your bags printed": [
+"तुमच्या बॅग छापूया",
+"आइए आपके बैग छापें"
+],
+"Need a custom bag quotation?": [
+"कस्टम बॅगचा दर हवा आहे?",
+"कस्टम बैग का रेट चाहिए?"
+],
+"Send your bag style, size, quantity and logo to get started.": [
+"बॅगचा प्रकार, साइज, नग आणि लोगो पाठवा.",
+"बैग का प्रकार, साइज़, संख्या और लोगो भेजें।"
+],
+"Request a Quote →": [
+"दर मागवा →",
+"रेट मंगाएं →"
+],
+"Custom printed non-woven bags for shops, brands and businesses.": [
+"दुकाने, ब्रँड आणि व्यवसायांसाठी प्रिंटेड नॉन-वोव्हन बॅग.",
+"दुकानों, ब्रांड और व्यापार के लिए प्रिंटेड नॉन-वोवन बैग।"
+],
+"e.g. 12x16": [
+"उदा. 12x16",
+"जैसे 12x16"
+],
+"Choose a bag, add it to your cart and order on WhatsApp.": [
+"बॅग निवडा, कार्टमध्ये टाका आणि WhatsApp वर ऑर्डर द्या.",
+"बैग चुनें, कार्ट में डालें और WhatsApp पर ऑर्डर दें।"
+],
+"Rates are approximate, based on online market listings. Final rate depends on size, GSM, printing and quantity, and is confirmed on WhatsApp.": [
+"दर अंदाजे आहेत, ऑनलाइन बाजारातील जाहिरातींवर आधारित. अंतिम दर साइज, GSM, प्रिंटिंग आणि नगांवर अवलंबून; WhatsApp वर कळवू.",
+"रेट अनुमानित हैं, ऑनलाइन बाज़ार लिस्टिंग पर आधारित। अंतिम रेट साइज़, GSM, प्रिंटिंग और संख्या पर निर्भर है; WhatsApp पर बताया जाएगा।"
+],
+"Search bags": [
+"बॅग शोधा",
+"बैग खोजें"
+],
+"No bags match your search.": [
+"अशी बॅग सापडली नाही.",
+"कोई बैग नहीं मिला।"
+],
+"Market reference": [
+"बाजार संदर्भ",
+"बाज़ार संदर्भ"
+],
+"GSM-wise Market Standard Rates": [
+"GSM नुसार बाजारातील दर",
+"GSM अनुसार बाज़ार रेट"
+],
+"Indicative wholesale reference rates per piece for standard non-woven carry bags. Actual rates depend on bag size, style, fabric quality, printing and order quantity.": [
+"साध्या नॉन-वोव्हन बॅगचे अंदाजे होलसेल दर (प्रति नग). प्रत्यक्ष दर साइज, प्रकार, कापड, प्रिंटिंग आणि नगांवर अवलंबून.",
+"साधारण नॉन-वोवन बैग के अनुमानित थोक रेट (प्रति नग)। असली रेट साइज़, प्रकार, कपड़ा, प्रिंटिंग और संख्या पर निर्भर है।"
+],
+"Fabric GSM": [
+"कापड GSM",
+"कपड़ा GSM"
+],
+"Approx. market rate / piece": [
+"अंदाजे दर / नग",
+"अनुमानित रेट / नग"
+],
+"Typical use": [
+"सामान्य वापर",
+"सामान्य उपयोग"
+],
+"Lightweight, small retail bags": [
+"हलक्या, लहान बॅग",
+"हल्के, छोटे बैग"
+],
+"Regular shopping and garment bags": [
+"रोजची खरेदी आणि कापड बॅग",
+"रोज़ की खरीदारी और कपड़े के बैग"
+],
+"Stronger everyday carry bags": [
+"मजबूत रोजच्या वापराच्या बॅग",
+"मज़बूत रोज़ाना के बैग"
+],
+"Heavy-duty / premium bags": [
+"जड वजनाच्या / प्रीमियम बॅग",
+"भारी / प्रीमियम बैग"
+],
+"120 GSM and above": [
+"120 GSM आणि त्यावर",
+"120 GSM और उससे ऊपर"
+],
+"On request": [
+"चौकशीनुसार",
+"पूछताछ पर"
+],
+"Extra-thick / custom bags": [
+"जाड / कस्टम बॅग",
+"मोटे / कस्टम बैग"
+],
+"*Indicative market comparison only; prices vary by dimensions and bag construction. Loop-handle, box/gusset, laminated and multi-colour printed bags may cost more. GST, transport and artwork/setup charges may be extra. These are not confirmed Jay Shankar Bag Printing selling prices.": [
+"*ही फक्त बाजारातील अंदाजे तुलना आहे; साइज आणि बनावटीनुसार दर बदलतात. लूप हँडल, बॉक्स, लॅमिनेटेड आणि अनेक रंगी बॅग महाग असू शकतात. GST, वाहतूक आणि डिझाइन खर्च वेगळा असू शकतो. हे Jay Shankar Bag Printing चे निश्चित विक्री दर नाहीत.",
+"*यह केवल बाज़ार की अनुमानित तुलना है; साइज़ और बनावट के अनुसार रेट बदलते हैं। लूप हैंडल, बॉक्स, लैमिनेटेड और बहुरंगी बैग महंगे हो सकते हैं। GST, ढुलाई और डिज़ाइन शुल्क अलग हो सकते हैं। ये Jay Shankar Bag Printing के पक्के बिक्री रेट नहीं हैं।"
+],
+"Get Your Exact Rate": [
+"तुमचा अचूक दर घ्या",
+"अपना सही रेट पाएं"
+],
+"Choosing GSM": [
+"GSM निवड",
+"GSM चुनना"
+],
+"GSM is the weight of the fabric. A higher number means a thicker, stronger bag.": [
+"GSM म्हणजे कापडाचे वजन. आकडा मोठा तर बॅग जाड आणि मजबूत.",
+"GSM कपड़े का वज़न है। बड़ा अंक मतलब मोटा और मज़बूत बैग।"
+],
+"Use": [
+"वापर",
+"उपयोग"
+],
+"Typical choice": [
+"सामान्य निवड",
+"सामान्य चुनाव"
+],
+"Light items": [
+"हलक्या वस्तू",
+"हल्का सामान"
+],
+"Lower GSM": [
+"कमी GSM",
+"कम GSM"
+],
+"Clothes and daily shopping": [
+"कपडे आणि रोजची खरेदी",
+"कपड़े और रोज़ की खरीदारी"
+],
+"Medium GSM": [
+"मध्यम GSM",
+"मध्यम GSM"
+],
+"Heavy items": [
+"जड वस्तू",
+"भारी सामान"
+],
+"Higher GSM": [
+"जास्त GSM",
+"ज़्यादा GSM"
+],
+"Non-woven bag printing": [
+"नॉन-वोव्हन बॅग प्रिंटिंग",
+"नॉन-वोवन बैग प्रिंटिंग"
+],
+"D-cut, loop, box...": [
+"D-cut, लूप, बॉक्स...",
+"D-cut, लूप, बॉक्स..."
+],
+"D-Cut Bag Catalogue": [
+"D-Cut बॅग कॅटलॉग",
+"D-Cut बैग कैटलॉग"
+],
+"6 sizes, 2 colour samples each. Other colours on request.": [
+"6 साइज, प्रत्येकी 2 रंगांचे नमुने. इतर रंग मागणीनुसार.",
+"6 साइज़, हर एक में 2 रंग के नमूने। अन्य रंग मांग पर।"
+],
+"Download PDF": [
+"PDF डाउनलोड करा",
+"PDF डाउनलोड करें"
+],
+"Add 100 to cart": [
+"100 कार्टमध्ये टाका",
+"100 कार्ट में डालें"
+],
+"Rates are approximate, from an online market listing, and can change with GSM, printing and quantity. *9 × 12 rate is our estimate between the two nearby sizes. Final rate is confirmed on WhatsApp.": [
+"दर अंदाजे आहेत, एका ऑनलाइन जाहिरातीवरून; GSM, प्रिंटिंग आणि नगांनुसार बदलू शकतात. *9 × 12 चा दर जवळच्या दोन साइजवरून अंदाज. अंतिम दर WhatsApp वर.",
+"रेट अनुमानित हैं, एक ऑनलाइन लिस्टिंग से; GSM, प्रिंटिंग और संख्या से बदल सकते हैं। *9 × 12 का रेट पास के दो साइज़ से अनुमान है। अंतिम रेट WhatsApp पर।"
+],
+"Your cart": [
+"तुमचा कार्ट",
+"आपका कार्ट"
+],
+"Check your order, then send it to us on WhatsApp. Payment is arranged with us after we confirm.": [
+"ऑर्डर तपासा आणि WhatsApp वर पाठवा. खात्री झाल्यावर पेमेंट ठरवू.",
+"ऑर्डर जांचें और WhatsApp पर भेजें। पुष्टि के बाद भुगतान तय होगा।"
+],
+"Your cart is empty.": [
+"तुमचा कार्ट रिकामा आहे.",
+"आपका कार्ट खाली है।"
+],
+"Browse bags": [
+"बॅग पाहा",
+"बैग देखें"
+],
+"Checkout": [
+"ऑर्डर पूर्ण करा",
+"चेकआउट"
+],
+"Your name": [
+"तुमचे नाव",
+"आपका नाम"
+],
+"Mobile number": [
+"मोबाईल नंबर",
+"मोबाइल नंबर"
+],
+"Delivery address": [
+"डिलिव्हरी पत्ता",
+"डिलीवरी पता"
+],
+"Text to print on bags": [
+"बॅगवर छापायचा मजकूर",
+"बैग पर छपने वाला टेक्स्ट"
+],
+"Place order on WhatsApp": [
+"WhatsApp वर ऑर्डर द्या",
+"WhatsApp पर ऑर्डर दें"
+],
+"Put your shop name, logo, address and phone number on every bag.": [
+"प्रत्येक बॅगवर दुकानाचे नाव, लोगो, पत्ता आणि फोन नंबर.",
+"हर बैग पर दुकान का नाम, लोगो, पता और फोन नंबर।"
+],
+"What to send us": [
+"आम्हाला काय पाठवावे",
+"हमें क्या भेजें"
+],
+"Logo (PDF, CDR or a clear image)": [
+"लोगो (PDF, CDR किंवा स्पष्ट फोटो)",
+"लोगो (PDF, CDR या साफ़ फोटो)"
+],
+"Exact text in English, Marathi or Hindi": [
+"English, मराठी किंवा हिंदीत अचूक मजकूर",
+"English, मराठी या हिंदी में सही टेक्स्ट"
+],
+"Bag colour and print colour": [
+"बॅगचा रंग आणि प्रिंटचा रंग",
+"बैग का रंग और प्रिंट का रंग"
+],
+"Size and quantity": [
+"साइज आणि नग",
+"साइज़ और संख्या"
+],
+"From design to delivery": [
+"डिझाइनपासून डिलिव्हरीपर्यंत",
+"डिज़ाइन से डिलीवरी तक"
+],
+"Share your need": [
+"गरज सांगा",
+"ज़रूरत बताएं"
+],
+"Bag type, size, colour and quantity.": [
+"बॅगचा प्रकार, साइज, रंग आणि नग.",
+"बैग का प्रकार, साइज़, रंग और संख्या।"
+],
+"Approve the design": [
+"डिझाइन मंजूर करा",
+"डिज़ाइन मंज़ूर करें"
+],
+"Check the layout and spelling before printing.": [
+"छपाईपूर्वी मांडणी आणि शुद्धलेखन तपासा.",
+"छपाई से पहले लेआउट और वर्तनी जांचें।"
+],
+"We print": [
+"आम्ही छापतो",
+"हम छापते हैं"
+],
+"Your name and logo go on the bags.": [
+"तुमचे नाव आणि लोगो बॅगवर छापतो.",
+"आपका नाम और लोगो बैग पर छपता है।"
+],
+"Collect or receive": [
+"घेऊन जा किंवा मागवा",
+"ले जाएं या मंगाएं"
+],
+"Arrange pickup or delivery with us.": [
+"पिकअप किंवा डिलिव्हरी आमच्याशी ठरवा.",
+"पिकअप या डिलीवरी हमसे तय करें।"
+],
+"Need bags with your shop name?": [
+"दुकानाच्या नावाच्या बॅग हव्यात?",
+"दुकान के नाम वाले बैग चाहिए?"
+],
+"Send us the size, quantity and logo.": [
+"साइज, नग आणि लोगो पाठवा.",
+"साइज़, संख्या और लोगो भेजें।"
+],
+"Request a quote": [
+"दर मागवा",
+"रेट मंगाएं"
+],
+"About us": [
+"आमच्याबद्दल",
+"हमारे बारे में"
+],
+"Jay Shankar Bag Printing prints non-woven bags for businesses.": [
+"Jay Shankar Bag Printing व्यवसायांसाठी नॉन-वोव्हन बॅग छापते.",
+"Jay Shankar Bag Printing व्यापार के लिए नॉन-वोवन बैग छापता है।"
+],
+"Who we serve": [
+"आमचे ग्राहक",
+"हमारे ग्राहक"
+],
+"Cloth and garment shops, grocery stores, sweet shops, medical stores, boutiques, and event organisers.": [
+"कापड दुकाने, किराणा, मिठाई, मेडिकल, बुटीक आणि कार्यक्रम आयोजक.",
+"कपड़े की दुकानें, किराना, मिठाई, मेडिकल, बुटीक और कार्यक्रम आयोजक।"
+],
+"Why printed non-woven bags": [
+"प्रिंटेड नॉन-वोव्हन बॅग का?",
+"प्रिंटेड नॉन-वोवन बैग क्यों?"
+],
+"Reusable for many trips": [
+"अनेक वेळा वापरता येते",
+"कई बार इस्तेमाल"
+],
+"Your name travels with your customer": [
+"तुमचे नाव ग्राहकासोबत फिरते",
+"आपका नाम ग्राहक के साथ चलता है"
+],
+"Many colours and styles": [
+"अनेक रंग आणि प्रकार",
+"कई रंग और स्टाइल"
+],
+"Fill in the form and send it to us on WhatsApp.": [
+"फॉर्म भरा आणि WhatsApp वर पाठवा.",
+"फ़ॉर्म भरें और WhatsApp पर भेजें।"
+],
+"Bag type": [
+"बॅगचा प्रकार",
+"बैग का प्रकार"
+],
+"Not sure": [
+"नक्की नाही",
+"पक्का नहीं"
+],
+"Size": [
+"साइज",
+"साइज़"
+],
+"Text to print / notes": [
+"छापायचा मजकूर / टीप",
+"छपने वाला टेक्स्ट / नोट"
+],
+"Send on WhatsApp": [
+"WhatsApp वर पाठवा",
+"WhatsApp पर भेजें"
+],
+"Visit or call": [
+"भेट द्या किंवा फोन करा",
+"आएं या फोन करें"
+],
+"Phone:": [
+"फोन:",
+"फोन:"
+],
+"Address:": [
+"पत्ता:",
+"पता:"
+],
+"Hours:": [
+"वेळ:",
+"समय:"
+],
+"Open 24 hours": [
+"24 तास सुरू",
+"24 घंटे खुला"
+],
+"e.g. 12 x 16 inch": [
+"उदा. 12 x 16 इंच",
+"जैसे 12 x 16 इंच"
+],
+"Illustration only. Actual shade and size may differ.": [
+"हे फक्त चित्र आहे. प्रत्यक्ष रंग आणि साइज वेगळे असू शकतात.",
+"यह केवल चित्र है। असली रंग और साइज़ अलग हो सकते हैं।"
+],
+"Preview your shop name": [
+"दुकानाचे नाव बॅगवर पाहा",
+"दुकान का नाम बैग पर देखें"
+],
+"Flat non-woven bags with a punched D-shaped handle. A popular option for garment, medical, gift and retail shops.": [
+"D आकाराच्या पंच हँडलच्या सपाट बॅग. कापड, मेडिकल, गिफ्ट आणि रिटेल दुकानांसाठी लोकप्रिय.",
+"D आकार के पंच हैंडल वाले सपाट बैग। कपड़े, मेडिकल, गिफ्ट और रिटेल दुकानों के लिए लोकप्रिय।"
+],
+"Colour:": [
+"रंग:",
+"रंग:"
+],
+"Quantity and rate": [
+"नग आणि दर",
+"संख्या और रेट"
+],
+"bags": [
+"बॅग",
+"बैग"
+],
+"60 GSM · Lowest": [
+"60 GSM · सर्वात कमी",
+"60 GSM · सबसे कम"
+],
+"Indicative rates. GST @18% and freight extra. Final rate is confirmed on WhatsApp.": [
+"अंदाजे दर. GST @18% आणि वाहतूक वेगळी. अंतिम दर WhatsApp वर.",
+"अनुमानित रेट। GST @18% और भाड़ा अलग। अंतिम रेट WhatsApp पर।"
+],
+"Quantity (bags)": [
+"नग (बॅग)",
+"संख्या (बैग)"
+],
+"Notes": [
+"टीप",
+"नोट"
+],
+"Delivery PIN code": [
+"डिलिव्हरी PIN कोड",
+"डिलीवरी PIN कोड"
+],
+"Check": [
+"तपासा",
+"जांचें"
+],
+"Delivery time: about 10 days.": [
+"डिलिव्हरी वेळ: अंदाजे 10 दिवस.",
+"डिलीवरी समय: लगभग 10 दिन।"
+],
+"Share this bag": [
+"ही बॅग शेअर करा",
+"यह बैग शेयर करें"
+],
+"Your branding": [
+"तुमचा ब्रँड",
+"आपका ब्रांड"
+],
+"Name, logo and address printed": [
+"नाव, लोगो आणि पत्ता छापून",
+"नाम, लोगो और पता छपा हुआ"
+],
+"Reusable": [
+"पुन्हा वापरता येते",
+"दोबारा इस्तेमाल"
+],
+"Non-woven fabric, recyclable": [
+"नॉन-वोव्हन कापड, रिसायकल होते",
+"नॉन-वोवन कपड़ा, रिसाइकल होता है"
+],
+"Design first": [
+"आधी डिझाइन",
+"पहले डिज़ाइन"
+],
+"You approve before printing": [
+"छपाईपूर्वी तुमची मंजुरी",
+"छपाई से पहले आपकी मंज़ूरी"
+],
+"Direct contact": [
+"थेट संपर्क",
+"सीधा संपर्क"
+],
+"Order and updates on WhatsApp": [
+"ऑर्डर आणि माहिती WhatsApp वर",
+"ऑर्डर और जानकारी WhatsApp पर"
+],
+"About this bag": [
+"या बॅगबद्दल",
+"इस बैग के बारे में"
+],
+"Material": [
+"कापड",
+"सामग्री"
+],
+"Non-woven fabric (100% virgin)": [
+"नॉन-वोव्हन कापड (100% व्हर्जिन)",
+"नॉन-वोवन कपड़ा (100% वर्जिन)"
+],
+"Custom options available": [
+"कस्टम पर्याय उपलब्ध",
+"कस्टम विकल्प उपलब्ध"
+],
+"As required": [
+"गरजेनुसार",
+"ज़रूरत के अनुसार"
+],
+"Capacity": [
+"क्षमता",
+"क्षमता"
+],
+"Depends on size": [
+"साइजनुसार",
+"साइज़ के अनुसार"
+],
+"Best for": [
+"कशासाठी उत्तम",
+"किसके लिए बढ़िया"
+],
+"Retail shops, garments, pharmacies and gifts.": [
+"रिटेल, कापड, मेडिकल आणि गिफ्ट दुकाने.",
+"रिटेल, कपड़े, मेडिकल और गिफ्ट दुकानें।"
+],
+"Size-wise market rates": [
+"साइजनुसार बाजार दर",
+"साइज़ अनुसार बाज़ार रेट"
+],
+"Indicative rates per piece, standard non-woven, approx. 40–60 GSM.": [
+"साध्या नॉन-वोव्हनचे अंदाजे प्रति नग दर, 40–60 GSM.",
+"साधारण नॉन-वोवन के अनुमानित प्रति नग रेट, 40–60 GSM।"
+],
+"1 pc*": [
+"1 नग*",
+"1 नग*"
+],
+"1000 pcs**": [
+"1000 नग**",
+"1000 नग**"
+],
+"*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.": [
+"*अंदाजे नमुना / किरकोळ दर. **अंदाजे होलसेल बाजार दर. कापड, रंग, प्रिंटिंग, साइज आणि पुरवठादारानुसार बदल; GST आणि वाहतूक वेगळी असू शकते.",
+"*अनुमानित सैंपल / खुदरा रेट। **अनुमानित थोक बाज़ार रेट। कपड़ा, रंग, प्रिंटिंग, साइज़ और सप्लायर से बदलते हैं; GST और भाड़ा अलग हो सकता है।"
+],
+"Explore other bags": [
+"इतर बॅग पाहा",
+"अन्य बैग देखें"
+],
+"Type your shop name": [
+"दुकानाचे नाव लिहा",
+"दुकान का नाम लिखें"
+],
+"e.g. 12 x 16": [
+"उदा. 12 x 16",
+"जैसे 12 x 16"
+],
+"Printing colours or special requirements": [
+"प्रिंटिंगचे रंग किंवा विशेष गरज",
+"प्रिंटिंग के रंग या खास ज़रूरत"
+],
+"6-digit PIN": [
+"6 अंकी PIN",
+"6 अंकों का PIN"
+],
+"Practical non-woven bags with a U-shaped handle opening. Share your intended use so we can discuss a suitable specification.": [
+"U आकाराच्या हँडलच्या उपयुक्त बॅग. वापर सांगा म्हणजे योग्य प्रकार ठरवू.",
+"U आकार के हैंडल वाले उपयोगी बैग। उपयोग बताएं ताकि सही प्रकार तय करें।"
+],
+"Grocery, vegetable, sweet and everyday shopping.": [
+"किराणा, भाजी, मिठाई आणि रोजची खरेदी.",
+"किराना, सब्ज़ी, मिठाई और रोज़ की खरीदारी।"
+],
+"Non-woven bags with loop-style handles for a neat carry-bag finish. Custom logo and business text printing can be discussed.": [
+"लूप हँडलच्या नीटनेटक्या कॅरी बॅग. लोगो आणि नाव छापता येते.",
+"लूप हैंडल वाले सुंदर कैरी बैग। लोगो और नाम छप सकता है।"
+],
+"Showrooms, boutiques, events and promotions.": [
+"शोरूम, बुटीक, कार्यक्रम आणि जाहिरात.",
+"शोरूम, बुटीक, कार्यक्रम और प्रचार।"
+],
+"Gusseted non-woven bags with a box-like shape that can provide extra room for products.": [
+"बॉक्ससारख्या आकाराच्या, जास्त जागा असलेल्या बॅग.",
+"बॉक्स जैसे आकार के, ज़्यादा जगह वाले बैग।"
+],
+"Boutiques, sweets, gifts and retail packaging.": [
+"बुटीक, मिठाई, गिफ्ट आणि रिटेल पॅकिंग.",
+"बुटीक, मिठाई, गिफ्ट और रिटेल पैकिंग।"
+],
+"Non-woven bags with folded side panels to create extra space for wider or bulkier items.": [
+"दुमडलेल्या बाजूंमुळे रुंद किंवा मोठ्या वस्तूंसाठी जास्त जागा.",
+"मुड़ी साइड से चौड़े या बड़े सामान के लिए ज़्यादा जगह।"
+],
+"Bulkier products and retail packaging.": [
+"मोठ्या वस्तू आणि रिटेल पॅकिंग.",
+"बड़े सामान और रिटेल पैकिंग।"
+],
+"Non-woven bags with a pull-cord closure, useful when contents need to be gathered or secured.": [
+"दोरीने बंद होणाऱ्या बॅग; सामान सुरक्षित ठेवण्यासाठी.",
+"डोरी से बंद होने वाले बैग; सामान सुरक्षित रखने के लिए।"
+],
+"Kits, shoes, gifts and event packs.": [
+"किट, बूट, गिफ्ट आणि इव्हेंट पॅक.",
+"किट, जूते, गिफ्ट और इवेंट पैक।"
+],
+"Flat non-woven bags with a punched D-shaped handle. A popular option for garment, medical, gift and retail shops. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"D आकाराच्या पंच हँडलच्या सपाट बॅग. कापड, मेडिकल, गिफ्ट आणि रिटेल दुकानांसाठी लोकप्रिय. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"D आकार के पंच हैंडल वाले सपाट बैग। कपड़े, मेडिकल, गिफ्ट और रिटेल दुकानों के लिए लोकप्रिय। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Practical non-woven bags with a U-shaped handle opening. Share your intended use so we can discuss a suitable specification. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"U आकाराच्या हँडलच्या उपयुक्त बॅग. वापर सांगा म्हणजे योग्य प्रकार ठरवू. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"U आकार के हैंडल वाले उपयोगी बैग। उपयोग बताएं ताकि सही प्रकार तय करें। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Non-woven bags with loop-style handles for a neat carry-bag finish. Custom logo and business text printing can be discussed. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"लूप हँडलच्या नीटनेटक्या कॅरी बॅग. लोगो आणि नाव छापता येते. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"लूप हैंडल वाले सुंदर कैरी बैग। लोगो और नाम छप सकता है। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Gusseted non-woven bags with a box-like shape that can provide extra room for products. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"बॉक्ससारख्या आकाराच्या, जास्त जागा असलेल्या बॅग. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"बॉक्स जैसे आकार के, ज़्यादा जगह वाले बैग। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Non-woven bags with folded side panels to create extra space for wider or bulkier items. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"दुमडलेल्या बाजूंमुळे रुंद किंवा मोठ्या वस्तूंसाठी जास्त जागा. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"मुड़ी साइड से चौड़े या बड़े सामान के लिए ज़्यादा जगह। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Non-woven bags with a pull-cord closure, useful when contents need to be gathered or secured. Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.": [
+"दोरीने बंद होणाऱ्या बॅग; सामान सुरक्षित ठेवण्यासाठी. पुन्हा वापरता येणारे कापड; दुकान, जाहिरात आणि रोजच्या वापरासाठी.",
+"डोरी से बंद होने वाले बैग; सामान सुरक्षित रखने के लिए। दोबारा इस्तेमाल होने वाला कपड़ा; दुकान, प्रचार और रोज़ के उपयोग के लिए।"
+],
+"Qty": [
+"नग",
+"संख्या"
+],
+"Remove": [
+"काढा",
+"हटाएं"
+],
+"View cart": [
+"कार्ट पाहा",
+"कार्ट देखें"
+],
+"Added.": [
+"टाकले.",
+"जोड़ दिया।"
+],
+"Added to cart.": [
+"कार्टमध्ये टाकले.",
+"कार्ट में जोड़ दिया।"
+],
+"Added ✓": [
+"टाकले ✓",
+"जोड़ा ✓"
+],
+"Total: we will confirm on WhatsApp": [
+"एकूण: WhatsApp वर कळवू",
+"कुल: WhatsApp पर बताएंगे"
+],
+"Press Send in WhatsApp to place the order.": [
+"ऑर्डर देण्यासाठी WhatsApp मध्ये Send दाबा.",
+"ऑर्डर देने के लिए WhatsApp में Send दबाएं।"
+],
+"Link copied": [
+"Link कॉपी झाली",
+"लिंक कॉपी हो गया"
+],
+"Please enter a valid 6-digit PIN code.": [
+"कृपया 6 अंकी PIN कोड टाका.",
+"कृपया सही 6 अंकों का PIN कोड डालें।"
+],
+"Upload your logo (preview only)": [
+"तुमचा लोगो टाका (फक्त preview)",
+"अपना लोगो डालें (केवल प्रीव्यू)"
+],
+"Your logo stays on this device. Send it to us on WhatsApp with your order.": [
+"लोगो तुमच्या फोनवरच राहतो. ऑर्डरसोबत WhatsApp वर पाठवा.",
+"लोगो आपके फोन पर ही रहता है। ऑर्डर के साथ WhatsApp पर भेजें।"
+],
+"Find us": [
+"आम्ही कुठे आहोत",
+"हम कहाँ हैं"
+],
+"Open in Google Maps": [
+"Google Maps मध्ये उघडा",
+"Google Maps में खोलें"
+]
+};
+// text that contains numbers: [pattern, Marathi, Hindi]
+const PATTERNS = [
+  [/^Approx\. (₹[\d.–]+) \/ bag(\*?)$/, "अंदाजे $1 / नग$2", "लगभग $1 / नग$2"],
+  [/^Approx\. total: (.+)$/, "अंदाजे एकूण: $1", "अनुमानित कुल: $1"],
+  [/^(\d+) × (\d+) inch$/, "$1 × $2 इंच", "$1 × $2 इंच"],
+  [/^(\w+), size (.+)$/, "$1, साइज $2", "$1, साइज़ $2"],
+  [/^We will confirm delivery to (\d+) on WhatsApp\.$/, "$1 साठी डिलिव्हरी WhatsApp वर कळवू.", "$1 के लिए डिलीवरी WhatsApp पर बताएंगे।"],
+  [/^Added (\w+) (\S+) to cart\.$/, "$1 $2 कार्टमध्ये टाकले.", "$1 $2 कार्ट में जोड़ा।"]
+];
+let LANG = "en";
+try { LANG = localStorage.getItem("jsbp-lang") || "en"; } catch (e) {}
+
+function translate(text) {
+  if (LANG === "en") return text;
+  const n = LANG === "mr" ? 0 : 1;
+  const key = text.replace(/\s+/g, " ").trim();
+  let out = WORDS[key] && WORDS[key][n];
+  if (!out) for (const p of PATTERNS) {
+    if (p[0].test(key)) {
+      out = key.replace(p[0], p[n + 1]).replace(/^(\w+)/, w => WORDS[w] ? WORDS[w][n] : w);
+      break;
+    }
+  }
+  return out ? text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0] : text;
+}
+function apply(node) {
+  if (node.nodeType === 3) {
+    const parent = node.parentNode;
+    if (!parent || parent.closest("script,style,svg,.lang")) return;
+    if (node.nodeValue !== node.shown) node.english = node.nodeValue;
+    // keep the English value of options, so forms and messages do not change
+    if (parent.nodeName === "OPTION" && !parent.hasAttribute("value")) parent.value = node.english.trim();
+    node.shown = translate(node.english);
+    if (node.nodeValue !== node.shown) node.nodeValue = node.shown;
+  } else if (node.nodeType === 1) {
+    if (node.placeholder) {
+      node.dataset.en = node.dataset.en || node.placeholder;
+      node.placeholder = translate(node.dataset.en);
+    }
+    node.childNodes.forEach(apply);
+  }
+}
+
+const lang = document.createElement("select");
+lang.className = "lang";
+lang.setAttribute("aria-label", "Language");
+lang.innerHTML = '<option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिंदी</option>';
+lang.value = LANG;
+lang.addEventListener("change", () => {
+  LANG = lang.value;
+  try { localStorage.setItem("jsbp-lang", LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  apply(document.body);
+});
+document.querySelector("header .bar").insertBefore(lang, document.getElementById("menu"));
+
+// floating WhatsApp button
+const wa = document.createElement("a");
+wa.className = "wa-float";
+wa.href = "https://wa.me/" + BUSINESS.whatsapp;
+wa.target = "_blank";
+wa.rel = "noopener";
+wa.textContent = "WhatsApp";
+document.body.appendChild(wa);
+
+// map on the contact page
+if (document.getElementById("quote")) {
+  const place = encodeURIComponent(BUSINESS.address);
+  const map = document.createElement("section");
+  map.innerHTML = `<div class="wrap"><h2>Find us</h2><iframe class="map" title="Map" loading="lazy" src="https://www.google.com/maps?q=${place}&output=embed"></iframe><p><a href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>`;
+  document.querySelector("main").appendChild(map);
+}
+
+// logo preview on the product page
+const brand = document.getElementById("brand-text");
+if (brand) {
+  const box = document.createElement("div");
+  box.innerHTML = '<label class="pd-field">Upload your logo (preview only)<input type="file" id="logo-file" accept="image/*"></label><p class="pd-caption">Your logo stays on this device. Send it to us on WhatsApp with your order.</p>';
+  brand.closest("label").after(box);
+  const stage = document.getElementById("stage");
+  let logo = "";
+  const place = () => {
+    const svg = stage.querySelector("svg");
+    if (!logo || !svg || svg.querySelector("image")) return;
+    const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+    const x = new URLSearchParams(location.search).get("id") === "box" ? 92 : 100;
+    Object.entries({ href: logo, x: x - 38, y: 110, width: 76, height: 64 }).forEach(([k, v]) => image.setAttribute(k, v));
+    const text = svg.querySelector("text");
+    if (text) text.remove();
+    svg.appendChild(image);
+  };
+  new MutationObserver(place).observe(stage, { childList: true });
+  document.getElementById("logo-file").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      logo = reader.result;
+      const old = stage.querySelector("image");
+      if (old) old.remove();
+      place();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.documentElement.lang = LANG;
+apply(document.body);
+new MutationObserver(list => list.forEach(m => {
+  if (m.type === "characterData") apply(m.target);
+  else m.addedNodes.forEach(apply);
+})).observe(document.body, { childList: true, characterData: true, subtree: true });
