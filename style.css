@@ -347,3 +347,24 @@ body:has(.banner) footer{background:#121a15}
  body:has(.banner) .banner .slide img{width:82%;max-width:300px;height:205px;max-height:205px;align-self:flex-end;margin-top:0}
  body:has(.banner) .banner .btn{width:auto;min-height:46px;padding:13px 20px}
 }
+
+
+/* Refined luxury home page finish */
+body:has(.banner) .banner .slide{display:grid;align-items:center}
+body:has(.banner) .banner .slide>div{max-width:560px}
+body:has(.banner) .banner .slide img{justify-self:end}
+body:has(.banner) .trust-grid strong{letter-spacing:.01em}
+body:has(.banner) .premium-intro-grid{gap:clamp(28px,5vw,70px)}
+body:has(.banner) .premium-intro p{line-height:1.85}
+body:has(.banner) .designs figure{border:1px solid #e7dfd2;border-radius:6px;box-shadow:0 14px 34px rgba(47,39,27,.08)}
+body:has(.banner) .designs img{background:#f0ede6}
+body:has(.banner) .faq-list details{border-color:#e5ddcf;border-radius:5px}
+body:has(.banner) .steps li{border-color:#e5ddcf;border-radius:5px}
+body:has(.banner) .btn{font-weight:800;letter-spacing:.015em}
+:root[data-theme=dark] body:has(.banner) .designs figure{background:#1c2920;border-color:#39483b}
+:root[data-theme=dark] body:has(.banner) .designs img{background:#202b22}
+@media(max-width:760px){
+ body:has(.banner) .banner .slide{display:flex}
+ body:has(.banner) .banner .slide img{align-self:flex-end}
+ body:has(.banner) .trust-grid>div{padding:8px 2px}
+}
