@@ -306,3 +306,44 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   #theme-toggle{padding:6px 7px}
   #menu{padding:7px 9px}
 }
+
+
+/* Home page: luxury ivory + charcoal + champagne-gold refresh */
+body:has(.banner){background:#f7f5ef}
+body:has(.banner) header{background:rgba(250,249,245,.92);border-bottom-color:#e8e1d4}
+body:has(.banner) .brand{color:#17221b}
+body:has(.banner) .brand span{color:#a8753e}
+body:has(.banner) #nav a[aria-current=page]{color:#a8753e}
+body:has(.banner) .cats{background:#eeeae1;border-color:#e5dfd2}
+body:has(.banner) .cats a{background:#faf9f5;border-color:#ded5c5;color:#394238}
+body:has(.banner) .cats a:hover{background:#202a22;color:#fff}
+body:has(.banner) .banner{padding:30px 0 38px;background:radial-gradient(ellipse at 82% 25%,#e9ddc8 0,transparent 38%),linear-gradient(135deg,#f8f6f0,#eee9df)}
+body:has(.banner) .banner .slide{min-height:440px;grid-template-columns:1.05fr .95fr;gap:35px;border:1px solid #e5d9c7;border-radius:8px;background:linear-gradient(115deg,#17231b 0%,#25372a 58%,#3d4938 100%);padding:clamp(30px,5vw,72px);box-shadow:0 26px 65px rgba(43,36,24,.17)}
+body:has(.banner) .banner .slide>div:before{content:"JAY SHANKAR  /  CUSTOM BAG STUDIO";display:block;color:#dfb982;font-size:.7rem;letter-spacing:.22em;font-weight:800;margin-bottom:20px}
+body:has(.banner) .banner h1,body:has(.banner) .banner h2{font-size:clamp(2.4rem,5vw,4.35rem);max-width:570px;line-height:1.04;letter-spacing:-.06em;margin:0 0 28px}
+body:has(.banner) .banner .slide img{max-width:100%;width:100%;height:340px;max-height:340px;object-fit:contain;filter:drop-shadow(0 28px 18px #0007);transform:rotateY(-12deg) rotateZ(-3deg) scale(1.02)}
+body:has(.banner) .banner .btn{background:#d6ad77;border-color:#d6ad77;color:#17231b;border-radius:3px;padding:15px 25px;letter-spacing:.03em}
+body:has(.banner) .banner .dots button{background:#c9c0b2}
+body:has(.banner) .banner .dots button[aria-pressed=true]{background:#a8753e;width:28px;border-radius:8px}
+body:has(.banner) .trust-band{background:#202a22;border-top:1px solid #3a463c;border-bottom:1px solid #3a463c}
+body:has(.banner) .trust-icon{background:#d6ad7720;color:#e5bd8b}
+body:has(.banner) .premium-intro{background:#f7f5ef}
+body:has(.banner) .premium-note{border-radius:5px;background:linear-gradient(135deg,#202a22,#394638);box-shadow:0 22px 50px #2b2a201c}
+body:has(.banner) .eyebrow{color:#a8753e}
+body:has(.banner) .btn{border-radius:3px}
+body:has(.banner) .cta{background:linear-gradient(120deg,#17231b,#354333)}
+body:has(.banner) footer{background:#121a15}
+:root[data-theme=dark] body:has(.banner){background:#111812}
+:root[data-theme=dark] body:has(.banner) header{background:rgba(17,25,19,.94)}
+:root[data-theme=dark] body:has(.banner) .brand{color:#f0eee7}
+:root[data-theme=dark] body:has(.banner) .cats{background:#18231b}
+:root[data-theme=dark] body:has(.banner) .cats a{background:#202c23;border-color:#3c493d;color:#e5e9df}
+:root[data-theme=dark] body:has(.banner) .banner{background:radial-gradient(ellipse at 82% 25%,#3b3528 0,transparent 38%),#111812}
+:root[data-theme=dark] body:has(.banner) .premium-intro{background:#141d16}
+@media(max-width:760px){
+ body:has(.banner) .banner{padding:14px 0 24px}
+ body:has(.banner) .banner .slide{min-height:470px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px;padding:25px 22px;border-radius:7px}
+ body:has(.banner) .banner h1,body:has(.banner) .banner h2{font-size:clamp(2.2rem,10vw,3.25rem);margin-bottom:15px}
+ body:has(.banner) .banner .slide img{width:82%;max-width:300px;height:205px;max-height:205px;align-self:flex-end;margin-top:0}
+ body:has(.banner) .banner .btn{width:auto;min-height:46px;padding:13px 20px}
+}
