@@ -84,3 +84,18 @@
   #catalogue .dcut-rotator,#catalogue .dcut-bag-face svg{height:170px}
   #catalogue .dcut-colour-choice{font-size:.66rem;min-height:42px}
 }
+
+
+/* Luxury catalogue typography: consistent premium type across all pages */
+.lux-cat{font-family:var(--product-font)}
+.lux-cat h1,.lux-cat h2,.lux-cat h3,.lux-cat .lc-config-card h3,
+.lux-cat .lc-size-grid h3,.lux-cat .lc-print-options h3{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-feature-settings:'kern' 1,'liga' 1;
+  text-wrap:balance;
+}
+.lux-cat p,.lux-cat label,.lux-cat button,.lux-cat input,.lux-cat select,
+.lux-cat small,.lux-cat nav a{font-family:var(--product-font)}
+.lux-cat .lc-hero h1 em,.lux-cat .lc-final h2{font-family:var(--product-display)}
