@@ -114,11 +114,19 @@ if (list) {
       const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
       return `<div class="row"><img src="images/${p.id}.svg" alt="">
-        <div><strong>${p.name}</strong><br><span></span><br>${priceText(p)}</div>
+        <div><strong>${p.name}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
     }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high))}</p>`;
     list.querySelectorAll(".row span").forEach((s, n) => s.textContent = cart[n].colour + ", size " + cart[n].size);
+    list.querySelectorAll(".cart-print").forEach((s, n) => {
+      const item = cart[n], details = [];
+      if (item.frontText) details.push("Front: " + item.frontText);
+      if (item.backText) details.push("Back: " + item.backText);
+      if (item.logoUploaded) details.push("Logo uploaded");
+      if (item.notes) details.push("Notes: " + item.notes);
+      s.textContent = details.join(" · "); s.hidden = !details.length;
+    });
   };
   list.addEventListener("change", e => {
     const n = e.target.dataset.n, cart = getCart();
@@ -134,7 +142,17 @@ if (list) {
   checkout.addEventListener("submit", e => {
     e.preventDefault();
     const d = new FormData(checkout);
-    const lines = getCart().map((i, n) => `${n + 1}. ${product(i.id).name} - ${i.colour}, ${i.size}, qty ${i.qty}`);
+    const lines = getCart().map((i, n) => {
+      const details = [`${n + 1}. ${product(i.id).name} - ${i.colour}, ${i.size}, qty ${i.qty}`];
+      if (i.frontText) details.push("   Front print: " + i.frontText);
+      if (i.backText) details.push("   Back print: " + i.backText);
+      if (i.logoUploaded) details.push("   Customer logo selected (attach separately)");
+      if (i.printInk) details.push("   Print ink: " + i.printInk);
+      if (i.printFont) details.push("   Font: " + i.printFont);
+      if (i.logoSize) details.push("   Logo size: " + i.logoSize + "%");
+      if (i.notes) details.push("   Notes: " + i.notes);
+      return details.join("\n");
+    });
     const text = `New order\n${lines.join("\n")}\n\nName: ${d.get("name")}\nMobile: ${d.get("mobile")}\nAddress: ${d.get("address")}\nText to print: ${d.get("print")}`;
     window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank");
     document.getElementById("sent").textContent = "Press Send in WhatsApp to place the order.";
