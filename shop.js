@@ -159,7 +159,7 @@ if (list) {
       const cfg = window.JSBP_CONFIG || {};
       let savedOnline = false;
       if (cfg.apiBase) {
-        const response = await fetch(cfg.apiBase.replace(/\\/$/, "") + "/api/orders", {
+        const response = await fetch(cfg.apiBase.replace(/\/$/, "") + "/api/orders", {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
         });
         const result = await response.json();
