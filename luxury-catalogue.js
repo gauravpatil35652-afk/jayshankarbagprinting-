@@ -80,7 +80,7 @@ $("rotateSlider").addEventListener("input",e=>updateRotation(e.target.value));
 $("turnBack").addEventListener("click",()=>{showBack=!showBack;bag.rotation.y=rotation+(showBack?Math.PI:0);$("viewLabel").textContent=showBack?"BACK VIEW":"FRONT VIEW";$("turnBack").textContent=showBack?"Front view":"Back view"});
 $("resetView").addEventListener("click",()=>{$("rotateSlider").value=0;showBack=false;$("viewLabel").textContent="FRONT VIEW";$("turnBack").textContent="Back view";updateRotation(0)});
 function quote(){
- const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+$("bagStyle").selectedOptions[0].text,"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+$("bagColour").selectedOptions[0].text,"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: Please advise / I will confirm"].join("\n");
+ const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+$("bagStyle").selectedOptions[0].text,"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+$("bagColour").selectedOptions[0].text,"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: "+($("bagQty").value||"Please advise")].join("\n");
  window.open("https://wa.me/918010096795?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 $("quoteNow").addEventListener("click",quote);$("finalQuote").addEventListener("click",quote);
