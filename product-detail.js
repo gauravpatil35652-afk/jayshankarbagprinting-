@@ -39,6 +39,7 @@ function bagSvg(type,name,text,logo,side){
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
+ if(window.updateBag3D){window.updateBag3D();$("colour-name").textContent=colour;$("preview-front").setAttribute("aria-pressed",previewSide==="front");$("preview-back").setAttribute("aria-pressed",previewSide==="back");return;}
  const text=previewSide==="front"?$("brand-text").value.trim()||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
  $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
  $("colour-name").textContent=colour;
@@ -82,7 +83,7 @@ $("brand-logo").addEventListener("change",e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(file.size>3*1024*1024){$("logo-status").textContent="Please choose a logo under 3 MB.";e.target.value="";return;}
  const reader=new FileReader();
- reader.onload=()=>{logoData=String(reader.result);$("logo-status").textContent="Logo added to your live preview.";drawStage();};
+ reader.onload=()=>{logoData=String(reader.result);e.target.dataset.preview=logoData;$("logo-status").textContent="Logo added to your live preview.";drawStage();};
  reader.onerror=()=>{$("logo-status").textContent="Could not read this logo. Please try another file.";};
  reader.readAsDataURL(file);
 });
@@ -124,6 +125,7 @@ let dragStartX=0;
 let dragStartRotation=0;
 let isDragging=false;
 function applyBagRotation(){
+ if(window.setBag3DRotation){window.setBag3DRotation(bagRotation);const slider=$("bag-rotation");if(slider)slider.value=String(Math.round(bagRotation));const label=$("rotate-angle");if(label)label.textContent=Math.round(bagRotation)+"°";return;}
  const svg=$("stage").querySelector("svg");
  if(svg){svg.style.transform="rotateY("+bagRotation+"deg) rotateX(2deg) translateZ(24px)";svg.style.cursor="grab";svg.style.touchAction="pan-y";}
  const slider=$("bag-rotation");if(slider)slider.value=String(Math.round(bagRotation));
