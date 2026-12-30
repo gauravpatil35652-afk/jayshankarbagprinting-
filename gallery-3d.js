@@ -20,7 +20,7 @@ sample.then(image=>{
   const title=document.createElement("h3");title.textContent=item.name;
   const button=document.createElement("button");button.type="button";button.className="lc-outline";button.textContent="Customise";
   button.addEventListener("click",()=>{
-   const style=document.getElementById("bagStyle");style.value=item.id.replace("-w","");style.dispatchEvent(new Event("change"));
+   const style=document.getElementById("bagStyle");style.value=item.id;style.dispatchEvent(new Event("change"));
    document.getElementById("studio").scrollIntoView({behavior:calm?"auto":"smooth"});
   });
   card.append(canvas,title,button);grid.append(card);

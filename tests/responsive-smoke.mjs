@@ -65,7 +65,7 @@ try {
       }
       if (path === "catalogue.html") {
         check(await page.locator("#lc-stage").count() === 1, "Catalogue: 3D preview stage missing");
-        check(await page.locator("#bagStyle option").count() === 6, "Catalogue: bag style options missing");
+        check(await page.locator("#bagStyle option").count() === 7, "Catalogue: bag style options missing");
         check(await page.locator("#bagColour option").count() >= 8, "Catalogue: colour options missing");
         check(await page.locator("#bagSize option").count() >= 6, "Catalogue: size options missing");
         check(await page.locator("#bagQty").inputValue() === "1000", "Catalogue: default quantity missing");

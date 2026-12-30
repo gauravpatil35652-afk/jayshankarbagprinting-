@@ -21,3 +21,29 @@ body .designs img{transition:scale .5s}body .designs figure{overflow:hidden}body
 /* readable filter panel on every theme */
 :root body #filters legend,:root body .filter-title h3{color:var(--royal-gold)!important}
 :root body #filters .check{color:inherit!important;opacity:1!important}
+/* low-contrast labels and buttons */
+:root body .item form label{color:#3f5245!important;opacity:1!important}
+:root[data-theme="dark"] body .item form label{color:#cfdccf!important}
+:root body .pd .pd-btn.pd-primary{color:#0d2416!important}
+:root body.lux-cat .lc-config-card .lc-kicker,:root body.lux-cat .lc-size-grid article:not(.lc-size-featured) span{color:#7d5f22!important}
+.lc-hero-art img.lc-hero-photo{position:relative;z-index:1;width:min(100%,360px)!important;margin:auto;background:radial-gradient(circle at 50% 35%,#fffdf8,#e9e1cf)!important;border-radius:24px}
+.lux-cat .lc-float-tag{z-index:2;background:#123d32;color:#f4ead2}
+:root[data-theme="dark"] body.lux-cat .lc-intro>p,:root[data-theme="dark"] body.lux-cat .lc-section-heading>p{color:#b9c7bb!important}
+/* light theme */
+:root[data-theme="light"] body.lux-cat .lc-intro>p,:root[data-theme="light"] body.lux-cat .lc-section-heading>p{color:#4f5f53!important}
+:root[data-theme="light"] body.lux-cat .lc-intro .lc-kicker,:root[data-theme="light"] body.lux-cat .lc-section-heading .lc-kicker,:root[data-theme="light"] body.lux-cat .lc-section-heading>p a,:root[data-theme="light"] body .eyebrow{color:#7d5f22!important}
+:root[data-theme="light"] body.lux-cat .lc-live{color:#17613f!important}
+:root[data-theme="light"] body header .brand span{color:#7d5f22!important}
+
+:root body.lux-cat .lc-hero h1{color:#fff!important}
+:root body.lux-cat .lc-hero h1 em{color:#dfc88f!important}
+:root[data-theme="light"] body.lux-cat .lc-print-section{background:#123d32!important}
+:root[data-theme="light"] body.lux-cat .lc-final .lc-outline{color:#123d32!important;border-color:#7d5f22!important}
+:root[data-theme="light"] body.lux-cat .lc-final .lc-kicker{color:#7d5f22!important}
+:root[data-theme="light"] body .trust-grid>div strong{color:#173b28!important}
+:root[data-theme="light"] body .trust-grid>div small{color:#4f5f53!important}
+:root[data-theme="light"] body #filters legend,:root[data-theme="light"] body .filter-title h3,:root[data-theme="light"] body .btn.ghost{color:#7d5f22!important}
+/* dark theme: the pale glow was washing out the text on top of it */
+:root[data-theme="dark"] body .pagehead::before,:root[data-theme="dark"] body .pagehead::after{opacity:.1!important}
+:root[data-theme="dark"] body.lux-cat .lc-final{background:radial-gradient(circle at 50% 0,rgba(201,163,91,.16),transparent 60%)!important}
+:root[data-theme="dark"] body.lux-cat .lc-final p,:root[data-theme="dark"] body.lux-cat .lc-final small{color:#b9c7bb!important}
