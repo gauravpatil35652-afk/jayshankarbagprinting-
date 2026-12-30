@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: jsbp-order-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGIN
+        value: https://gauravpatil35652-afk.github.io
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_API_TOKEN
+        generateValue: true
