@@ -6,7 +6,7 @@
 <meta name="description" content="Explore custom printed non-woven bag details, preview your branding and request a quote.">
 <meta name="theme-color" content="#111a14">
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="product.css?v=14">
+<link rel="stylesheet" href="product.css?v=15">
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Bag Printing</span></a>
@@ -21,7 +21,9 @@
 <p class="pd-caption">Illustration only. Actual shade and size may differ.</p>
 <div class="pd-customizer">
 <div class="pd-customizer-head"><span class="pd-live-dot"></span><div><b>Live Bag Customizer</b><small>Preview your branding before you enquire</small></div><span class="pd-live-tag">LIVE PREVIEW</span></div>
-<label class="pd-field">Shop / brand name<input id="brand-text" maxlength="18" placeholder="Type your shop name"></label>
+<div class="pd-side-switch" role="group" aria-label="Choose bag side"><button type="button" id="preview-front" aria-pressed="true">Front side</button><button type="button" id="preview-back" aria-pressed="false">Back side</button></div>
+<label class="pd-field">Front side printing<input id="brand-text" maxlength="18" placeholder="Shop name / brand"></label>
+<label class="pd-field">Back side printing<input id="back-brand-text" maxlength="18" value="THANK YOU" placeholder="Text for back side"></label>
 <label class="pd-field">Upload your logo <span class="pd-optional">(optional · PNG, JPG, WEBP)</span><input id="brand-logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <p class="pd-upload-note" id="logo-status">Your logo will appear on the bag preview.</p>
 </div>
@@ -57,6 +59,6 @@
 </div>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=13"></script><script src="product-detail.js?v=13"></script>
+<script src="script.js?v=13"></script><script src="product-detail.js?v=14"></script>
 <script src="extras.js?v=2"></script>
 </body></html>
