@@ -12,10 +12,9 @@
 </style></head>
 <body><header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Order Admin</span></a><a class="btn ghost" href="index.html">View website</a></div></header>
 <main><section><div class="wrap admin-wrap"><span class="eyebrow">Private workspace</span><h1>Order management</h1>
-<div id="setup-warning" class="admin-panel" hidden><h2>Database setup required</h2><p>Set the deployed Cloudflare Worker URL in <code>backend-config.js</code>. Create the Neon tables by running <code>neon-schema.sql</code>. The admin token must be configured as the Cloudflare Worker secret <code>ADMIN_API_TOKEN</code>.</p></div>
-<form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Enter the private admin token configured as the Cloudflare Worker secret.</p>
+<div id="setup-warning" class="admin-panel" hidden><h2>Backend setup required</h2><p>Deploy the Node.js API from this repository using Render. Add the Neon connection string as the Render environment variable <code>DATABASE_URL</code>, then set the Render service URL in <code>backend-config.js</code>. The private admin token is generated/configured in Render as <code>ADMIN_API_TOKEN</code>.</p></div>
+<form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Enter the private admin token configured in the Render service environment.</p>
 <label>Admin token<input name="token" type="password" autocomplete="current-password" required></label>
-
 <button class="btn">Sign in</button><p id="login-status" role="status"></p></form>
 <div id="dashboard" hidden><div class="admin-panel admin-top"><div><h2>Orders</h2><p id="summary" class="admin-note">Loading orders…</p></div><div><button id="refresh" class="btn ghost" type="button">Refresh</button><button id="logout" class="btn" type="button">Sign out</button></div></div>
 <div id="orders-list" aria-live="polite"></div></div>
