@@ -12,14 +12,14 @@
 </style></head>
 <body><header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Order Admin</span></a><a class="btn ghost" href="index.html">View website</a></div></header>
 <main><section><div class="wrap admin-wrap"><span class="eyebrow">Private workspace</span><h1>Order management</h1>
-<div id="setup-warning" class="admin-panel" hidden><h2>Database setup required</h2><p>Connect Supabase by adding the Project URL and anon key in <code>backend-config.js</code>, then run <code>supabase-schema.sql</code> in the Supabase SQL Editor. Create an Auth user and grant admin access using the SQL instructions at the end of that file.</p></div>
-<form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Only authorised staff accounts can view customer orders.</p>
-<label>Email<input name="email" type="email" autocomplete="username" required></label>
+<div id="setup-warning" class="admin-panel" hidden><h2>Database setup required</h2><p>Set the deployed Cloudflare Worker URL in <code>backend-config.js</code>. Create the Neon tables by running <code>neon-schema.sql</code>. The admin token must be configured as the Cloudflare Worker secret <code>ADMIN_API_TOKEN</code>.</p></div>
+<form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Enter the private admin token configured as the Cloudflare Worker secret.</p>
+<label>Admin token<input name="token" type="password" autocomplete="current-password" required></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
 <button class="btn">Sign in</button><p id="login-status" role="status"></p></form>
 <div id="dashboard" hidden><div class="admin-panel admin-top"><div><h2>Orders</h2><p id="summary" class="admin-note">Loading orders…</p></div><div><button id="refresh" class="btn ghost" type="button">Refresh</button><button id="logout" class="btn" type="button">Sign out</button></div></div>
 <div id="orders-list" aria-live="polite"></div></div>
 </div></section></main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Customer order information is restricted to authorised admin accounts.</p></div></footer>
-<script src="backend-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script>
+<script src="backend-config.js"></script><script src="admin.js"></script>
 </body></html>
