@@ -159,27 +159,43 @@ if (list) {
       const cfg = window.JSBP_CONFIG || {};
       let savedOnline = false;
       if (cfg.apiBase) {
-        const response = await fetch(cfg.apiBase.replace(/\/$/, "") + "/api/orders", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Order could not be saved.");
-        orderId = result.order.order_number;
-        payload.order_number = orderId;
-        savedOnline = true;
-      } else {
+        let response = null, result = {};
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), 8000);
+        try {
+          response = await fetch(cfg.apiBase.replace(/\/$/, "") + "/api/orders", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+            signal: abort.signal
+          });
+          result = await response.json();
+        } catch (error) {
+          console.warn("Order server unavailable:", error.message);
+        } finally {
+          clearTimeout(timer);
+        }
+        // Wrong details are shown to the customer. Any server problem goes to WhatsApp instead.
+        if (response && response.status === 400) throw new Error(result.error || "Please check your details.");
+        if (response && response.ok && result.order) {
+          orderId = result.order.order_number;
+          payload.order_number = orderId;
+          savedOnline = true;
+        }
+      }
+      if (!savedOnline) {
         const localOrders = JSON.parse(localStorage.getItem("jsbp-local-orders") || "[]");
         localOrders.unshift({ ...payload, created_at: new Date().toISOString(), local_only: true });
         localStorage.setItem("jsbp-local-orders", JSON.stringify(localOrders));
       }
-      const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\\n   Front: "+i.front_text : ""}${i.back_text ? "\\n   Back: "+i.back_text : ""}${i.notes ? "\\n   Notes: "+i.notes : ""}`).join("\\n");
-      const message = `New order: ${orderId}\\n${lines}\\n\\nName: ${customer.name}\\nMobile: ${customer.mobile}\\nAddress: ${customer.address}\\nText to print: ${customer.print_text}\\n\\nOnline order record: ${savedOnline ? "Saved" : "Not connected yet"}`;
+      const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}`).join("\n");
+      const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`;
       document.getElementById("sent").textContent = savedOnline
         ? "Order saved successfully. WhatsApp will open to notify our team."
-        : "Order prepared. WhatsApp will open. Online order storage activates after database setup.";
-      window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`, "_blank");
-      setCart([]);
-      draw();
+        : "WhatsApp will open. Please press Send to place your order.";
+      const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
+      // Keep the cart if the order was not saved, so the customer can send it again.
+      if (savedOnline) { setCart([]); draw(); }
+      // Phones can block a new tab after waiting for the server; then open in this tab.
+      if (!window.open(url, "_blank")) window.location.href = url;
     } catch (err) {
       document.getElementById("sent").textContent = "Order could not be saved: " + (err.message || "Please try WhatsApp enquiry.");
     } finally {
