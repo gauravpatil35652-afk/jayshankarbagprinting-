@@ -16,6 +16,7 @@
  $("remove-logo")?.addEventListener("click",()=>{
   if(logo)logo.value="";
   if(logo)delete logo.dataset.preview;
+  window.dispatchEvent(new CustomEvent("bagstudio:remove-logo"));
   if($("remove-logo"))$("remove-logo").disabled=true;
   if(logoStatus)logoStatus.textContent="Logo removed. Your text preview is still saved.";
   refresh();
@@ -28,6 +29,7 @@
   if(front)front.value="";
   if(back)back.value="THANK YOU";
   if(logo){logo.value="";delete logo.dataset.preview;}
+  window.dispatchEvent(new CustomEvent("bagstudio:remove-logo"));
   if($("print-ink"))$("print-ink").value="#ffffff";
   if($("print-font"))$("print-font").value="Arial";
   if(size)size.value="100";
