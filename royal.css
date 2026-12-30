@@ -68,3 +68,5 @@ body .shop-hero-art{height:260px!important;justify-content:center!important}
 body .shop-hero-art .spin-bag{height:100%;width:auto;aspect-ratio:10/11}
 body .shop-hero-art .spin-bag img{height:100%!important;padding:0}
 @media(max-width:760px){body .banner .slide .spin-bag img[data-bag]{height:250px!important;max-height:none!important;aspect-ratio:auto;width:100%!important;max-width:none!important}}
+/* keep footer links clear of the floating buttons */
+body footer{padding-bottom:104px!important}
