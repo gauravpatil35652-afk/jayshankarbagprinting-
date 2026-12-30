@@ -44,7 +44,17 @@ function drawStage(){
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
  if(window.updateBag3D){window.updateBag3D();return;}
- const text=previewSide==="front"?$("brand-text").value.trim()||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
+ const frontText=$("brand-text").value.trim();
+ if(previewSide==="front"&&!frontText&&!logoData){
+  const photo=colour==="Green"
+   ?"https://www.non-woven.com/wp-content/uploads/2023/10/d-cut-non-woven-carry-bag-green-3.jpg"
+   :(["Milky White","White","Brown","Black"].includes(colour)
+    ?"https://m.hynpack.com/web/product/big/202301/7b7002f741ae0d2cf74574e2788ca76b.jpg"
+    :"https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/d-cut-non-woven-carry-bags-20240525123543139.jpg");
+  $("stage").innerHTML='<img class="pd-real-bag-photo" src="'+photo+'" alt="'+colour+' non-woven D-cut bag product photograph">';
+  return;
+ }
+ const text=previewSide==="front"?frontText||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
  $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
  applyBagRotation();
 }
