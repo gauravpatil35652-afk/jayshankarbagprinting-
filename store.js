@@ -10,31 +10,24 @@ PRODUCTS.forEach(p => {
   else ITEMS.push({ ...p, size: "" });
 });
 
-const BAG_PHOTOS = {
-  neutral: "https://m.hynpack.com/web/product/big/202301/7b7002f741ae0d2cf74574e2788ca76b.jpg",
-  green: "https://www.non-woven.com/wp-content/uploads/2023/10/d-cut-non-woven-carry-bag-green-3.jpg",
-  colours: "https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/d-cut-non-woven-carry-bags-20240525123543139.jpg"
-};
 function bagPreview(type, colour, size) {
-  const neutral = ["Milky White","White","Brown","Black","Grey"].includes(colour);
-  const photo = colour === "Green" ? BAG_PHOTOS.green : neutral ? BAG_PHOTOS.neutral : BAG_PHOTOS.colours;
-  const dims = String(size || "12x16").match(/(\\d+(?:\\.\\d+)?)\\s*x\\s*(\\d+(?:\\.\\d+)?)/i);
-  const ratio = dims ? Math.max(.88, Math.min(1.12, Number(dims[1]) / Number(dims[2]))) : 1;
-  return '<img class="bag-preview-photo" src="'+photo+'" alt="'+colour+' non-woven '+type+' bag, size '+(size||"custom")+'" loading="lazy" style="--bag-scale:'+ratio+'">';
+  return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+colour+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="'+colour+' non-woven '+type+' bag, size '+(size||"custom")+'">';
 }
+const SHELF = ["Red","Blue","Green","Black","Orange","Purple","Brown","Pink","Yellow","Milky White","White"];
 function itemCard(item) {
   const i = ITEMS.indexOf(item);
+  const shade = SHELF[i % SHELF.length];
   const defaultSize = item.size || "12x16";
   const size = item.size
     ? '<p class="dim size-label">'+item.size.replace("x"," × ")+' inch</p>'
     : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>';
   return `<article class="item bag-item-card" data-id="${item.id}">
-    <a class="pic bag-pic" href="product.html?id=${item.id}" data-size="${defaultSize}">${bagPreview(item.id,"Milky White",defaultSize)}</a>
+    <a class="pic bag-pic" href="product.html?id=${item.id}" data-size="${defaultSize}">${bagPreview(item.id,shade,defaultSize)}</a>
     <div class="bag-card-meta"><span>NON-WOVEN BAG</span><span class="bag-card-size">${defaultSize.replace("x"," × ")} IN</span></div>
     <h3>${item.name}</h3>
     <p class="price">${priceText(item)}</p>
     <form data-i="${i}">${size}
-      <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"])}</select></label>
+      <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"]).replace("<option>"+shade+"</option>","<option selected>"+shade+"</option>")}</select></label>
       <label>Quantity<input name="qty" type="number" min="1" value="1000" required></label>
       <button class="btn">Add to cart</button>
       <p class="added" role="status"></p>

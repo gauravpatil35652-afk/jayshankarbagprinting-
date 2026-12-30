@@ -65,7 +65,7 @@ const options = list => list.map(c => `<option>${c}</option>`).join("");
 
 function card(p) {
   return `<article class="card" data-id="${p.id}">
-    <img src="images/${p.id}.svg" alt="${p.name} drawing">
+    <img data-bag="${p.id}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${p.name} bag">
     <h3>${p.name}</h3><p>${p.desc}</p><p class="price">${priceText(p)}</p><a class="details-link" href="product.html?id=${p.id}">View product details →</a>
     <form class="add">
       <label>Colour<select name="colour">${options(p.id === "d-cut" ? COLOURS : ["White","Black","Brown","Red","Blue","Green","Custom Colour"])}</select></label>
@@ -114,7 +114,7 @@ if (list) {
     list.innerHTML = cart.map((i, n) => {
       const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
-      return `<div class="row"><img src="images/${p.id}.svg" alt="">
+      return `<div class="row"><img data-bag="${p.id}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
         <div><strong>${p.name}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;

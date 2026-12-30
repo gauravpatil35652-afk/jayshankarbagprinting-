@@ -50,3 +50,13 @@
 @media(max-width:480px){.lc-page{padding-left:16px;padding-right:16px}.lc-hero h1{font-size:43px}.lc-hero-art{height:290px}.lc-orbit{width:250px;height:250px}.lc-size-grid{gap:8px}.lc-size-grid article{padding:15px;min-height:112px}.lc-print-options{grid-template-columns:1fr}.lc-print-options article{padding:17px}.lc-config-card{padding:18px}.lc-stage{height:300px}.lc-viewer-controls{gap:7px}.lc-viewer-controls label{flex-basis:100%}}
 @media print{@page{size:A4 landscape;margin:12mm}body.lux-cat{background:#fff!important;color:#222}.lux-cat header,.lc-hero-actions,.lc-viewer-controls,.lc-config-card,.lc-model-note,.lc-live,.lc-stage-hint,.lux-cat footer,#printCatalogue{display:none!important}.lc-hero{min-height:180mm;background:#123d32!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;grid-template-columns:1fr 1fr}.lc-page{break-inside:avoid;padding:12mm}.lc-studio{background:#fff}.lc-studio-grid{display:block}.lc-viewer-card{box-shadow:none}.lc-stage{height:100mm}.lc-size-grid article,.lc-print-options article{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.lc-print-section{print-color-adjust:exact;-webkit-print-color-adjust:exact}.lc-final{break-before:page}}
 @media(prefers-reduced-motion:reduce){.lc-hero-bag{animation:none}.lc-primary,.lc-outline{transition:none}}
+/* 3D gallery: all bag styles */
+.lc-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:24px}
+.lc-3d-card{background:#fff;border:1px solid #e3ddcc;border-radius:16px;padding:10px;text-align:center;color:#123d32;display:flex;flex-direction:column;gap:8px}
+.lc-3d-card canvas{width:100%;height:auto;aspect-ratio:12/13;touch-action:pan-y;cursor:grab}
+.lc-3d-card h3{color:#123d32!important;margin:0;font-size:1rem;flex:1}
+.lc-3d-card button{color:#123d32;border-color:#123d32;cursor:pointer}
+/* dark text on the light cards (the dark theme was making it invisible) */
+:root body.lux-cat .lc-config-card h3,:root body.lux-cat .lc-size-grid article:not(.lc-size-featured) h3{color:#123d32!important}
+:root body.lux-cat .lc-live{color:#9be0ad!important}
+:root body.lux-cat .lc-final a.lc-outline{color:#f4ead2!important;border-color:#c9a35b!important}

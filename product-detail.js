@@ -45,15 +45,6 @@ function drawStage(){
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
  if(window.updateBag3D){window.updateBag3D();return;}
  const frontText=$("brand-text").value.trim();
- if(previewSide==="front"&&!frontText&&!logoData){
-  const photo=colour==="Green"
-   ?"https://www.non-woven.com/wp-content/uploads/2023/10/d-cut-non-woven-carry-bag-green-3.jpg"
-   :(["Milky White","White","Brown","Black"].includes(colour)
-    ?"https://m.hynpack.com/web/product/big/202301/7b7002f741ae0d2cf74574e2788ca76b.jpg"
-    :"https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/d-cut-non-woven-carry-bags-20240525123543139.jpg");
-  $("stage").innerHTML='<img class="pd-real-bag-photo" src="'+photo+'" alt="'+colour+' non-woven D-cut bag product photograph">';
-  return;
- }
  const text=previewSide==="front"?frontText||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
  $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
  applyBagRotation();
@@ -87,7 +78,7 @@ if(id==="d-cut"){
  marketRates.hidden=false;
  marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
-$("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img src="images/'+k+'.svg" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
+$("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img data-bag="'+k+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
 
 const detailForm=$("detail-form");
 $("brand-logo").addEventListener("change",e=>{

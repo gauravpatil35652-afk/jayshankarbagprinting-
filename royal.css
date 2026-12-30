@@ -1,0 +1,23 @@
+/* Premium layer: typography, surfaces and product photography. Loaded last on every page. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700&family=Tiro+Devanagari+Marathi&family=Mukta:wght@400;500;600;700&display=swap');
+:root{--royal-gold:#c9a35b;--royal-body:'Outfit','Mukta',sans-serif;--royal-head:'Playfair Display','Tiro Devanagari Marathi',serif;--product-font:var(--royal-body);--product-display:var(--royal-head)}
+body,body button,body input,body select,body textarea,body p,body a,body label,body small,body td,body th,body li{font-family:var(--royal-body)!important;letter-spacing:.005em}
+body h1,body h2,body h3,body .brand,body footer strong,body summary,body .price,body h1 em,body h2 em,body .premium-note strong{font-family:var(--royal-head)!important;font-weight:600!important;letter-spacing:-.01em!important}
+body h1 em,body h2 em{font-style:italic;font-weight:500!important;color:var(--royal-gold)}
+.eyebrow,.lc-kicker{color:var(--royal-gold)!important;letter-spacing:.22em!important;text-transform:uppercase}
+header{border-bottom:1px solid rgba(201,163,91,.35)!important;backdrop-filter:blur(14px)}
+body .btn,body .lc-primary{background:linear-gradient(135deg,#e6c983,#b98d3f)!important;color:#17231b!important;border:0!important;border-radius:999px!important;font-weight:600!important;box-shadow:0 8px 22px rgba(185,141,63,.28)!important}
+body .btn.ghost{background:transparent!important;color:var(--royal-gold)!important;border:1px solid var(--royal-gold)!important;box-shadow:none!important}
+body .item,body .card,body .designs figure,body .steps li{border:1px solid rgba(201,163,91,.3)!important;border-radius:20px!important;box-shadow:0 18px 40px rgba(0,0,0,.18)!important}
+/* studio backdrop for our bag photos */
+body .bag-pic,body img[data-bag]{background:radial-gradient(circle at 50% 35%,#fffdf8,#e9e1cf)!important;border-radius:14px}
+body .bag-pic{display:block;overflow:hidden;height:auto!important;padding:0!important}
+body img[data-bag]{display:block;width:100%!important;height:auto!important;aspect-ratio:10/11;object-fit:contain!important;transform:none!important;filter:none!important;transition:scale .35s}
+body .item:hover img[data-bag],body .card:hover img[data-bag]{scale:1.05}
+body .row img[data-bag]{width:88px!important}
+/* compact filter checkboxes */
+body input[type=checkbox],body input[type=radio]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;flex:none;accent-color:var(--royal-gold)}
+body .designs img{transition:scale .5s}body .designs figure{overflow:hidden}body .designs figure:hover img{scale:1.04}
+/* readable filter panel on every theme */
+:root body #filters legend,:root body .filter-title h3{color:var(--royal-gold)!important}
+:root body #filters .check{color:inherit!important;opacity:1!important}
