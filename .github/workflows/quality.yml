@@ -25,6 +25,9 @@ jobs:
           python-version: "3.12"
       - name: Check JavaScript syntax
         run: |
-          find . -type f -name "*.js" ! -name "bag-3d.js" -not -path "./.git/*" -print0 | xargs -0 -n1 node --check\n          node --input-type=module --check < bag-3d.js
+          for file in *.js; do
+            if [ "$file" != "bag-3d.js" ]; then node --check "$file"; fi
+          done
+          node --input-type=module --check < bag-3d.js
       - name: Check HTML pages and local assets
         run: python scripts/site-audit.py
