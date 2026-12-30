@@ -117,3 +117,29 @@ footer p:last-child{grid-column:1/-1;padding-top:14px;border-top:1px solid rgba(
 @media(prefers-reduced-motion:reduce){
  .item .pic img{transition:none}
 }
+
+
+/* Theme parity for the refreshed storefront layer */
+:root[data-theme="dark"] body{color:#e7eee8;background:#111a14}
+:root[data-theme="dark"] header{background:rgba(17,26,20,.96);border-bottom-color:#2d4032}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] #nav a{color:#e7eee8}
+:root[data-theme="dark"] #nav a[aria-current]{color:#9be0ad}
+:root[data-theme="dark"] #nav a:last-child{border-color:#405645}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3{color:#e8f2e9}
+:root[data-theme="dark"] .pagehead,:root[data-theme="dark"] .shop-hero,:root[data-theme="dark"] .trust-band,:root[data-theme="dark"] .alt{background:#18251c;border-color:#2c4031}
+:root[data-theme="dark"] .trust-grid>div,:root[data-theme="dark"] .item,:root[data-theme="dark"] .card,:root[data-theme="dark"] .sizecard,:root[data-theme="dark"] .filter-sidebar,:root[data-theme="dark"] #checkout{background:#1b2a20;border-color:#344a38;color:#e2ece4}
+:root[data-theme="dark"] .item .pic{background:linear-gradient(145deg,#223429,#1a281f)}
+:root[data-theme="dark"] .item .price,:root[data-theme="dark"] .card .price{color:#9be0ad!important}
+:root[data-theme="dark"] .cats,:root[data-theme="dark"] .shop-categories{background:#152219;border-color:#2d4032}
+:root[data-theme="dark"] .cats a,:root[data-theme="dark"] .shop-categories a{background:#1c2d22;border-color:#3a5140;color:#e2ece4}
+:root[data-theme="dark"] .results-toolbar,:root[data-theme="dark"] .shop-promise span{background:#1c2d22;border-color:#344a38;color:#dce9df}
+:root[data-theme="dark"] .results-toolbar strong,:root[data-theme="dark"] .filter-title h3{color:#9be0ad}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#152219;color:#edf4ee;border-color:#405745}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#a4b5a7}
+:root[data-theme="dark"] .detail-form,:root[data-theme="dark"] .pd-customizer,:root[data-theme="dark"] .product-visual,:root[data-theme="dark"] .pd-stage{background:#1b2a20;border-color:#344a38;color:#e2ece4}
+:root[data-theme="dark"] .no-results{color:#c1d1c4;border-color:#526b57}
+@media(max-width:760px){
+  :root[data-theme="dark"] #nav{background:#142119;border-color:#2d4032}
+  :root[data-theme="dark"] #nav a{background:#1b2a20}
+  :root[data-theme="dark"] #nav a[aria-current]{background:#243b2a}
+}
