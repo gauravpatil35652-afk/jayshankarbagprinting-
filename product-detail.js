@@ -99,14 +99,14 @@ count(readCart().length);
 detailForm.addEventListener("submit",e=>{
  e.preventDefault();
  const d=new FormData(detailForm),cart=readCart();
- cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,notes:d.get("notes").trim()});
+ cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,printInk:$("print-ink")?.value||"#ffffff",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:d.get("notes").trim()});
  try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Enquire on WhatsApp.";return;}
  count(cart.length);
  $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';
 });
 $("whatsapp-action").addEventListener("click",()=>{
  const f=detailForm.elements,brand=$("brand-text").value.trim();
- const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nFront side: "+brand:"")+"\nBack side: "+($("back-brand-text").value.trim()||"No back text specified")+(logoData?"\nLogo selected for preview (please attach it in WhatsApp)":"")+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
+ const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nFront side: "+brand:"")+"\nBack side: "+($("back-brand-text").value.trim()||"No back text specified")+(logoData?"\nLogo selected for preview (please attach it in WhatsApp)":"")+ "\nPrint text colour: "+($("print-ink")?.value||"White")+"\nFont: "+($("print-font")?.value||"Arial")+"\nLogo size: "+($("logo-size")?.value||100)+"%"+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
  window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent(text),"_blank");
 });
 $("share-product").addEventListener("click",()=>{
