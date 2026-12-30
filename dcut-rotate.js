@@ -30,7 +30,7 @@
   const backSvg=original.cloneNode(true);backSvg.setAttribute("aria-hidden","true");
   backSvg.querySelectorAll("text").forEach(node=>{if(node.textContent.trim()==="YOUR LOGO")node.textContent="THANK YOU";});
   front.appendChild(original);back.appendChild(backSvg);model.append(front,back);viewer.appendChild(model);
-  const hint=document.createElement("small");hint.className="dcut-drag-hint";hint.textContent="Botane firva / Drag to rotate";
+  const hint=document.createElement("small");hint.className="dcut-drag-hint";hint.textContent="Drag to rotate";
   figure.insertBefore(viewer,selector.nextSibling);figure.insertBefore(hint,viewer.nextSibling);
   const paint=svg=>{
    const bag=svg.querySelector("rect");
@@ -39,7 +39,7 @@
     const id="dcut-multi-gradient-"+index+(svg===backSvg?"-back":"-front");
     let defs=svg.querySelector("defs");if(!defs){defs=document.createElementNS("http://www.w3.org/2000/svg","defs");svg.insertBefore(defs,svg.firstChild);}
     let grad=svg.querySelector("#"+id);
-    if(!grad){grad=document.createElementNS("http://www.w3.org/2000/svg","linearGradient");grad.id=id;grad.setAttribute("x1","0");grad.setAttribute("y1","0");grad.setAttribute("x2","1");grad.setAttribute("y2","1");[["#e11d48","0%"],["#f59e0b","25%"],["#16a34a","50%"],["#2563eb","75%"],["#9333ea","100%"]].forEach(([colour,offset])=>{const stop=document.createElementNS("http://www.w3.org/2000/svg","stop");stop.setAttribute("stop-color",colour);stop.setAttribute("offset",offset);grad.appendChild(stop);});defs.appendChild(grad);}
+    if(!grad){grad=document.createElementNS("http://www.w3.org/2000/svg","linearGradient");grad.id=id;grad.setAttribute("x1","0");grad.setAttribute("y1","0");grad.setAttribute("x2","1");grad.setAttribute("y2","1");const stops=selector.dataset.mode==="two"?[["#7f1d1d","0%"],["#f59e0b","50%"],["#7f1d1d","100%"]]:[["#e11d48","0%"],["#f59e0b","25%"],["#16a34a","50%"],["#2563eb","75%"],["#9333ea","100%"]];stops.forEach(([colour,offset])=>{const stop=document.createElementNS("http://www.w3.org/2000/svg","stop");stop.setAttribute("stop-color",colour);stop.setAttribute("offset",offset);grad.appendChild(stop);});defs.appendChild(grad);}
     bag.setAttribute("fill","url(#"+id+")");
    }else bag.setAttribute("fill","#7f1d1d");
   };
