@@ -20,6 +20,7 @@ $("spec-uses").textContent=item.uses;
 const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff"};
 let colour="Red";
 let logoData="";
+window.addEventListener("bagstudio:remove-logo",()=>{logoData="";drawStage();});
 let previewSide="front";
 let bagRotation=0;
 const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
@@ -81,6 +82,7 @@ $("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a hre
 const detailForm=$("detail-form");
 $("brand-logo").addEventListener("change",e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)){$("logo-status").textContent="Please upload a PNG, JPG or WEBP image.";e.target.value="";return;}
  if(file.size>3*1024*1024){$("logo-status").textContent="Please choose a logo under 3 MB.";e.target.value="";return;}
  const reader=new FileReader();
  reader.onload=()=>{logoData=String(reader.result);e.target.dataset.preview=logoData;$("logo-status").textContent="Logo added to your live preview.";drawStage();};
