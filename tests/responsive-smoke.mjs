@@ -72,10 +72,10 @@ try {
   await catalogue.goto(url("catalogue.html"), { waitUntil: "networkidle" });
   const firstCard = catalogue.locator("#catalogue .sizecard").first();
   const singlePriceText = await firstCard.locator(".price").innerText();
-  const singlePrice = Number(singlePriceText.match(/₹([0-9]+(?:\\.[0-9]+)?)/)?.[1]);
+  const singlePrice = Number(singlePriceText.match(/₹([0-9]+(?:\.[0-9]+)?)/)?.[1]);
   await firstCard.locator('[data-mode="multi"]').click();
   const multiPriceText = await firstCard.locator(".price").innerText();
-  const multiPrice = Number(multiPriceText.match(/₹([0-9]+(?:\\.[0-9]+)?)/)?.[1]);
+  const multiPrice = Number(multiPriceText.match(/₹([0-9]+(?:\.[0-9]+)?)/)?.[1]);
   console.log("D-Cut price check:", { singlePriceText, multiPriceText, singlePrice, multiPrice });
   check(multiPrice > singlePrice, "D-Cut: Multi Colour price must be higher than Single Colour");
   const viewer = firstCard.locator(".dcut-rotator");
