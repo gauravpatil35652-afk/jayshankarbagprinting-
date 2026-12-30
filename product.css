@@ -75,3 +75,15 @@
 :root[data-theme=dark] .pd-pin button{background:#e6f1e8;color:#152219}
 :root[data-theme=dark] .pd th{background:#26382b}
 :root[data-theme=dark] .pd input:not([type=radio]),:root[data-theme=dark] .pd textarea{background:#17231b;color:var(--pd-ink);border-color:var(--pd-line)}
+
+/* Live bag customizer */
+.pd-customizer{background:var(--pd-card);border:1px solid var(--pd-line);border-radius:18px;padding:17px 18px 5px;margin:0 0 24px;box-shadow:0 10px 30px rgba(25,65,39,.045)}
+.pd-customizer-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--pd-line)}
+.pd-customizer-head>div{display:grid;gap:1px;flex:1}.pd-customizer-head b{font-size:.9rem}.pd-customizer-head small{font-size:.72rem;color:var(--pd-muted)}
+.pd-live-dot{width:9px;height:9px;border-radius:50%;background:#20b866;box-shadow:0 0 0 4px rgba(32,184,102,.12)}
+.pd-live-tag{font-size:.58rem;font-weight:900;letter-spacing:.08em;color:var(--pd-accent-dark);background:var(--pd-soft);padding:6px 8px;border-radius:99px}
+.pd-optional{font-weight:500;color:var(--pd-muted);font-size:.7rem}
+.pd input[type=file]{font-size:.78rem;padding:9px;margin-top:7px}
+.pd-upload-note{font-size:.72rem;color:var(--pd-muted);margin:-7px 0 12px}
+.pd #size-preset{display:block;width:100%;margin-top:7px;padding:12px 13px;border:1px solid var(--pd-line);border-radius:12px;background:var(--pd-card);color:var(--pd-ink);font:inherit}
+@media(max-width:540px){.pd-customizer{padding:14px 13px 2px}.pd-live-tag{font-size:.52rem}}
