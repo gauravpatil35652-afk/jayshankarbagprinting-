@@ -96,7 +96,7 @@ count(readCart().length);
 detailForm.addEventListener("submit",e=>{
  e.preventDefault();
  const d=new FormData(detailForm),cart=readCart();
- cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),notes:d.get("notes").trim()});
+ cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,notes:d.get("notes").trim()});
  try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Enquire on WhatsApp.";return;}
  count(cart.length);
  $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';
