@@ -111,7 +111,7 @@ if (list) {
     }
     let low = 0, high = 0, unpriced = false;
     list.innerHTML = cart.map((i, n) => {
-      const p = product(i.id);
+      const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
       return `<div class="row"><img src="images/${p.id}.svg" alt="">
         <div><strong>${p.name}</strong><br><span></span><br>${priceText(p)}</div>
@@ -142,3 +142,14 @@ if (list) {
   draw();
 }
 badge();
+
+const catalogue = document.getElementById("catalogue");
+if (catalogue) catalogue.addEventListener("click", e => {
+  const b = e.target.closest("button[data-size]");
+  if (!b) return;
+  const cart = getCart();
+  cart.push({ id: "d-cut", colour: b.dataset.colour, size: b.dataset.size, qty: 100, rate: Number(b.dataset.rate) });
+  setCart(cart);
+  document.getElementById("catmsg").textContent = "Added " + b.dataset.colour + " " + b.dataset.size + " to cart.";
+  b.textContent = "Added \u2713";
+});
