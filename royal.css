@@ -134,3 +134,7 @@ body #track{max-width:560px}
 /* Ready styles on the home page */
 .designs.styles{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .designs.styles .btn{margin:4px 5px 10px}
+
+/* Photos of finished bags */
+body .designs.work img{height:380px;object-fit:contain;background:#f0ede6}
+@media(max-width:600px){.designs.styles.work{grid-template-columns:1fr 1fr;gap:10px}body .designs.work img{height:230px}}
