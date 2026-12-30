@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Order Admin | Jay Shankar Bag Printing</title><link rel="stylesheet" href="style.css?v=32"><link rel="stylesheet" href="interface-refresh.css?v=7">
+<meta name="robots" content="noindex"><title>Order Admin | Jay Shankar Bag Printing</title><link rel="stylesheet" href="style.css?v=32"><link rel="stylesheet" href="interface-refresh.css?v=7">
 <style>
 .admin-wrap{max-width:1100px;margin:auto}.admin-panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px;margin:20px 0}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -8,17 +8,26 @@
 .order-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order-card h3{margin:0 0 6px}.order-card p{margin:5px 0;color:var(--muted)}
 .order-items{padding-left:20px;margin:10px 0}.status-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status-row select{max-width:220px;margin:0}
 .admin-note{font-size:.88rem;color:var(--muted)}#orders-list{margin-top:20px}.danger{color:#b42318}
-@media(max-width:600px){.admin-panel{padding:14px}.order-meta{display:block}.status-row select,.status-row button{width:100%;max-width:none}}
+.order-card h3,.order-card strong,.order-card b{color:#17231b}
+.tabs{display:flex;gap:8px;margin:20px 0}.tabs button{flex:1;max-width:240px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#17231b;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:#17231b;color:#fff;border-color:#17231b}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.totals div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.totals span{display:block;font-size:.85rem;color:var(--muted)}.totals b{font-size:1.25rem;color:#17231b}
+.cost-item{display:grid;grid-template-columns:1fr 130px 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.cost-item input,.cost-extra input{margin:4px 0 0;width:100%}.cost-item output{text-align:right;font-weight:700}
+.cost-extra{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.cost-sum{font-size:1.05rem}.cost-sum b{margin-right:16px}.keep{display:flex;gap:8px;align-items:center;margin:0 0 14px}.keep input{width:20px;height:20px;margin:0}
+@media(max-width:600px){.totals,.cost-extra{grid-template-columns:1fr 1fr}.cost-item{grid-template-columns:1fr 110px}.cost-item output{grid-column:1/-1}.admin-panel{padding:14px}.order-meta{display:block}.status-row select,.status-row button{width:100%;max-width:none}}
 </style></head>
 <body><header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Order Admin</span></a><a class="btn ghost" href="index.html">View website</a></div></header>
 <main><section><div class="wrap admin-wrap"><span class="eyebrow">Private workspace</span><h1>Order management</h1>
 <div id="setup-warning" class="admin-panel" hidden><h2>Backend setup required</h2><p>Deploy the Node.js API from this repository using Render. Add the Neon connection string as the Render environment variable <code>DATABASE_URL</code>, then set the Render service URL in <code>backend-config.js</code>. The private admin token is generated/configured in Render as <code>ADMIN_API_TOKEN</code>.</p></div>
 <form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Enter the private admin token configured in the Render service environment.</p>
 <label>Admin token<input name="token" type="password" autocomplete="current-password" required></label>
+<label class="keep"><input name="keep" type="checkbox">Keep me signed in on this phone</label>
 <button class="btn">Sign in</button><p id="login-status" role="status"></p></form>
 <div id="dashboard" hidden><div class="admin-panel admin-top"><div><h2>Orders</h2><p id="summary" class="admin-note">Loading orders…</p></div><div><button id="refresh" class="btn ghost" type="button">Refresh</button><button id="logout" class="btn" type="button">Sign out</button></div></div>
-<div id="orders-list" aria-live="polite"></div></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-orders" aria-controls="orders-list" aria-selected="true">Orders</button><button type="button" role="tab" id="tab-cost" aria-controls="cost-panel" aria-selected="false">Order cost</button></div>
+<div id="orders-list" role="tabpanel" aria-labelledby="tab-orders"></div>
+<div id="cost-panel" role="tabpanel" aria-labelledby="tab-cost" hidden><div class="totals" id="cost-totals"></div><p class="admin-note">Only you can see this. Customers never see cost, payments or profit. Cancelled orders are not counted.</p><div id="cost-list"></div></div></div>
 </div></section></main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Customer order information is restricted to authorised admin accounts.</p></div></footer>
-<script src="backend-config.js"></script><script src="admin.js"></script>
+<script src="backend-config.js"></script><script src="admin.js?v=2"></script>
 </body></html>

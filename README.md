@@ -28,6 +28,7 @@ After Render creates the service, copy its public `onrender.com` URL into `backe
 The cart checkout sends orders to `POST /api/orders`. The admin page uses:
 - `GET /api/admin/orders`
 - `PATCH /api/admin/orders/:id`
+- `PATCH /api/admin/orders/:id/cost` (private rates, charges and payments)
 
 Admin requests require `Authorization: Bearer <ADMIN_API_TOKEN>`. Customer orders are stored with status `Pending`. The team is notified through WhatsApp after a successful save; online payment is not included.
 

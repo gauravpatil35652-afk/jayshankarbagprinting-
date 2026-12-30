@@ -16,5 +16,8 @@ create table if not exists public.orders (
   updated_at timestamptz not null default now()
 );
 
+-- Private rates, charges and payments entered in admin.html
+alter table public.orders add column if not exists cost jsonb;
+
 create index if not exists orders_created_at_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);

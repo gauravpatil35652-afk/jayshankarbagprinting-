@@ -43,7 +43,8 @@ function ensureSchema() {
       created_at timestamptz not null default now(),
       updated_at timestamptz not null default now()
     )
-  `.catch(error => { schemaReady = undefined; throw error; });
+  `.then(() => database()`alter table public.orders add column if not exists cost jsonb`)
+    .catch(error => { schemaReady = undefined; throw error; });
   return schemaReady;
 }
 function validItems(items) {
@@ -167,7 +168,7 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
-             print_text, items, status, created_at
+             print_text, items, status, cost, created_at
       from orders order by created_at desc limit 200
     `;
     res.json({ orders: rows });
@@ -192,6 +193,31 @@ app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
   } catch (error) {
     console.error("Order update failed:", error.message);
     res.status(500).json({ error: "Order status could not be updated." });
+  }
+});
+
+// Private order cost: rates, charges and payments. Never returned by the public tracking route.
+app.patch("/api/admin/orders/:id/cost", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    const body = req.body || {};
+    const amount = value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e8;
+    const fields = ["other", "discount", "advance", "expense"];
+    if (!Array.isArray(body.rates) || !body.rates.every(amount) || !fields.every(f => amount(body[f]))) {
+      return res.status(400).json({ error: "Please enter valid amounts." });
+    }
+    const cost = { rates: body.rates, ...Object.fromEntries(fields.map(f => [f, body[f]])) };
+    await ensureSchema();
+    const rows = await database()`
+      update orders set cost = ${JSON.stringify(cost)}::jsonb, updated_at = now()
+      where id = ${req.params.id} and jsonb_array_length(items) = ${body.rates.length}
+      returning id, cost
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Order cost update failed:", error.message);
+    res.status(500).json({ error: "Order cost could not be saved." });
   }
 });
 
