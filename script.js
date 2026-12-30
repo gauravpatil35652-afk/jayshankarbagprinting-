@@ -13,10 +13,26 @@ document.querySelectorAll("[data-info]").forEach(el => {
 });
 
 const menu = document.getElementById("menu");
-menu.addEventListener("click", () => {
-  const open = document.getElementById("nav").classList.toggle("open");
-  menu.setAttribute("aria-expanded", open);
-});
+const siteNav = document.getElementById("nav");
+function setMenuOpen(open) {
+  if (!menu || !siteNav) return;
+  siteNav.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", String(open));
+  menu.textContent = open ? "Close" : "Menu";
+}
+if (menu && siteNav) {
+  menu.addEventListener("click", () => setMenuOpen(!siteNav.classList.contains("open")));
+  siteNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenuOpen(false)));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setMenuOpen(false);
+  });
+  document.addEventListener("click", event => {
+    if (siteNav.classList.contains("open") && !event.target.closest("header")) setMenuOpen(false);
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 760) setMenuOpen(false);
+  });
+}
 
 const form = document.getElementById("quote");
 if (form) {
