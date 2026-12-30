@@ -1,6 +1,5 @@
-// Supabase project settings. Add the Project URL and anon/public key here after setup.
-// Never put a service_role key or other secret in this public website file.
-window.JSBP_SUPABASE = {
-  url: "",
-  anonKey: ""
+// Public API base URL only. Set this to the deployed Cloudflare Worker URL.
+// Never put database passwords, API tokens, or admin secrets in this public file.
+window.JSBP_CONFIG = {
+  apiBase: ""
 };
