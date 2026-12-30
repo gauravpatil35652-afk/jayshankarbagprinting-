@@ -136,3 +136,26 @@ if (headerBar) {
   }),{threshold:.08,rootMargin:"0px 0px -35px 0px"});
   nodes.forEach(el=>observer.observe(el));
 })();
+
+
+// Mobile sticky actions on the bag detail page.
+(function(){
+  const form=document.getElementById("detail-form");
+  const enquiry=document.getElementById("whatsapp-action");
+  if(!form||!enquiry||document.querySelector(".pd-mobile-actions"))return;
+  const bar=document.createElement("div");
+  bar.className="pd-mobile-actions";
+  bar.setAttribute("aria-label","Quick bag actions");
+  const add=document.createElement("button");
+  add.type="button";
+  add.className="pd-mobile-add";
+  add.textContent="Add to cart";
+  add.addEventListener("click",()=>form.requestSubmit());
+  const wa=document.createElement("button");
+  wa.type="button";
+  wa.className="pd-mobile-wa";
+  wa.textContent="WhatsApp enquiry";
+  wa.addEventListener("click",()=>enquiry.click());
+  bar.append(add,wa);
+  document.body.appendChild(bar);
+})();
