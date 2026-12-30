@@ -30,12 +30,15 @@ if(stage){
   function printTexture(text,logo){
    const c=document.createElement("canvas");c.width=512;c.height=256;
    const ctx=c.getContext("2d");ctx.clearRect(0,0,512,256);
-   ctx.fillStyle="#ffffff";ctx.textAlign="center";ctx.textBaseline="middle";
-   ctx.font="bold 46px Arial";ctx.fillText((text||"YOUR BRAND").slice(0,18),256,130,470);
+   const ink=document.getElementById("print-ink")?.value||"#ffffff";
+   const font=document.getElementById("print-font")?.value||"Arial";
+   const scale=(Number(document.getElementById("logo-size")?.value)||100)/100;
+   ctx.fillStyle=ink;ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.font="bold 42px "+font;
    if(logo&&logo.startsWith("data:image/")){
-    const img=new Image();img.onload=()=>{ctx.clearRect(120,25,272,100);ctx.drawImage(img,176,20,160,90);texture.needsUpdate=true;};
+    const img=new Image();img.onload=()=>{const w=130*scale,h=78*scale;ctx.drawImage(img,(512-w)/2,25,w,h);ctx.fillText((text||"YOUR BRAND").slice(0,18),256,178,470);texture.needsUpdate=true;};
     img.src=logo;
-   }
+   }else{ctx.fillText((text||"YOUR BRAND").slice(0,18),256,130,470);}
    const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return texture;
   }
   function roundedBagShape(){
