@@ -139,23 +139,48 @@ if (list) {
     if (n === undefined) return;
     const cart = getCart(); cart.splice(Number(n), 1); setCart(cart); draw();
   });
-  checkout.addEventListener("submit", e => {
+  checkout.addEventListener("submit", async e => {
     e.preventDefault();
-    const d = new FormData(checkout);
-    const lines = getCart().map((i, n) => {
-      const details = [`${n + 1}. ${product(i.id).name} - ${i.colour}, ${i.size}, qty ${i.qty}`];
-      if (i.frontText) details.push("   Front print: " + i.frontText);
-      if (i.backText) details.push("   Back print: " + i.backText);
-      if (i.logoUploaded) details.push("   Customer logo selected (attach separately)");
-      if (i.printInk) details.push("   Print ink: " + i.printInk);
-      if (i.printFont) details.push("   Font: " + i.printFont);
-      if (i.logoSize) details.push("   Logo size: " + i.logoSize + "%");
-      if (i.notes) details.push("   Notes: " + i.notes);
-      return details.join("\n");
-    });
-    const text = `New order\n${lines.join("\n")}\n\nName: ${d.get("name")}\nMobile: ${d.get("mobile")}\nAddress: ${d.get("address")}\nText to print: ${d.get("print")}`;
-    window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank");
-    document.getElementById("sent").textContent = "Press Send in WhatsApp to place the order.";
+    const submit = checkout.querySelector('button[type="submit"],button:not([type])');
+    if (submit) { submit.disabled = true; submit.textContent = "Preparing order…"; }
+    try {
+      const d = new FormData(checkout);
+      const orderId = "JSBP-" + Date.now().toString().slice(-8);
+      const items = getCart().map(i => ({
+        product_id: i.id, product_name: product(i.id).name, colour: i.colour,
+        size: i.size, quantity: Number(i.qty), rate: i.rate || null,
+        front_text: i.frontText || "", back_text: i.backText || "",
+        notes: i.notes || "", print_ink: i.printInk || "", print_font: i.printFont || ""
+      }));
+      const customer = { name: String(d.get("name") || "").trim(), mobile: String(d.get("mobile") || "").trim(),
+        address: String(d.get("address") || "").trim(), print_text: String(d.get("print") || "").trim() };
+      const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile,
+        delivery_address: customer.address, print_text: customer.print_text, items, status: "Pending" };
+      const cfg = window.JSBP_SUPABASE || {};
+      let savedOnline = false;
+      if (cfg.url && cfg.anonKey && window.supabase?.createClient) {
+        const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+        const { error } = await client.from("orders").insert(payload);
+        if (error) throw error;
+        savedOnline = true;
+      } else {
+        const localOrders = JSON.parse(localStorage.getItem("jsbp-local-orders") || "[]");
+        localOrders.unshift({ ...payload, created_at: new Date().toISOString(), local_only: true });
+        localStorage.setItem("jsbp-local-orders", JSON.stringify(localOrders));
+      }
+      const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\\n   Front: "+i.front_text : ""}${i.back_text ? "\\n   Back: "+i.back_text : ""}${i.notes ? "\\n   Notes: "+i.notes : ""}`).join("\\n");
+      const message = `New order: ${orderId}\\n${lines}\\n\\nName: ${customer.name}\\nMobile: ${customer.mobile}\\nAddress: ${customer.address}\\nText to print: ${customer.print_text}\\n\\nOnline order record: ${savedOnline ? "Saved" : "Not connected yet"}`;
+      document.getElementById("sent").textContent = savedOnline
+        ? "Order saved successfully. WhatsApp will open to notify our team."
+        : "Order prepared. WhatsApp will open. Online order storage activates after database setup.";
+      window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`, "_blank");
+      setCart([]);
+      draw();
+    } catch (err) {
+      document.getElementById("sent").textContent = "Order could not be saved: " + (err.message || "Please try WhatsApp enquiry.");
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = "Place order on WhatsApp"; }
+    }
   });
   draw();
 }
