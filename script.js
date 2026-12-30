@@ -59,3 +59,34 @@ if (headerBar) {
     refreshThemeButton();
   });
 }
+
+
+// Premium utility UI: reading progress, back-to-top and quick quotation.
+(function(){
+  const progress=document.createElement("div");
+  progress.id="jsbp-progress";
+  progress.setAttribute("aria-hidden","true");
+  document.body.appendChild(progress);
+  const top=document.createElement("button");
+  top.id="jsbp-top";
+  top.type="button";
+  top.textContent="↑";
+  top.setAttribute("aria-label","Back to top");
+  document.body.appendChild(top);
+  const quote=document.createElement("a");
+  quote.className="jsbp-quote-fab";
+  quote.href="contact.html";
+  quote.innerHTML="<span>✦</span> Get a Quote";
+  quote.setAttribute("aria-label","Request a bag quotation");
+  document.body.appendChild(quote);
+  function update(){
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    const pct=max>0?(window.scrollY/max)*100:0;
+    progress.style.width=Math.min(100,Math.max(0,pct))+"%";
+    top.classList.toggle("visible",window.scrollY>420);
+  }
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  top.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  update();
+})();
