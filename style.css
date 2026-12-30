@@ -477,3 +477,35 @@ body:has(#catalogue)>main>section:nth-of-type(2)>.wrap>p:last-of-type{font-size:
   .guru-items .item:hover,#catalogue .pair figure:hover svg{transform:none}
   button,a{touch-action:manipulation}
 }
+
+
+/* Premium polish pass v25: consistent depth, motion, focus and responsive surfaces */
+:root{--premium-radius:14px;--premium-shadow:0 18px 46px rgba(24,36,26,.09);--premium-shadow-hover:0 24px 54px rgba(24,36,26,.15)}
+html{scroll-padding-top:92px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{backdrop-filter:saturate(155%) blur(14px);-webkit-backdrop-filter:saturate(155%) blur(14px);background:rgba(255,255,255,.94)}
+.brand{transition:color .2s ease,transform .2s ease}
+.brand:hover{transform:translateY(-1px)}
+nav a{transition:color .2s ease,background .2s ease}
+.btn{border-radius:10px;box-shadow:0 5px 14px rgba(7,149,47,.12);transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(237,116,27,.48);outline-offset:3px}
+.art,.card,.designs figure,.steps li,.product-visual,.detail-form,.row{border-radius:var(--premium-radius);box-shadow:var(--premium-shadow);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover,.designs figure:hover,.steps li:hover{transform:translateY(-4px);box-shadow:var(--premium-shadow-hover)}
+.card img,.designs img{border-radius:10px}
+input,select,textarea{border-radius:9px;transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(7,149,47,.10)}
+.pagehead{background-image:linear-gradient(125deg,rgba(7,149,47,.035),transparent 55%)}
+footer{background:linear-gradient(135deg,#17231b,#242923)}
+:root[data-theme=dark] header{background:rgba(17,25,19,.92)}
+:root[data-theme=dark] .card,:root[data-theme=dark] .art,:root[data-theme=dark] .steps li,:root[data-theme=dark] .row{box-shadow:0 18px 46px rgba(0,0,0,.22)}
+@media(hover:hover){
+ .art:hover,.product-visual:hover{box-shadow:var(--premium-shadow-hover)}
+ .btn:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(7,149,47,.2)}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:76px}
+ .card,.art,.steps li,.detail-form{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
