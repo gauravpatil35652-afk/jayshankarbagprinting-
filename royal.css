@@ -201,3 +201,20 @@ body .lc-gallery-grid .lc-card-link{min-height:44px;padding:0;border:0;backgroun
 :root[data-theme] body.lux-cat .lc-gallery-grid .lc-3d-card canvas{background:radial-gradient(circle at 50% 35%,#fffdf8,#e9e1cf);border-radius:16px}
 :root[data-theme] body.lux-cat .lc-gallery-grid .lc-3d-card .lc-card-link{background:none!important;color:#7d5f22!important}
 :root[data-theme="dark"] body.lux-cat .lc-gallery-grid .lc-3d-card .lc-card-link{color:#e0c07c!important}
+
+/* Home page pictures look like the shop cards */
+body:has(.banner) .designs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:28px 20px!important}
+:root[data-theme] body:has(.banner) .designs figure{display:block;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;overflow:visible}
+body:has(.banner) .designs figure :is(img,canvas){border-radius:16px!important}
+body:has(.banner) .designs.work img{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;margin:0}
+body:has(.banner) .designs figcaption{padding:0;margin:10px 0 0;font:600 1rem/1.3 Outfit,Mukta,sans-serif}
+.card-link{display:inline-flex;align-items:center;min-height:44px;color:#7d5f22;font:600 .92rem Outfit,Mukta,sans-serif;text-decoration:none}
+.card-link::before{content:"+";margin-right:6px;font-size:1.2em}
+:root[data-theme="dark"] .card-link{color:#e0c07c}
+@media(max-width:700px){
+ body:has(.banner) .designs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 12px!important}
+ body:has(.banner) .trust-band small{display:none}
+ body:has(.banner) .steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ body:has(.banner) .steps li{padding:14px;margin:0}
+ body:has(.banner) .steps p{display:none}
+}

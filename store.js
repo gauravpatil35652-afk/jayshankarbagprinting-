@@ -64,7 +64,7 @@ document.addEventListener("submit", e => {
 const dcutRow = document.getElementById("row-dcut");
 if (dcutRow) dcutRow.innerHTML = ITEMS.filter(i => i.id === "d-cut").map(itemCard).join("");
 const cheapRow = document.getElementById("row-cheap");
-if (cheapRow) cheapRow.innerHTML = ITEMS.filter(i => i.price).sort((a, b) => a.price[0] - b.price[0]).slice(0, 4).map(itemCard).join("");
+if (cheapRow) cheapRow.innerHTML = ITEMS.filter(i => i.id !== "d-cut").map(itemCard).join("");
 
 // home page banner
 const slides = document.querySelectorAll(".slide");
