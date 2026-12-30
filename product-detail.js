@@ -7,20 +7,47 @@ const BAG_DETAILS = {
  "drawstring":{name:"Drawstring Bags",desc:"Non-woven bags with a pull-cord closure, useful when contents need to be gathered or secured.",uses:"Kits, shoes, gifts and event packs."}
 };
 const params=new URLSearchParams(location.search);
-const id=params.get("id")||"d-cut";
-const item=BAG_DETAILS[id]||BAG_DETAILS["d-cut"];
+const id=BAG_DETAILS[params.get("id")]?params.get("id"):"d-cut";
+const item=BAG_DETAILS[id];
+const $=s=>document.getElementById(s);
 document.title=item.name+" | Jay Shankar Bag Printing";
-document.getElementById("product-title").textContent=item.name;
-document.getElementById("product-heading").textContent=item.name;
-document.getElementById("product-intro").textContent="Custom printed non-woven bag — share your requirements for a quotation.";
-document.getElementById("product-description").textContent=item.desc+" Suitable for: "+item.uses;
-document.getElementById("product-image").src="images/"+id+".svg";
-document.getElementById("product-image").alt=item.name;
-document.getElementById("product-thumb").src="images/"+id+".svg";
-document.getElementById("product-thumb").alt=item.name;
-document.getElementById("product-description-full").textContent=item.desc+" Reusable and recyclable non-woven material makes it suitable for regular retail use, promotions and everyday carry.";
-const marketRates=document.getElementById("dcut-market-rates");
-if(marketRates && id==="d-cut"){
+$("product-title").textContent=item.name;
+$("product-heading").textContent=item.name;
+$("product-description").textContent=item.desc;
+$("product-description-full").textContent=item.desc+" Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.";
+$("spec-uses").textContent=item.uses;
+
+const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff"};
+let colour="Red";
+const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
+const SHAPES={
+ "d-cut":'<path d="M35 40H165L172 215H28Z" fill="C"/><rect x="72" y="58" width="56" height="20" rx="10" fill="#efebe3"/>',
+ "u-cut":'<path d="M45 25H72V65Q100 100 128 65V25H155L170 215H30Z" fill="C"/>',
+ "loop-handle":loop+'<path d="M35 65H165L175 215H25Z" fill="C"/>',
+ "box":loop+'<path d="M35 65H150V215H35Z" fill="C"/><path d="M150 65L178 80V200L150 215Z" fill="C"/><path d="M150 65L178 80V200L150 215Z" fill="#000" opacity=".22"/>',
+ "side-gusset":loop+'<path d="M40 65H160V215H40Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="#000" opacity=".22"/>',
+ "drawstring":'<path d="M45 55Q15 110 35 205M155 55Q185 110 165 205" fill="none" stroke="#6b5b4b" stroke-width="4"/><path d="M45 45Q100 62 155 45L168 215H32Z" fill="C"/>'
+};
+function bagSvg(type,name,text){
+ const ink=(name==="White"||name==="Yellow")?"#1b1d22":"#ffffff";
+ const x=type==="box"?92:100;
+ const fit=text.length>10?' textLength="96" lengthAdjust="spacingAndGlyphs"':"";
+ const safe=text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+'<text x="'+x+'" y="146" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
+}
+function drawStage(){$("stage").innerHTML=bagSvg(id,colour,$("brand-text").value.trim()||"YOUR LOGO");$("colour-name").textContent=colour;}
+$("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+n+'" aria-label="'+n+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");
+$("swatches").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ colour=b.dataset.colour;
+ $("swatches").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ drawStage();
+});
+$("brand-text").addEventListener("input",drawStage);
+drawStage();
+
+const marketRates=$("dcut-market-rates");
+if(id==="d-cut"){
  const rows=[
   ["9 x 12","40–60","₹4.50","₹2.50"],
   ["10 x 14","40–60","₹5.50","₹3.00"],
@@ -33,45 +60,34 @@ if(marketRates && id==="d-cut"){
   ["16 x 21","50–60","₹12.00","₹7.00"]
  ];
  marketRates.hidden=false;
- marketRates.innerHTML='<h3>D-Cut Bag – Size-wise Market Rates</h3><p class="market-note">Indicative rates per piece • standard non-woven • approx. 40–60 GSM</p><div class="scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('')+'</tbody></table></div><p class="market-note">*1 pc is an estimated sample/retail rate. **1000 pcs is an indicative bulk market reference. Prices vary by fabric quality, colour, printing, exact size and supplier; GST/freight may be extra. Confirm before order.</p>';
+ marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
-const quoteLink=document.getElementById("quote-link");
-if(quoteLink) quoteLink.href="contact.html?bag="+encodeURIComponent(item.name);
-const shareButton=document.getElementById("share-product");
-if(shareButton){
- shareButton.addEventListener("click",()=>{
-  if(navigator.share) navigator.share({title:item.name,text:"View "+item.name+" from Jay Shankar Bag Printing",url:location.href}).catch(()=>{});
-  else if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(()=>{shareButton.textContent="Link copied";});
- });
-}
-const pincode=document.getElementById("pincode");
-const deliveryStatus=document.getElementById("delivery-status");
-document.getElementById("check-pincode").addEventListener("click",()=>{
- const code=pincode.value.trim();
- if(!/^\d{6}$/.test(code)){deliveryStatus.textContent="Please enter a valid 6-digit PIN code.";return;}
- deliveryStatus.textContent="Delivery options available for "+code+". Delivery in approximately 10 days.";
-});
-document.getElementById("whatsapp-action").addEventListener("click",()=>{
- const text="I want to see "+item.name+" with my logo.";
- window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent(text),"_blank");
-});
-document.getElementById("detail-cart").addEventListener("click",()=>{
- const key="jsbp-cart";
- let cart=[];try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old))cart=old;}catch(err){}
- const gsm=document.querySelector('input[name="gsm"]:checked');
- cart.push({id,colour:"Custom",size:"As discussed",qty:3500,gsm:gsm?gsm.value:"60"});
- try{localStorage.setItem(key,JSON.stringify(cart));}catch(err){}
- document.querySelectorAll(".count").forEach(el=>el.textContent=cart.length);
- document.getElementById("detail-status").textContent="Added to shortlist.";
-});
-const detailForm=document.getElementById("detail-form");
+$("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img src="images/'+k+'.svg" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
+
+const detailForm=$("detail-form");
+document.querySelectorAll('input[name="gsm"]').forEach(r=>r.addEventListener("change",()=>{detailForm.elements.qty.value=r.dataset.qty;}));
+
+function readCart(){try{const c=JSON.parse(localStorage.getItem("jsbp-cart"));if(Array.isArray(c))return c;}catch(err){}return [];}
+function count(n){document.querySelectorAll(".count").forEach(el=>el.textContent=n);}
+count(readCart().length);
 detailForm.addEventListener("submit",e=>{
  e.preventDefault();
- const d=new FormData(detailForm),key="jsbp-cart";
- let cart=[];try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old))cart=old;}catch(err){}
- cart.push({id,colour:d.get("colour"),size:d.get("size").trim(),qty:Math.max(1,Number(d.get("qty"))||1),notes:d.get("notes").trim()});
- try{localStorage.setItem(key,JSON.stringify(cart));}catch(err){}
- document.querySelectorAll(".count").forEach(el=>el.textContent=cart.length);
- document.getElementById("detail-status").textContent="Added to cart. You can review your bag requirements in the cart.";
+ const d=new FormData(detailForm),cart=readCart();
+ cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),notes:d.get("notes").trim()});
+ try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Enquire on WhatsApp.";return;}
+ count(cart.length);
+ $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';
 });
-document.querySelectorAll(".count").forEach(el=>{try{const c=JSON.parse(localStorage.getItem("jsbp-cart")||"[]");el.textContent=Array.isArray(c)?c.length:0;}catch(err){el.textContent="0";}});
+$("whatsapp-action").addEventListener("click",()=>{
+ const f=detailForm.elements,brand=$("brand-text").value.trim();
+ const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nName to print: "+brand:"")+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
+ window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent(text),"_blank");
+});
+$("share-product").addEventListener("click",()=>{
+ if(navigator.share)navigator.share({title:item.name,url:location.href}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>{$("share-product").textContent="Link copied";});
+});
+$("check-pincode").addEventListener("click",()=>{
+ const code=$("pincode").value.trim();
+ $("delivery-status").textContent=/^\d{6}$/.test(code)?"We will confirm delivery to "+code+" on WhatsApp.":"Please enter a valid 6-digit PIN code.";
+});
