@@ -18,7 +18,8 @@ $("product-description-full").textContent=item.desc+" Reusable non-woven materia
 $("spec-uses").textContent=item.uses;
 
 const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff"};
-let colour="Red";\nlet logoData="";
+let colour="Red";
+let logoData="";
 const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
 const SHAPES={
  "d-cut":'<path d="M35 40H165L172 215H28Z" fill="C"/><rect x="72" y="58" width="56" height="20" rx="10" fill="#efebe3"/>',
@@ -65,6 +66,18 @@ if(id==="d-cut"){
 $("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img src="images/'+k+'.svg" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
 
 const detailForm=$("detail-form");
+$("brand-logo").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.size>3*1024*1024){$("logo-status").textContent="Please choose a logo under 3 MB.";e.target.value="";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{logoData=String(reader.result);$("logo-status").textContent="Logo added to your live preview.";drawStage();};
+ reader.onerror=()=>{$("logo-status").textContent="Could not read this logo. Please try another file.";};
+ reader.readAsDataURL(file);
+});
+$("size-preset").addEventListener("change",e=>{
+ if(e.target.value&&e.target.value!=="Custom size")detailForm.elements.size.value=e.target.value;
+ else if(e.target.value==="Custom size")detailForm.elements.size.value="";
+});
 document.querySelectorAll('input[name="gsm"]').forEach(r=>r.addEventListener("change",()=>{detailForm.elements.qty.value=r.dataset.qty;}));
 
 function readCart(){try{const c=JSON.parse(localStorage.getItem("jsbp-cart"));if(Array.isArray(c))return c;}catch(err){}return [];}
