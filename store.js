@@ -10,23 +10,17 @@ PRODUCTS.forEach(p => {
   else ITEMS.push({ ...p, size: "" });
 });
 
-const BAG_SWATCHES = {
-  "Milky White":"#f3eee4", White:"#ffffff", Brown:"#9a6846", Black:"#242424",
-  Red:"#b52d32", Blue:"#24569a", Green:"#267447", Yellow:"#e7c44b",
-  Pink:"#d77b9d", Orange:"#d97832", Purple:"#72508e"
+const BAG_PHOTOS = {
+  neutral: "https://m.hynpack.com/web/product/big/202301/7b7002f741ae0d2cf74574e2788ca76b.jpg",
+  green: "https://www.non-woven.com/wp-content/uploads/2023/10/d-cut-non-woven-carry-bag-green-3.jpg",
+  colours: "https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/d-cut-non-woven-carry-bags-20240525123543139.jpg"
 };
 function bagPreview(type, colour, size) {
-  const fill = BAG_SWATCHES[colour] || "#f3eee4";
-  const dark = ["Milky White","White","Yellow"].includes(colour) ? "#7b3028" : "#ffffff";
+  const neutral = ["Milky White","White","Brown","Black","Grey"].includes(colour);
+  const photo = colour === "Green" ? BAG_PHOTOS.green : neutral ? BAG_PHOTOS.neutral : BAG_PHOTOS.colours;
   const dims = String(size || "12x16").match(/(\\d+(?:\\.\\d+)?)\\s*x\\s*(\\d+(?:\\.\\d+)?)/i);
-  const ratio = dims ? Math.max(.72, Math.min(1.22, Number(dims[1]) / Number(dims[2]))) : .9;
-  const w = Math.round(118 * ratio), x = Math.round((320-w)/2), right=x+w;
-  let handle = '<path d="M'+(x+35)+' 65V48Q'+(x+35)+' 27 '+(x+58)+' 27H'+(right-58)+'Q'+(right-35)+' 27 '+(right-35)+' 48V65" fill="none" stroke="#d8d0c2" stroke-width="9"/>';
-  if(type==="d-cut") handle='<rect x="'+(x+w*.29)+'" y="42" width="'+(w*.42)+'" height="22" rx="11" fill="#e9e2d7"/><path d="M'+(x+w*.29)+' 53Q'+(x+w*.29)+' 35 '+(x+w*.5)+' 35Q'+(x+w*.71)+' 35 '+(x+w*.71)+' 53" fill="none" stroke="#d1c8b9" stroke-width="3"/>';
-  if(type==="u-cut") handle='<path d="M'+(x+28)+' 25V48Q'+(x+w/2)+' 105 '+(right-28)+' 48V25" fill="none" stroke="#e9e2d7" stroke-width="12"/>';
-  if(type==="drawstring") handle='<path d="M'+(x+15)+' 65Q'+(x+20)+' 88 '+(x+32)+' 95M'+(right-15)+' 65Q'+(right-20)+' 88 '+(right-32)+' 95" fill="none" stroke="#8b765d" stroke-width="3"/>';
-  const gusset=(type==="box"||type==="side-gusset")?'<path d="M'+right+' 76L'+(right+13)+' 86V207L'+right+' 214Z" fill="'+fill+'" stroke="#d4cbbd"/><path d="M'+right+' 76L'+(right+13)+' 86V207" fill="none" stroke="#b9ad9d"/>':'';
-  return '<svg class="bag-preview-svg" viewBox="0 0 320 250" role="img" aria-label="'+colour+' '+type+' non-woven bag, size '+(size||"custom")+'"><defs><linearGradient id="bagshine-'+type+'-'+Math.abs(String(size).length)+'" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient></defs><ellipse cx="160" cy="225" rx="82" ry="10" fill="#42372d" opacity=".14"/><path d="M'+x+' 63H'+right+'L'+(right+5)+' 215H'+(x-5)+'Z" fill="'+fill+'" stroke="#d7cfc2" stroke-width="1.5"/>'+gusset+handle+'<path d="M'+x+' 66H'+right+'L'+(right+5)+' 215H'+(x-5)+'Z" fill="url(#bagshine-'+type+'-'+Math.abs(String(size).length)+')"/><path d="M'+(x+13)+' 120Q160 93 '+(right-13)+' 120V166Q160 190 '+(x+13)+' 166Z" fill="none" stroke="#79382d" stroke-width="2.5"/><text x="160" y="140" text-anchor="middle" font-size="16" font-family="Georgia,serif" font-weight="700" fill="#d56b20">YOUR</text><text x="160" y="157" text-anchor="middle" font-size="11" font-family="Arial,sans-serif" font-weight="700" fill="#247343">BRAND</text><path d="M'+(x+24)+' 174Q160 194 '+(right-24)+' 174" fill="none" stroke="#277b43" stroke-width="3"/></svg>';
+  const ratio = dims ? Math.max(.88, Math.min(1.12, Number(dims[1]) / Number(dims[2]))) : 1;
+  return '<img class="bag-preview-photo" src="'+photo+'" alt="'+colour+' non-woven '+type+' bag, size '+(size||"custom")+'" loading="lazy" style="--bag-scale:'+ratio+'">';
 }
 function itemCard(item) {
   const i = ITEMS.indexOf(item);
