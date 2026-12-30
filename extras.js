@@ -1045,7 +1045,7 @@ if (document.getElementById("quote")) {
 
 // logo preview on the product page
 const brand = document.getElementById("brand-text");
-if (brand) {
+if (brand && !document.getElementById("brand-logo")) {
   const box = document.createElement("div");
   box.innerHTML = '<label class="pd-field">Upload your logo (preview only)<input type="file" id="logo-file" accept="image/*"></label><p class="pd-caption">Your logo stays on this device. Send it to us on WhatsApp with your order.</p>';
   brand.closest("label").after(box);
