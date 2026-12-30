@@ -1,22 +1,23 @@
-// PRODUCTS. To show a price per bag, replace null with a number, e.g. price: 4.5
+// PRODUCTS. price = approximate market range [low, high] in rupees per bag, or null.
+// Change these to your own rates, e.g. price: [4.5, 4.5]
 const PRODUCTS = [
   {
     "id": "d-cut",
     "name": "D-Cut Bags",
     "desc": "Flat bags with a punched handle. Common for garment, medical and gift shops.",
-    "price": null
+    "price": [4, 8]
   },
   {
     "id": "u-cut",
     "name": "U-Cut Bags",
     "desc": "Vest-style bags. Handy for grocery, vegetable and sweet shops.",
-    "price": null
+    "price": [3, 15]
   },
   {
     "id": "loop-handle",
     "name": "Loop Handle Bags",
     "desc": "Stitched or sealed handles for showrooms, events and promotions.",
-    "price": null
+    "price": [8, 25]
   },
   {
     "id": "box",
@@ -28,13 +29,13 @@ const PRODUCTS = [
     "id": "side-gusset",
     "name": "Side Gusset Bags",
     "desc": "Folded sides give extra room for bulky items.",
-    "price": null
+    "price": [15, 19]
   },
   {
     "id": "drawstring",
     "name": "Drawstring Bags",
     "desc": "Pull-cord closing. Useful for kits, shoes and gifts.",
-    "price": null
+    "price": [5, 25]
   }
 ];
 const COLOURS = ["Red","Blue","Green","Orange","Purple","Pink","Black","Maroon","White","Yellow"];
@@ -57,7 +58,8 @@ function badge() {
   document.querySelectorAll(".count").forEach(el => el.textContent = getCart().length);
 }
 const product = id => PRODUCTS.find(p => p.id === id);
-const priceText = p => p.price == null ? "Price on request" : "\u20B9" + p.price + " / bag";
+const range = (a, b) => "\u20B9" + a + (a === b ? "" : "\u2013" + b);
+const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Price on request";
 const options = list => list.map(c => `<option>${c}</option>`).join("");
 
 function card(p) {
@@ -107,15 +109,15 @@ if (list) {
       list.innerHTML = '<p>Your cart is empty. <a href="products.html">Browse bags</a></p>';
       return;
     }
-    let total = 0, unpriced = false;
+    let low = 0, high = 0, unpriced = false;
     list.innerHTML = cart.map((i, n) => {
       const p = product(i.id);
-      if (p.price == null) unpriced = true; else total += p.price * i.qty;
+      if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
       return `<div class="row"><img src="images/${p.id}.svg" alt="">
         <div><strong>${p.name}</strong><br><span></span><br>${priceText(p)}</div>
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
-    }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Total: \u20B9" + total.toFixed(2)}</p>`;
+    }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high))}</p>`;
     list.querySelectorAll(".row span").forEach((s, n) => s.textContent = cart[n].colour + ", size " + cart[n].size);
   };
   list.addEventListener("change", e => {
