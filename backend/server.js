@@ -1,5 +1,6 @@
 import express from "express";
 import { neon } from "@neondatabase/serverless";
+import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
 
 const app = express();
 const port = Number(process.env.PORT || 10000);
@@ -105,6 +106,35 @@ app.post("/api/orders", async (req, res) => {
   } catch (error) {
     console.error("Order creation failed:", error.message);
     res.status(500).json({ error: "The order could not be saved. Please try again." });
+  }
+});
+
+// Flipkart credentials are read only from Render environment variables.
+// Never return the Application Secret or access token to the browser.
+app.get("/api/admin/flipkart/status", requireAdmin, (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    configured: flipkartConfigured(),
+    authenticated: false,
+    message: flipkartConfigured()
+      ? "Credentials are configured. Run the connection test."
+      : "Add FLIPKART_APP_ID and FLIPKART_APP_SECRET in Render Environment."
+  });
+});
+
+app.post("/api/admin/flipkart/test", requireAdmin, async (_req, res) => {
+  try {
+    clearFlipkartTokenCache();
+    await getFlipkartAccessToken();
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ ok: true, authenticated: true, message: "Flipkart Seller API authentication successful." });
+  } catch (error) {
+    const status = error.code === "FLIPKART_NOT_CONFIGURED" ? 400 : 502;
+    res.status(status).json({
+      ok: false,
+      authenticated: false,
+      error: error.message || "Flipkart connection failed."
+    });
   }
 });
 
