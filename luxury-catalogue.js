@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights} from "./bag-models.js?v=5";
+import {makeBag,disposeBag,addLights} from "./bag-models.js?v=6";
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
 let renderer,scene,camera,bag,rotation=0,dragging=false,startX=0,startRotation=0,showBack=false;

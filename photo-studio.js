@@ -2,13 +2,11 @@
 // Images inside .bag-pic or [data-spin] become live bags that turn by themselves and can be dragged.
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights} from "./bag-models.js?v=5";
+import {makeBag,disposeBag,addLights} from "./bag-models.js?v=6";
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
 const DEFAULTS={"d-cut":"Red","u-cut":"Green","loop-handle":"Blue",loop:"Blue",box:"Brown","side-gusset":"Milky White",drawstring:"Purple"};
 const cache=new Map();let studio;
-// customer designs drawn with their own handle hole: skip the hole and move the print below ours
-const ART_FIT={"design-lagna.jpg":{artCrop:.11,artTop:.17}};
 function openStudio(){
  if(!studio){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
@@ -40,7 +38,7 @@ const watcher=new IntersectionObserver(list=>list.forEach(e=>{for(const s of spi
 const loadArt=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 async function spin(img){
  const host=img.closest(".bag-pic,[data-spin]"),file=img.dataset.art;
- const print=file?{art:await loadArt(file),both:true,...ART_FIT[file]}:{shop:true,res:img.closest("[data-spin]")?1024:512};
+ const print=file?{art:await loadArt(file),both:true,wedding:file==="design-lagna.jpg",res:768}:{shop:true,res:img.closest("[data-spin]")?1024:512};
  if(!img.isConnected||host.querySelector("canvas"))return;
  openStudio();
  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=528;canvas.className="spin-canvas";

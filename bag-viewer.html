@@ -5,7 +5,7 @@
 <title>Jay Shankar 3D Bag Viewer</title>
 <meta name="claude:search" content="A rotating 3D viewer for printed non-woven carry bags. Pick a bag style, colour and brand name, then drag to turn it.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Mukta:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Anton&family=Mukta:wght@700&display=swap">
 <style>
 /* layout: title, turning bag on a lit stage, controls below */
 :root{--bg:#14201a;--fg:#f4eedf;--gold:#c9a35b;--stage:#f6f1e4;--ink:#17231b;color-scheme:dark}
@@ -32,7 +32,7 @@ button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 </main>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,makeBag,disposeBag,addLights} from "./bag-models.js?v=5";
+import {BAG_TYPES,makeBag,disposeBag,addLights} from "./bag-models.js?v=6";
 
 const $=id=>document.getElementById(id);
 try{

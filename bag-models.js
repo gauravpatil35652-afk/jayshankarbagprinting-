@@ -12,43 +12,85 @@ const SHAPES={"d-cut-w":{w:2.3,h:2.9,b:.8,t:.1},"d-cut":{w:2.3,h:2.9,b:.12,t:.05
  "box":{w:2.2,h:2.4,b:.95,t:.95},"side-gusset":{w:2,h:2.9,b:.8,t:.45},"drawstring":{w:2.2,h:2.7,b:.3,t:.12}};
 
 // OUR SAMPLE PRINT. Change the shop details printed on every example bag here.
-const SHOP={name:"जय शंकर",line:"बॅग प्रिंटिंग",english:"JAY SHANKAR BAG PRINTING",types:"डी-कट | लूप | बॉक्स बॅग",
- address:["जी-१६, एम.आय.डी.सी.,","अहिल्यानगर"],phone:"मो. ८०१०० ९६७९५"};
-const HEAD='"Tiro Devanagari Marathi",serif',BODY='Mukta,"Noto Sans Devanagari",sans-serif';
+const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  U-CUT  •  LOOP  •  BOX",address:"G-16, MIDC, Ahilyanagar",phone:"80100 96795"};
+// Sample names only. A customer's own names are printed on the real order.
+const WEDDING={top:"॥ श्री गणेशाय नमः ॥",title:"शुभ विवाह",names:["राहुल","प्रिया"],foot:"आपले सहर्ष स्वागत आहे"};
+// Free Google Fonts in the style of painted shop boards
+const SIGN='"Yatra One","Tiro Devanagari Marathi",serif',BOLD='Anton,Impact,sans-serif',BODY='Mukta,"Noto Sans Devanagari",sans-serif';
 // Canvas text needs the web fonts first; a slow network must not block the 3D view.
 await Promise.race([new Promise(r=>setTimeout(r,2500)),
- Promise.all([["400 40px "+HEAD,SHOP.name],["700 40px "+BODY,SHOP.phone+SHOP.address+SHOP.types],["700 40px "+BODY,SHOP.english]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
+ Promise.all([["40px "+SIGN,SHOP.name+WEDDING.title+WEDDING.names],["40px "+BOLD,"ABC 0123"],["700 40px "+BODY,WEDDING.top+WEDDING.foot],["700 40px "+BODY,SHOP.address]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
 
-function drawShop(x,H,style,shade){
+const spaced=(x,px)=>{if("letterSpacing" in x)x.letterSpacing=px+"px";};
+
+function trishul(x,ink,accent){ // about 100 high, centred on 0, top at 0
+ x.fillStyle=ink;x.strokeStyle=ink;x.lineCap="round";x.lineJoin="round";
+ x.beginPath();x.moveTo(0,-4);x.bezierCurveTo(13,14,9,30,4,42);x.lineTo(4,100);x.lineTo(-4,100);x.lineTo(-4,42);x.bezierCurveTo(-9,30,-13,14,0,-4);x.fill();
+ for(const s of [1,-1]){ // curved side blades
+  x.beginPath();x.moveTo(0,50);x.bezierCurveTo(s*22,50,s*27,34,s*22,17);x.lineTo(s*16,20);x.lineTo(s*32,2);x.bezierCurveTo(s*40,30,s*36,60,0,60);x.fill();
+ }
+ // damru tied below the blades
+ x.fillStyle=accent;x.beginPath();x.moveTo(-24,64);x.lineTo(24,86);x.lineTo(24,64);x.lineTo(-24,86);x.closePath();x.fill();
+}
+
+function drawShop(x,H,style,cloth,shade){
  // dark print on light cloth, cream print on dark cloth; one colour on mid tones so it stays readable
- const light=shade>.3,ink=light?(shade<.6?"#5a0f12":"#7a1a1c"):"#fff8e6",accent=light?(shade<.6?ink:"#b4570c"):"#ffd873";
- const top=H*(style==="u-cut"?.37:style==="drawstring"?.19:.2),k=Math.min(1,(H*.95-top)/450);
- const text=(value,y,size,font,colour,weight=700,max=430)=>{x.fillStyle=colour;x.font=weight+" "+size+"px "+font;x.fillText(value,0,y,max);};
- x.save();x.translate(256,top);x.scale(k,k);x.strokeStyle=ink;x.lineCap="round";
- // oval emblem with a trishul above the name
- x.lineWidth=5;x.beginPath();x.ellipse(0,108,212,104,0,0,7);x.stroke();
- x.lineWidth=2;x.strokeStyle=accent;x.beginPath();x.ellipse(0,108,202,94,0,0,7);x.stroke();
- x.lineWidth=4;x.beginPath();x.moveTo(0,20);x.lineTo(0,62);x.moveTo(-15,24);x.bezierCurveTo(-17,46,17,46,15,24);x.stroke();
- text(SHOP.name,106,76,HEAD,ink,400,340);
- text(SHOP.line,165,32,BODY,accent,700,240);
- text(SHOP.english,244,27,BODY,ink);
- x.strokeStyle=accent;x.lineWidth=2.5;for(const y of [270,318]){x.beginPath();x.moveTo(-190,y);x.lineTo(190,y);x.stroke();}
- text(SHOP.types,296,25,BODY,accent);
- text(SHOP.address[0],348,27,BODY,ink);text(SHOP.address[1],380,27,BODY,ink);
- text(SHOP.phone,424,42,BODY,ink);
+ const light=shade>.3,mid=light&&shade<.6,ink=light?(mid?"#4d0c10":"#8a1216"):"#fffaf0",accent=light?(mid?ink:"#d9620b"):"#ffd257";
+ const top=H*(style==="u-cut"?.365:style==="drawstring"?.185:style.startsWith("d-cut")?.2:.18),k=Math.min(1,(H*.955-top)/470);
+ const text=(value,y,font,colour,max=452)=>{x.fillStyle=colour;x.font=font;x.fillText(value,0,y,max);};
+ x.save();x.translate(256,top);x.scale(k,k);
+ // rays and trishul
+ x.strokeStyle=accent;x.lineCap="round";x.lineWidth=3.5;
+ for(let i=-5;i<=5;i++){if(!i)continue;const a=i*.27;x.beginPath();x.moveTo(Math.sin(a)*54,62-Math.cos(a)*54);x.lineTo(Math.sin(a)*(i%2?68:76),62-Math.cos(a)*(i%2?68:76));x.stroke();}
+ trishul(x,ink,accent);
+ // name with a painted outline
+ x.font="126px "+SIGN;x.lineJoin="round";x.strokeStyle=accent;x.lineWidth=13;x.strokeText(SHOP.name,0,166,446);
+ x.strokeStyle=cloth;x.lineWidth=7;x.strokeText(SHOP.name,0,166,446);
+ text(SHOP.name,166,"126px "+SIGN,ink,446);
+ // brush swoosh
+ x.fillStyle=accent;x.beginPath();x.moveTo(-222,214);x.bezierCurveTo(-120,250,110,250,226,200);x.bezierCurveTo(120,238,-110,236,-222,214);x.fill();
+ // ribbon
+ x.fillStyle=ink;x.beginPath();x.moveTo(-205,250);x.lineTo(205,250);x.lineTo(188,277);x.lineTo(205,304);x.lineTo(-205,304);x.lineTo(-188,277);x.closePath();x.fill();
+ spaced(x,5);text(SHOP.line,279,"38px "+BOLD,cloth,350);
+ spaced(x,1);text(SHOP.types,330,"25px "+BOLD,accent);
+ spaced(x,0);text(SHOP.address,367,"700 37px "+BODY,ink);
+ // phone number in a badge
+ x.strokeStyle=ink;x.lineWidth=4;x.beginPath();x.roundRect(-196,394,392,70,35);x.stroke();
+ x.save();x.translate(-152,429);x.rotate(-.7);x.strokeStyle=accent;x.lineWidth=10;x.beginPath();x.arc(0,-12,21,.5,Math.PI-.5);x.stroke();
+ x.fillStyle=accent;for(const s of [1,-1]){x.beginPath();x.roundRect(s*18-8,-14,16,15,4);x.fill();}x.restore();
+ x.translate(26,0);spaced(x,3);text(SHOP.phone,431,"52px "+BOLD,ink,310);spaced(x,0);
  x.restore();
 }
 
-function faceTexture(THREE,style,colour,{lines=[],ink,art,artTop=0,artCrop=0,shop,res=512}){
+function drawWedding(x,H,art){
+ const ink="#8a1216",gold="#c47a10",text=(v,px,y,font,colour,max=440)=>{x.fillStyle=colour;x.font=font;x.fillText(v,px,y,max);};
+ text(WEDDING.top,256,H*.2,"700 27px "+BODY,gold);
+ if(art){ // Ganesh drawing from the first design, recoloured to the print colour
+  const g=document.createElement("canvas");g.width=192;g.height=236;const q=g.getContext("2d");
+  q.drawImage(art,art.width*.375,art.height*.14,art.width*.25,art.height*.235,0,0,192,236);
+  q.globalCompositeOperation="lighten";q.fillStyle=ink;q.fillRect(0,0,192,236);
+  x.save();x.globalCompositeOperation="multiply";x.drawImage(g,256-61,H*.235,122,150);x.restore();
+ }
+ x.lineJoin="round";x.font="104px "+SIGN;x.strokeStyle=gold;x.lineWidth=5;x.strokeText(WEDDING.title,256,H*.585,440);
+ text(WEDDING.title,256,H*.585,"104px "+SIGN,ink);
+ x.strokeStyle=gold;x.lineWidth=3;for(const s of [1,-1]){x.beginPath();x.moveTo(256+s*26,H*.69);x.lineTo(256+s*190,H*.69);x.stroke();x.beginPath();x.arc(256+s*198,H*.69,6,0,7);x.stroke();}
+ x.save();x.translate(256,H*.69);x.rotate(Math.PI/4);x.fillStyle=gold;x.fillRect(-8,-8,16,16);x.restore();
+ text(WEDDING.names[0],138,H*.785,"62px "+SIGN,ink,180);text(WEDDING.names[1],374,H*.785,"62px "+SIGN,ink,180);
+ x.fillStyle="#c8102e";x.save();x.translate(256,H*.775);x.beginPath();x.moveTo(0,24);x.bezierCurveTo(-46,-8,-22,-34,0,-13);x.bezierCurveTo(22,-34,46,-8,0,24);x.fill();x.restore();
+ text(WEDDING.foot,256,H*.895,"700 32px "+BODY,gold);
+}
+
+function faceTexture(THREE,style,colour,{lines=[],ink,art,shop,wedding,res=512}){
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
  const x=c.getContext("2d");x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
- if(art)x.drawImage(art,0,art.height*artCrop,art.width,art.height*(1-artCrop),0,H*artTop,512,H*(1-artTop));
+ if(art&&!wedding)x.drawImage(art,0,0,512,H);
  // fabric grain
  x.fillStyle="rgba(128,128,128,.10)";for(let i=0;i<H;i+=7)for(let j=(i%14)/2;j<512;j+=7)x.fillRect(j,i,2,2);
  const rgb=new THREE.Color(colour),light=rgb.r*.3+rgb.g*.6+rgb.b*.1>.45;
  x.textAlign="center";x.textBaseline="middle";
- if(shop)drawShop(x,H,style,rgb.r*.3+rgb.g*.6+rgb.b*.1);
+ if(wedding)drawWedding(x,H,art);
+ else if(shop)drawShop(x,H,style,colour,rgb.r*.3+rgb.g*.6+rgb.b*.1);
  else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");x.font="bold "+(i?28:52)+"px Georgia,serif";x.fillText(text,256,H*.54+i*58,450);});
  x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);x.strokeRect(14,14,484,H-28);
  x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.beginPath();

@@ -1,5 +1,5 @@
 /* Premium layer: typography, surfaces and product photography. Loaded last on every page. */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700&family=Tiro+Devanagari+Marathi&family=Mukta:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700&family=Tiro+Devanagari+Marathi&family=Yatra+One&family=Anton&family=Mukta:wght@400;500;600;700&display=swap');
 :root{--royal-gold:#c9a35b;--royal-body:'Outfit','Mukta',sans-serif;--royal-head:'Playfair Display','Tiro Devanagari Marathi',serif;--product-font:var(--royal-body);--product-display:var(--royal-head)}
 body,body button,body input,body select,body textarea,body p,body a,body label,body small,body td,body th,body li{font-family:var(--royal-body)!important;letter-spacing:.005em}
 body h1,body h2,body h3,body .brand,body footer strong,body summary,body .price,body h1 em,body h2 em,body .premium-note strong{font-family:var(--royal-head)!important;font-weight:600!important;letter-spacing:-.01em!important}
