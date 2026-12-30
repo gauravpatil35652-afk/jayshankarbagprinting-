@@ -5,6 +5,8 @@ const WORDS = {
 "The link may be old or typed wrongly.": ["लिंक जुनी किंवा चुकीची असू शकते.", "लिंक पुरानी या गलत हो सकती है।"],
 "3D viewer": ["3D बॅग पाहा", "3D बैग देखें"],
 "Find us on Google Maps": ["Google Maps वर पाहा", "Google Maps पर देखें"],
+"Rates": ["दर", "रेट"],
+"Track order": ["ऑर्डर ट्रॅक", "ऑर्डर ट्रैक"],
 "Track your order": ["तुमची ऑर्डर ट्रॅक करा", "अपना ऑर्डर ट्रैक करें"],
 "Enter your order number and the mobile number used for the order.": ["ऑर्डर नंबर आणि ऑर्डर देताना दिलेला मोबाइल नंबर टाका.", "ऑर्डर नंबर और ऑर्डर में दिया गया मोबाइल नंबर डालें।"],
 "Order number": ["ऑर्डर नंबर", "ऑर्डर नंबर"],
