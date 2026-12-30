@@ -1,0 +1,115 @@
+import express from "express";
+import { neon } from "@neondatabase/serverless";
+
+const app = express();
+const port = Number(process.env.PORT || 10000);
+const allowedOrigin = process.env.ALLOWED_ORIGIN || "https://gauravpatil35652-afk.github.io";
+const allowedStatuses = new Set(["Pending", "Confirmed", "Processing", "Dispatched", "Delivered", "Cancelled"]);
+const clean = (value, max = 1000) => String(value ?? "").trim().slice(0, max);
+
+app.disable("x-powered-by");
+app.use(express.json({ limit: "100kb" }));
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && origin !== allowedOrigin) return res.status(403).json({ error: "Origin not allowed" });
+  if (origin) res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+function database() {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
+  return neon(process.env.DATABASE_URL);
+}
+function validItems(items) {
+  return Array.isArray(items) && items.length > 0 && items.length <= 50 &&
+    items.every(item => item && clean(item.product_id, 60) && clean(item.product_name, 100) &&
+      clean(item.colour, 40) && clean(item.size, 40) &&
+      Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0 && Number(item.quantity) <= 1000000);
+}
+function requireAdmin(req, res, next) {
+  const token = process.env.ADMIN_API_TOKEN;
+  if (!token || req.get("authorization") !== `Bearer ${token}`) {
+    return res.status(401).json({ error: "Unauthorised" });
+  }
+  next();
+}
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    const rows = await database()`select 1 as ok`;
+    res.json({ ok: rows[0]?.ok === 1, service: "jsbp-order-api", runtime: "node" });
+  } catch (error) {
+    console.error("Health check failed:", error.message);
+    res.status(503).json({ ok: false, error: "Database is not connected or configured." });
+  }
+});
+
+app.post("/api/orders", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const name = clean(body.customer_name, 100);
+    const mobile = clean(body.customer_mobile, 20);
+    const address = clean(body.delivery_address, 1000);
+    const printText = clean(body.print_text, 1000);
+    const digits = mobile.replace(/\\D/g, "");
+    if (name.length < 2 || !/^\\+?[0-9 ()-]{10,18}$/.test(mobile) ||
+        digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(body.items)) {
+      return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
+    }
+    const orderNumber = "JSBP-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    const rows = await database()`
+      insert into orders (order_number, customer_name, customer_mobile, delivery_address, print_text, items, status)
+      values (${orderNumber}, ${name}, ${mobile}, ${address}, ${printText}, ${JSON.stringify(body.items)}::jsonb, 'Pending')
+      returning order_number, status, created_at
+    `;
+    res.status(201).json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Order creation failed:", error.message);
+    res.status(500).json({ error: "The order could not be saved. Please try again." });
+  }
+});
+
+app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
+  try {
+    const rows = await database()`
+      select id, order_number, customer_name, customer_mobile, delivery_address,
+             print_text, items, status, created_at
+      from orders order by created_at desc limit 200
+    `;
+    res.json({ orders: rows });
+  } catch (error) {
+    console.error("Order list failed:", error.message);
+    res.status(500).json({ error: "Orders could not be loaded." });
+  }
+});
+
+app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    const status = req.body?.status;
+    if (!allowedStatuses.has(status)) return res.status(400).json({ error: "Invalid order status." });
+    const rows = await database()`
+      update orders set status = ${status}, updated_at = now()
+      where id = ${req.params.id}
+      returning id, order_number, status
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Order update failed:", error.message);
+    res.status(500).json({ error: "Order status could not be updated." });
+  }
+});
+
+app.use((error, _req, res, _next) => {
+  if (error instanceof SyntaxError && "body" in error) return res.status(400).json({ error: "Invalid JSON body." });
+  console.error("Unhandled API error:", error.message);
+  res.status(500).json({ error: "Unexpected server error." });
+});
+
+app.listen(port, "0.0.0.0", () => console.log(`Jay Shankar Bag Printing API listening on ${port}`));
