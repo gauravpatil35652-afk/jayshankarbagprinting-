@@ -52,14 +52,14 @@ try {
       if (path === "products.html") {
         const card = page.locator("#store .bag-item-card").first();
         check(await card.locator(".bag-preview-photo").count() === 1, "Shop: bag preview missing");
-        const before = await card.locator(".bag-preview-svg").getAttribute("alt");
+        const before = await card.locator(".bag-preview-photo").getAttribute("alt");
         await card.locator('select[name="colour"]').selectOption("Brown");
-        const afterColour = await card.locator(".bag-preview-svg").getAttribute("aria-label");
+        const afterColour = await card.locator(".bag-preview-photo").getAttribute("alt");
         check(afterColour?.includes("Brown") && before !== afterColour, "Shop: colour did not update bag preview");
         const sizeInput = card.locator('input[name="size"]');
         if (await sizeInput.count()) {
           await sizeInput.fill("16x20");
-          check((await card.locator(".bag-preview-svg").getAttribute("aria-label"))?.includes("16x20"),
+          check((await card.locator(".bag-preview-photo").getAttribute("alt"))?.includes("16x20"),
             "Shop: size did not update bag preview");
         }
       }
