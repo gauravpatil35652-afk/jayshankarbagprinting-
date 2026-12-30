@@ -93,3 +93,12 @@
 .pd-side-switch button{border:0;border-radius:9px;padding:11px 12px;background:transparent;color:var(--pd-muted);font:800 .8rem 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .pd-side-switch button[aria-pressed=true]{background:var(--pd-card);color:var(--pd-accent-dark);box-shadow:0 2px 8px rgba(20,50,25,.1)}
 :root[data-theme=dark] .pd-side-switch button[aria-pressed=true]{background:#26372b}
+
+
+/* Extra depth for the live 3D bag preview */
+.pd-stage{perspective:1200px;transform-style:preserve-3d}
+.pd-stage svg{transform:rotateY(-7deg) rotateX(2deg) translateZ(24px);transform-origin:50% 60%;transition:transform .4s ease,filter .4s ease;filter:drop-shadow(18px 24px 15px rgba(15,45,24,.2))}
+.pd-stage:hover svg{transform:rotateY(5deg) rotateX(-1deg) translateZ(42px) scale(1.025);filter:drop-shadow(22px 28px 18px rgba(15,45,24,.25))}
+:root[data-theme=dark] .pd-stage svg{filter:drop-shadow(18px 24px 16px rgba(0,0,0,.4))}
+@media(max-width:860px){.pd-stage svg{transform:rotateY(-4deg) translateZ(12px)}}
+@media(prefers-reduced-motion:reduce){.pd-stage svg{transition:none}}
