@@ -8,7 +8,7 @@ const art=new Image();
 const sample=new Promise(done=>{art.onload=()=>done(art);art.onerror=()=>done(null);art.src="design-suvidha-front.jpg";});
 
 sample.then(image=>{
- const items=BAG_TYPES.map(t=>({...t,print:{shop:true,res:768}}));
+ const items=BAG_TYPES.map(t=>({...t,...(t.id==="d-cut"?{size:"8 × 10 to 16 × 21 inch",price:"From ₹3 / bag"}:{}),print:{shop:true,res:768}}));
  for(const [look,l] of Object.entries(LOOKS))items.push({id:l.bag,name:l.name,colour:l.colour,print:{look,res:768}});
  if(image)items.unshift({id:"d-cut-w",name:"Our work: Suvidha Restaurant",colour:"#f7f6f2",print:{art:image,both:true,res:768}});
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -19,12 +19,14 @@ sample.then(image=>{
   const canvas=document.createElement("canvas");canvas.width=480;canvas.height=520;canvas.tabIndex=0;
   canvas.setAttribute("role","img");canvas.setAttribute("aria-label",item.name+" bag in 3D. Drag or use arrow keys to rotate.");
   const title=document.createElement("h3");title.textContent=item.name;
-  const button=document.createElement("button");button.type="button";button.className="lc-outline";button.textContent="Customise";
-  button.addEventListener("click",()=>{
+  const button=document.createElement("button");button.type="button";button.className="lc-card-link";button.textContent="Customise";
+  const line=(cls,text)=>{const p=document.createElement("p");p.className=cls;p.textContent=text;return p;};
+  const customise=()=>{
    const style=document.getElementById("bagStyle");style.value=item.id;style.dispatchEvent(new Event("change"));
    document.getElementById("studio").scrollIntoView({behavior:calm?"auto":"smooth"});
-  });
-  card.append(canvas,title,button);grid.append(card);
+  };
+  button.addEventListener("click",customise);title.addEventListener("click",customise);
+  card.append(canvas,title,line("dim",item.size||"Any size"),line("price",item.price||"Ask for rate"),button);grid.append(card);
   const scene=new THREE.Scene();addLights(THREE,scene);
   const state={canvas,ctx:canvas.getContext("2d"),scene,item,bag:null,angle:-.45,auto:!calm,x:null,visible:false,dirty:true};
   canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;state.auto=false;canvas.setPointerCapture(e.pointerId);});
