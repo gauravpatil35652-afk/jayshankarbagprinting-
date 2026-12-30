@@ -76,3 +76,18 @@ footer{padding-bottom:80px}
 #filters fieldset{border:0;border-top:1px solid #eee;padding:10px 0;margin:0}#filters legend{font-weight:700;font-size:.85rem}#filters>label{display:block;margin:10px 0;font-size:.85rem;font-weight:600}
 #filters .check{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400;font-size:.85rem}#filters .check input{width:auto;margin:0}
 @media(max-width:860px){.shoplayout{grid-template-columns:minmax(0,1fr)}.slide{grid-template-columns:1fr;padding:18px;text-align:center}.slide img{height:220px}.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{padding:10px}}
+
+/* Dark mode */
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e8eee9;--muted:#aab6ad;--line:#303b34;--soft:#171e19;--white:#111713;--shadow:0 8px 28px rgba(0,0,0,.28)}
+:root[data-theme="dark"] body,:root[data-theme="dark"] .product-content{background:#101612;color:#e8eee9}
+:root[data-theme="dark"] header,:root[data-theme="dark"] .cats,:root[data-theme="dark"] .product-breadcrumb,:root[data-theme="dark"] .product-visual,:root[data-theme="dark"] .art,:root[data-theme="dark"] .card,:root[data-theme="dark"] .item,:root[data-theme="dark"] .row,:root[data-theme="dark"] .steps li,:root[data-theme="dark"] .swatches figure,:root[data-theme="dark"] .market-rate-card,:root[data-theme="dark"] .sizecard,:root[data-theme="dark"] #panel{background:#18211b;color:#e8eee9;border-color:#303b34}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3,:root[data-theme="dark"] .cta h2,:root[data-theme="dark"] .designs figcaption{color:#edf4ee}
+:root[data-theme="dark"] nav a,:root[data-theme="dark"] .cats a,:root[data-theme="dark"] .product-breadcrumb a{color:#c4d0c6}
+:root[data-theme="dark"] .hero,:root[data-theme="dark"] .pagehead,:root[data-theme="dark"] .cta,:root[data-theme="dark"] .slide{background:#1a261e;color:#e8eee9}
+:root[data-theme="dark"] .designs figure,:root[data-theme="dark"] .product-facts div,:root[data-theme="dark"] .gsm-head{background:#202b23;color:#e8eee9;border-color:#344238}
+:root[data-theme="dark"] .designs img,:root[data-theme="dark"] .card img,:root[data-theme="dark"] .item .pic img{background:#111a14}
+:root[data-theme="dark"] table,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#151e18;color:#e8eee9;border-color:#3a473d}
+:root[data-theme="dark"] td,:root[data-theme="dark"] th{border-color:#3a473d}
+:root[data-theme="dark"] .btn.ghost{background:#18211b}
+#theme-toggle{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 12px;font:700 .82rem 'DM Sans';cursor:pointer;white-space:nowrap}
+@media(max-width:760px){#theme-toggle{margin-left:auto}.bar{column-gap:10px}}
