@@ -33,3 +33,29 @@ if (form) {
     window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`, "_blank");
   });
 }
+
+
+// Site-wide dark mode toggle (dark mode is enabled by default).
+const themeButton = document.createElement("button");
+themeButton.id = "theme-toggle";
+themeButton.type = "button";
+themeButton.setAttribute("aria-label", "Toggle dark mode");
+const savedTheme = localStorage.getItem("jsbp-theme");
+const initialTheme = savedTheme || "dark";
+document.documentElement.dataset.theme = initialTheme;
+function refreshThemeButton() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeButton.textContent = dark ? "☀️ Light" : "🌙 Dark";
+  themeButton.setAttribute("aria-pressed", String(dark));
+}
+const headerBar = document.querySelector("header .bar");
+if (headerBar) {
+  headerBar.insertBefore(themeButton, document.getElementById("menu"));
+  refreshThemeButton();
+  themeButton.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("jsbp-theme", next);
+    refreshThemeButton();
+  });
+}
