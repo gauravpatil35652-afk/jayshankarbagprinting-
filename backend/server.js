@@ -56,8 +56,8 @@ app.post("/api/orders", async (req, res) => {
     const mobile = clean(body.customer_mobile, 20);
     const address = clean(body.delivery_address, 1000);
     const printText = clean(body.print_text, 1000);
-    const digits = mobile.replace(/\\D/g, "");
-    if (name.length < 2 || !/^\\+?[0-9 ()-]{10,18}$/.test(mobile) ||
+    const digits = mobile.replace(/\D/g, "");
+    if (name.length < 2 || !/^\+?[0-9 ()-]{10,18}$/.test(mobile) ||
         digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(body.items)) {
       return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
     }
