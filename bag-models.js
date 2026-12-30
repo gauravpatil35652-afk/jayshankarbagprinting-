@@ -11,16 +11,45 @@ export const BAG_TYPES=[
 const SHAPES={"d-cut-w":{w:2.3,h:2.9,b:.8,t:.1},"d-cut":{w:2.3,h:2.9,b:.12,t:.05},"u-cut":{w:2.3,h:2.9,b:.45,t:.06},"loop":{w:2.4,h:2.5,b:.5,t:.3},
  "box":{w:2.2,h:2.4,b:.95,t:.95},"side-gusset":{w:2,h:2.9,b:.8,t:.45},"drawstring":{w:2.2,h:2.7,b:.3,t:.12}};
 
-function faceTexture(THREE,style,colour,{lines=[],ink,art}){
- const {w,h}=SHAPES[style],c=document.createElement("canvas");c.width=512;c.height=Math.round(512*h/w);
- const x=c.getContext("2d"),H=c.height;
+// OUR SAMPLE PRINT. Change the shop details printed on every example bag here.
+const SHOP={name:"जय शंकर",line:"बॅग प्रिंटिंग",english:"JAY SHANKAR BAG PRINTING",types:"डी-कट | लूप | बॉक्स बॅग",
+ address:["जी-१६, एम.आय.डी.सी.,","अहिल्यानगर"],phone:"मो. ८०१०० ९६७९५"};
+const HEAD='"Tiro Devanagari Marathi",serif',BODY='Mukta,"Noto Sans Devanagari",sans-serif';
+// Canvas text needs the web fonts first; a slow network must not block the 3D view.
+await Promise.race([new Promise(r=>setTimeout(r,2500)),
+ Promise.all([["400 40px "+HEAD,SHOP.name],["700 40px "+BODY,SHOP.phone+SHOP.address+SHOP.types],["700 40px "+BODY,SHOP.english]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
+
+function drawShop(x,H,style,shade){
+ // dark print on light cloth, cream print on dark cloth; one colour on mid tones so it stays readable
+ const light=shade>.3,ink=light?(shade<.6?"#5a0f12":"#7a1a1c"):"#fff8e6",accent=light?(shade<.6?ink:"#b4570c"):"#ffd873";
+ const top=H*(style==="u-cut"?.37:style==="drawstring"?.19:.2),k=Math.min(1,(H*.95-top)/450);
+ const text=(value,y,size,font,colour,weight=700,max=430)=>{x.fillStyle=colour;x.font=weight+" "+size+"px "+font;x.fillText(value,0,y,max);};
+ x.save();x.translate(256,top);x.scale(k,k);x.strokeStyle=ink;x.lineCap="round";
+ // oval emblem with a trishul above the name
+ x.lineWidth=5;x.beginPath();x.ellipse(0,108,212,104,0,0,7);x.stroke();
+ x.lineWidth=2;x.strokeStyle=accent;x.beginPath();x.ellipse(0,108,202,94,0,0,7);x.stroke();
+ x.lineWidth=4;x.beginPath();x.moveTo(0,20);x.lineTo(0,62);x.moveTo(-15,24);x.bezierCurveTo(-17,46,17,46,15,24);x.stroke();
+ text(SHOP.name,106,76,HEAD,ink,400,340);
+ text(SHOP.line,165,32,BODY,accent,700,240);
+ text(SHOP.english,244,27,BODY,ink);
+ x.strokeStyle=accent;x.lineWidth=2.5;for(const y of [270,318]){x.beginPath();x.moveTo(-190,y);x.lineTo(190,y);x.stroke();}
+ text(SHOP.types,296,25,BODY,accent);
+ text(SHOP.address[0],348,27,BODY,ink);text(SHOP.address[1],380,27,BODY,ink);
+ text(SHOP.phone,424,42,BODY,ink);
+ x.restore();
+}
+
+function faceTexture(THREE,style,colour,{lines=[],ink,art,artTop=0,artCrop=0,shop,res=512}){
+ const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
+ const x=c.getContext("2d");x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
- if(art)x.drawImage(art,0,0,512,H);
+ if(art)x.drawImage(art,0,art.height*artCrop,art.width,art.height*(1-artCrop),0,H*artTop,512,H*(1-artTop));
  // fabric grain
  x.fillStyle="rgba(128,128,128,.10)";for(let i=0;i<H;i+=7)for(let j=(i%14)/2;j<512;j+=7)x.fillRect(j,i,2,2);
  const rgb=new THREE.Color(colour),light=rgb.r*.3+rgb.g*.6+rgb.b*.1>.45;
  x.textAlign="center";x.textBaseline="middle";
- lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");x.font="bold "+(i?28:52)+"px Georgia,serif";x.fillText(text,256,H*.54+i*58,450);});
+ if(shop)drawShop(x,H,style,rgb.r*.3+rgb.g*.6+rgb.b*.1);
+ else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");x.font="bold "+(i?28:52)+"px Georgia,serif";x.fillText(text,256,H*.54+i*58,450);});
  x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);x.strokeRect(14,14,484,H-28);
  x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.beginPath();
  if(style.startsWith("d-cut")){x.roundRect(171,48,170,58,29);x.fill();}
@@ -50,8 +79,9 @@ export function makeBag(THREE,style,colour,print={}){
   g.computeVertexNormals();group.add(new THREE.Mesh(g,material));
  };
  // front and back panels (cut-outs are transparent in the texture)
+ const same=print.shop||print.both,front=faceTexture(THREE,style,colour,print);
  for(const s of [1,-1]){
-  const map=faceTexture(THREE,style,colour,s>0||print.both?print:{lines:print.back||["THANK YOU"],ink:print.ink});
+  const map=s>0||same?front:faceTexture(THREE,style,colour,{lines:print.back||["THANK YOU"],ink:print.ink,res:print.res});
   const crease=(u,v)=>(Math.sin(u*11+v*4+s)*Math.sin(v*7)*.018+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
   surface((u,v)=>[(u-.5)*w*s,(v-.5)*h,s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),24,32);
  }

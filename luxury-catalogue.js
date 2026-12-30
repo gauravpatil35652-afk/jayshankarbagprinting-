@@ -1,13 +1,15 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights} from "./bag-models.js?v=4";
+import {makeBag,disposeBag,addLights} from "./bag-models.js?v=5";
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
 let renderer,scene,camera,bag,rotation=0,dragging=false,startX=0,startRotation=0,showBack=false;
 function printData(){
+ // Until the customer types a name, show our own sample print.
+ if(["","YOUR LOGO"].includes($("brandText").value.trim().toUpperCase()))return {shop:true,res:1024};
  const text=($("brandText").value||"YOUR LOGO").toUpperCase().slice(0,22),mode=$("printStyle").value;
- if(mode==="Multi Colour")return {lines:[text,"CUSTOM PRINT"],ink:"#e0b04a"};
- if(mode==="2 Colour")return {lines:[text,"YOUR BRAND"],ink:"#e5c77d"};
- return {lines:[text]};
+ if(mode==="Multi Colour")return {lines:[text,"CUSTOM PRINT"],ink:"#e0b04a",res:1024};
+ if(mode==="2 Colour")return {lines:[text,"YOUR BRAND"],ink:"#e5c77d",res:1024};
+ return {lines:[text],res:1024};
 }
 function buildBag(){
  disposeBag(bag);
