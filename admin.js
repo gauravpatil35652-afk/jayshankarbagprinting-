@@ -33,6 +33,7 @@
   try{
    ({orders}=await api("/api/admin/orders"));
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+   $("pending-count").textContent=orders.filter(o=>o.status==="Pending").length;
    drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;
   }catch(error){$("summary").textContent="Orders could not be loaded: "+error.message;}
  }
@@ -41,7 +42,7 @@
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{const s=sums(o,costOf(o));return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p>'+esc(o.customer_mobile)+'</p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+money(s.total)+'</b></p></div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p><p><b>Print text:</b> '+esc(o.print_text||"—")+'</p><ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+'</li>').join("")+'</ul><div class="status-row"><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn" data-save type="button">Save status</button><button class="btn ghost" data-print type="button">Print bill</button><a class="btn ghost" href="https://wa.me/'+esc(waNumber(o.customer_mobile))+'" target="_blank" rel="noopener">WhatsApp customer</a></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?"No orders match your search.":"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{const s=sums(o,costOf(o));return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p>'+esc(o.customer_mobile)+'</p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+money(s.total)+'</b></p></div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p><p><b>Print text:</b> '+esc(o.print_text||"—")+'</p><ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+'</li>').join("")+'</ul><div class="status-row"><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">Print bill</button><a class="btn ghost" href="https://wa.me/'+esc(waNumber(o.customer_mobile))+'" target="_blank" rel="noopener">WhatsApp customer</a></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
  // cost = saved figures; before the first save, rates come from the website price the customer saw
  const costOf=o=>({other:0,discount:0,advance:0,expense:0,rates:(o.items||[]).map(i=>Number(i.rate)||0),...(o.cost||{})});
@@ -114,8 +115,10 @@
   catch(error){feedback.textContent="Save failed: "+error.message;}
   finally{b.disabled=false;}
  });
- const TABS={"tab-home":"home-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-people":"people-panel","tab-new":"new-panel"};
- for(const id in TABS)$(id).addEventListener("click",()=>{for(const t in TABS){$(t).setAttribute("aria-selected",String(t===id));$(TABS[t]).hidden=t!==id;}});
+ const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-people":"people-panel","tab-new":"new-panel"};
+ for(const id in TABS)$(id).addEventListener("click",()=>{for(const t in TABS){$(t).setAttribute("aria-selected",String(t===id));$(TABS[t]).hidden=TABS[t]!==TABS[id];}
+  // both order tabs share one list: Pending only sets the status filter
+  if(TABS[id]==="orders-panel"){$("orders-panel").setAttribute("aria-labelledby",id);$("only").value=id==="tab-pending"?"Pending":"";$("find").value="";drawOrders();}});
  login.addEventListener("submit",async e=>{
   e.preventDefault();token=String(new FormData(login).get("token")||"").trim();
   if(!base()){showMessage("Render API URL setup pending. Add the deployed onrender.com URL in backend-config.js.");return;}
@@ -125,7 +128,7 @@
  });
  $("new-alert").querySelector("button").addEventListener("click",async()=>{await load();$("tab-orders").click();});
  $("only").insertAdjacentHTML("beforeend",states.map(s=>"<option>"+s+"</option>").join(""));
- $("only").addEventListener("change",drawOrders);$("find").addEventListener("input",drawOrders);$("period").addEventListener("change",drawHome);$("csv").addEventListener("click",downloadCsv);
+ $("only").addEventListener("change",()=>{for(const [id,on] of [["tab-pending",$("only").value==="Pending"],["tab-orders",$("only").value!=="Pending"]])$(id).setAttribute("aria-selected",String(on));drawOrders();});$("find").addEventListener("input",drawOrders);$("period").addEventListener("change",drawHome);$("csv").addEventListener("click",downloadCsv);
  let draftId="";
  $("new-order").addEventListener("input",()=>{draftId="";});
  $("new-order").addEventListener("submit",async e=>{
@@ -142,8 +145,8 @@
   const p=e.target.closest("[data-print]");
   if(p){const card=p.closest(".order-card");if(!printBill(orders.find(o=>o.id===card.dataset.id)))card.querySelector(".admin-feedback").textContent="Allow pop-ups to print the bill.";return;}
   const b=e.target.closest("[data-save]");if(!b)return;
-  const card=b.closest(".order-card"),feedback=card.querySelector(".admin-feedback");b.disabled=true;
-  try{await api("/api/admin/orders/"+encodeURIComponent(card.dataset.id),{method:"PATCH",body:JSON.stringify({status:card.querySelector("[data-status]").value})});feedback.textContent="Order status updated.";await load();}
+  const card=b.closest(".order-card"),feedback=card.querySelector(".admin-feedback"),next=b.dataset.save||card.querySelector("[data-status]").value;b.disabled=true;
+  try{await api("/api/admin/orders/"+encodeURIComponent(card.dataset.id),{method:"PATCH",body:JSON.stringify({status:next})});await load();$("summary").textContent=card.querySelector("h3").textContent+" is now "+next+".";}
   catch(error){feedback.textContent="Update failed: "+error.message;}
   finally{b.disabled=false;}
  });
