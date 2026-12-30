@@ -15,7 +15,7 @@
 <div id="setup-warning" class="admin-panel" hidden><h2>Database setup required</h2><p>Set the deployed Cloudflare Worker URL in <code>backend-config.js</code>. Create the Neon tables by running <code>neon-schema.sql</code>. The admin token must be configured as the Cloudflare Worker secret <code>ADMIN_API_TOKEN</code>.</p></div>
 <form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Enter the private admin token configured as the Cloudflare Worker secret.</p>
 <label>Admin token<input name="token" type="password" autocomplete="current-password" required></label>
-<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+
 <button class="btn">Sign in</button><p id="login-status" role="status"></p></form>
 <div id="dashboard" hidden><div class="admin-panel admin-top"><div><h2>Orders</h2><p id="summary" class="admin-note">Loading orders…</p></div><div><button id="refresh" class="btn ghost" type="button">Refresh</button><button id="logout" class="btn" type="button">Sign out</button></div></div>
 <div id="orders-list" aria-live="polite"></div></div>
