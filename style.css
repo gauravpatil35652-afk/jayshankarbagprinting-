@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
 :root{--ink:#242923;--muted:#68716a;--green:#07952f;--green-dark:#08752a;--orange:#ed741b;--line:#e7e8e5;--soft:#f7f8f6;--white:#fff;--shadow:0 8px 28px rgba(30,40,30,.08)}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:'DM Sans','Noto Sans Devanagari','Noto Sans Devanagari',sans-serif;color:var(--ink);line-height:1.6;background:#fff}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:'DM Sans','Noto Sans Devanagari',sans-serif;color:var(--ink);line-height:1.6;background:#fff}
 .wrap{width:min(1160px,calc(100% - 40px));margin:auto}
 header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.035)}
 .bar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{font:800 1.18rem Manrope,'Noto Sans Devanagari',sans-serif;color:#202820;text-decoration:none;letter-spacing:-.04em}.brand span{display:block;color:var(--orange);font-size:.72rem;letter-spacing:.13em;text-transform:uppercase}
