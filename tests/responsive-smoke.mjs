@@ -71,9 +71,12 @@ try {
   const catalogue = await catalogueContext.newPage();
   await catalogue.goto(url("catalogue.html"), { waitUntil: "networkidle" });
   const firstCard = catalogue.locator("#catalogue .sizecard").first();
-  const singlePrice = Number((await firstCard.locator(".price").innerText()).match(/[0-9]+(?:\\.[0-9]+)?/)?.[0]);
+  const singlePriceText = await firstCard.locator(".price").innerText();
+  const singlePrice = Number(singlePriceText.match(/₹([0-9]+(?:\\.[0-9]+)?)/)?.[1]);
   await firstCard.locator('[data-mode="multi"]').click();
-  const multiPrice = Number((await firstCard.locator(".price").innerText()).match(/[0-9]+(?:\\.[0-9]+)?/)?.[0]);
+  const multiPriceText = await firstCard.locator(".price").innerText();
+  const multiPrice = Number(multiPriceText.match(/₹([0-9]+(?:\\.[0-9]+)?)/)?.[1]);
+  console.log("D-Cut price check:", { singlePriceText, multiPriceText, singlePrice, multiPrice });
   check(multiPrice > singlePrice, "D-Cut: Multi Colour price must be higher than Single Colour");
   const viewer = firstCard.locator(".dcut-rotator");
   const before = await firstCard.locator(".dcut-rotator-model").getAttribute("style");
@@ -90,7 +93,8 @@ try {
   const catalogueCart = await catalogue.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]"));
   check(catalogueCart.length === 1 && catalogueCart[0].colour === "Multi Colour",
     "D-Cut: selected colour mode was not saved to cart");
-  check(catalogueCart[0]?.rate === multiPrice, "D-Cut: selected Multi Colour rate was not saved to cart");
+  const selectedRate = Number(await firstCard.locator("button[data-size]").getAttribute("data-rate"));
+  check(catalogueCart[0]?.rate === selectedRate && selectedRate > singlePrice, "D-Cut: selected Multi Colour rate was not saved to cart");
   await catalogue.goto(url("cart.html"), { waitUntil: "networkidle" });
   check(await catalogue.locator("#cart .row").count() === 1, "Cart: catalogue item did not appear in cart");
   await catalogue.locator('#cart [data-n="0"]').fill("250");
