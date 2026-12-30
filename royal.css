@@ -130,3 +130,7 @@ body #quote,body #track,body #calc,body #checkout,body #login.admin-panel{backgr
 @media(max-width:760px){body .jsbp-quote-fab{display:none!important}body #quote,body #track,body #calc,body #checkout{padding:18px!important}}
 .empty-cart{max-width:520px;margin:28px auto;padding:40px 24px;text-align:center;border:1px dashed #c9a35b;border-radius:20px}.empty-cart p{margin-top:16px}body main .empty-cart a.btn{color:#17231b!important}
 body #track{max-width:560px}
+
+/* Ready styles on the home page */
+.designs.styles{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.designs.styles .btn{margin:4px 5px 10px}

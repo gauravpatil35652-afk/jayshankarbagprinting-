@@ -80,7 +80,101 @@ function drawWedding(x,H,art){
  text(WEDDING.foot,256,H*.895,"700 32px "+BODY,gold);
 }
 
-function faceTexture(THREE,style,colour,{lines=[],ink,art,shop,wedding,res=512}){
+// READY STYLES. Our own artwork in popular market looks, always with our shop details from SHOP.
+export const LOOKS={
+ "yellow-box":{bag:"box",colour:"#ffdf0d",trim:"#1d1d20",name:"Yellow box bag, black border"},
+ "white-box":{bag:"box",colour:"#f8f8f5",trim:"#1d1d20",name:"White box bag, black border"},
+ "floral":{bag:"d-cut",colour:"#fffaf4",name:"Full-colour flower design"},
+ "silver":{bag:"d-cut",colour:"#37353a",name:"Black bag, silver print"},
+ "pattern":{bag:"d-cut",colour:"#fbfbf9",name:"All-over pattern design"},
+ "name-repeat":{bag:"d-cut",colour:"#fbfbf9",name:"Shop name repeated all over"}
+};
+
+function bagIcon(x,type,cx,cy,s,ink){ // small line drawing, s wide
+ x.save();x.translate(cx,cy);x.scale(s/40,s/40);x.strokeStyle=ink;x.lineWidth=3;x.lineJoin=x.lineCap="round";x.beginPath();
+ if(type==="U-CUT"){x.moveTo(-16,24);x.lineTo(-16,-24);x.lineTo(-9,-24);x.bezierCurveTo(-9,0,9,0,9,-24);x.lineTo(16,-24);x.lineTo(16,24);x.closePath();}
+ else if(type==="D-CUT"){x.rect(-16,-24,32,48);x.roundRect(-7,-18,14,6,3);}
+ else{x.rect(-16,-10,32,34);x.moveTo(-8,-10);x.bezierCurveTo(-8,-32,8,-32,8,-10);if(type==="BOX"){x.moveTo(16,-10);x.lineTo(23,-15);x.lineTo(23,17);x.lineTo(16,24);}}
+ x.stroke();x.restore();
+}
+function flower(x,cx,cy,size,petal,heart){
+ x.save();x.translate(cx,cy);x.fillStyle=petal;
+ for(let i=0;i<8;i++){x.rotate(Math.PI/4);x.beginPath();x.ellipse(0,-size*.6,size*.24,size*.42,0,0,7);x.fill();}
+ x.fillStyle=heart;x.beginPath();x.arc(0,0,size*.26,0,7);x.fill();x.restore();
+}
+function branch(x,cx,cy,angle,size,colours){ // curved stem with paired leaves
+ x.save();x.translate(cx,cy);x.rotate(angle);x.strokeStyle=colours[0];x.lineWidth=size*.025;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(size*.12,-size*.5,0,-size);x.stroke();
+ for(let i=1;i<=5;i++)for(const s of [1,-1]){
+  const y=-size*i/5.4,l=size*(.4-i*.045);x.save();x.translate(size*.05,y);x.rotate(s*.95);x.fillStyle=colours[(i+(s>0))%colours.length];
+  x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(l*.38,-l*.5,0,-l);x.quadraticCurveTo(-l*.38,-l*.5,0,0);x.fill();x.restore();
+ }
+ x.restore();
+}
+function drawLook(x,H,look,cloth){
+ const text=(v,px,y,font,colour,max=440,align="center")=>{x.textAlign=align;x.fillStyle=colour;x.font=font;x.fillText(v,px,y,max);x.textAlign="center";};
+ const outlined=(v,y,size,ink,edge,width,max=430)=>{x.font=size+"px "+SIGN;x.lineJoin="round";x.strokeStyle=edge;x.lineWidth=width;x.strokeText(v,256,y,max);text(v,256,y,size+"px "+SIGN,ink,max);};
+ const mark=(cx,cy,radius,disc,ink)=>{x.fillStyle=disc;x.beginPath();x.arc(cx,cy,radius,0,7);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(cx,cy,radius-6,0,7);x.stroke();x.save();x.translate(cx,cy-radius*.62);x.scale(radius/76,radius/76);trishul(x,ink,ink);x.restore();};
+ const box=(l,t,w,h,q)=>{x.beginPath();x.roundRect(l,t,w,h,q);};
+ const types=SHOP.types.split("•").map(v=>v.trim());
+ if(look==="yellow-box"||look==="white-box"){
+  const ink="#1b1a1c";
+  x.strokeStyle=ink;x.lineWidth=5;box(34,46,444,H-80,24);x.stroke();
+  mark(96,112,48,ink,cloth);
+  text(SHOP.phone,456,86,"40px "+BOLD,ink,280,"right");text("Call / WhatsApp",456,121,"700 23px "+BODY,ink,280,"right");
+  text(SHOP.name,256,230,"118px "+SIGN,ink,420);
+  spaced(x,3);text(SHOP.line,256,306,"54px "+BOLD,ink,420);spaced(x,0);
+  x.fillStyle=ink;x.beginPath();x.moveTo(36,356);x.quadraticCurveTo(256,322,476,346);x.lineTo(476,358);x.quadraticCurveTo(256,338,36,368);x.fill();
+  types.forEach((t,i)=>{const cx=94+i*108;bagIcon(x,t,cx,404,46,ink);text(t,cx,450,"23px "+BOLD,ink,96);});
+  x.fillStyle=ink;box(36.5,H-86,439,49.5,[0,0,21,21]);x.fill();
+  text(SHOP.address,256,H-60,"700 30px "+BODY,cloth,410);
+ }else if(look==="silver"){
+  const ink="#dcdcda";
+  mark(112,190,54,ink,cloth);
+  text(SHOP.phone,462,170,"40px "+BOLD,ink,270,"right");text("Call / WhatsApp",462,208,"700 25px "+BODY,ink,270,"right");
+  text(SHOP.name,256,332,"136px "+SIGN,ink,430);
+  spaced(x,3);text(SHOP.line,256,420,"64px "+BOLD,ink,420);spaced(x,0);
+  x.fillStyle=ink;x.fillRect(100,462,312,4);
+  text("Custom printed non-woven bags",256,494,"700 29px "+BODY,ink);text("Shops, hotels, weddings & events",256,530,"700 29px "+BODY,ink);
+  x.fillRect(50,562,412,3);text(SHOP.address,256,592,"700 31px "+BODY,ink);
+ }else if(look==="pattern"){
+  const ink="#1d1d1f";
+  // small nested diamonds, drawn for this bag
+  x.save();x.beginPath();x.rect(30,126,452,H-156);x.clip();x.strokeStyle="#a9a9ab";x.lineWidth=1.7;
+  for(let row=0,y=126;y<H;y+=28,row++)for(let px=30+(row%2)*28;px<520;px+=56)for(const q of [26,18,10]){x.beginPath();x.moveTo(px,y-q);x.lineTo(px+q,y);x.lineTo(px,y+q);x.lineTo(px-q,y);x.closePath();x.stroke();}
+  x.restore();
+  mark(256,192,52,"#fff",ink);
+  outlined(SHOP.name,312,138,ink,"#fff",16);
+  spaced(x,3);x.font="62px "+BOLD;x.strokeStyle="#fff";x.lineWidth=12;x.strokeText(SHOP.line,256,408,400);text(SHOP.line,256,408,"62px "+BOLD,ink,400);spaced(x,0);
+  types.forEach((t,i)=>{const l=52+i*104;x.fillStyle="#fff";box(l,452,96,42,9);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.stroke();text(t,l+48,474,"25px "+BOLD,ink,80);});
+  x.fillStyle=ink;box(46,512,420,94,14);x.fill();
+  text(SHOP.address,256,538,"700 30px "+BODY,"#fff",390);spaced(x,2);text(SHOP.phone,256,578,"40px "+BOLD,"#fff",380);spaced(x,0);
+ }else if(look==="name-repeat"){
+  const ink="#1d1d1f";
+  x.save();x.globalAlpha=.32;for(let row=0;row<9;row++)for(let col=0;col<6;col++){x.save();x.translate(30+col*100+(row%2)*46,30+row*76);x.rotate(-.55);text(SHOP.name,0,0,"25px "+SIGN,ink);x.restore();}x.restore();
+  mark(256,186,50,"#fff",ink);
+  outlined(SHOP.name,306,140,ink,cloth,18);
+  x.fillStyle=ink;x.fillRect(76,374,360,56);spaced(x,4);text(SHOP.line,256,404,"42px "+BOLD,cloth,330);spaced(x,0);
+  x.fillStyle=cloth;box(66,442,380,70,12);x.fill();types.forEach((t,i)=>{const cx=112+i*96;bagIcon(x,t,cx,468,34,ink);text(t,cx,502,"18px "+BOLD,ink,84);});
+  x.fillStyle=ink;x.beginPath();x.moveTo(36,512);x.quadraticCurveTo(256,560,476,512);x.lineTo(476,H-24);x.lineTo(36,H-24);x.closePath();x.fill();
+  text(SHOP.address,256,562,"700 29px "+BODY,cloth,400);spaced(x,2);text(SHOP.phone,256,597,"36px "+BOLD,cloth,380);spaced(x,0);
+ }else{ // floral
+  const wine="#7a1236",leaf=["#e8590c","#f08c2e","#f7b267","#c9430a"];
+  const wash=x.createRadialGradient(256,H*.48,60,256,H*.48,430);wash.addColorStop(0,"#ffffff");wash.addColorStop(.45,"#fff1e2");wash.addColorStop(1,"#f9b483");x.fillStyle=wash;x.fillRect(0,0,512,H);
+  for(const s of [1,-1]){
+   x.save();x.translate(256,0);x.scale(s,1);
+   branch(x,262,250,-.75,190,leaf);branch(x,270,150,-1.25,170,["#f7b267","#f9c890"]);branch(x,262,430,-.55,170,leaf);branch(x,268,585,-.85,150,["#f08c2e","#f7b267"]);
+   flower(x,214,142,44,"#fff","#f2a01e");flower(x,232,262,36,"#fbd3b0","#c9430a");flower(x,150,122,24,"#fff","#f2a01e");flower(x,228,424,38,"#fff","#f2a01e");flower(x,226,548,30,"#fbd3b0","#c9430a");
+   x.restore();
+  }
+  mark(256,196,50,"#fff",wine);
+  outlined(SHOP.name,312,138,wine,"#fff",16,400);
+  x.fillStyle="#d9480f";box(106,388,300,60,30);x.fill();spaced(x,3);text(SHOP.line,256,420,"40px "+BOLD,"#fff",260);spaced(x,0);
+  spaced(x,1);text(SHOP.types,256,474,"27px "+BOLD,wine,320);spaced(x,2);text(SHOP.phone,256,524,"52px "+BOLD,"#c4320a",330);spaced(x,0);
+  x.fillStyle=wine;x.fillRect(0,564,512,48);text(SHOP.address,256,590,"700 31px "+BODY,"#fff");
+ }
+}
+
+function faceTexture(THREE,style,colour,{lines=[],ink,art,shop,wedding,look,res=512}){
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
  const x=c.getContext("2d");x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
@@ -89,7 +183,8 @@ function faceTexture(THREE,style,colour,{lines=[],ink,art,shop,wedding,res=512})
  x.fillStyle="rgba(128,128,128,.10)";for(let i=0;i<H;i+=7)for(let j=(i%14)/2;j<512;j+=7)x.fillRect(j,i,2,2);
  const rgb=new THREE.Color(colour),light=rgb.r*.3+rgb.g*.6+rgb.b*.1>.45;
  x.textAlign="center";x.textBaseline="middle";
- if(wedding)drawWedding(x,H,art);
+ if(look)drawLook(x,H,look,colour);
+ else if(wedding)drawWedding(x,H,art);
  else if(shop)drawShop(x,H,style,colour,rgb.r*.3+rgb.g*.6+rgb.b*.1);
  else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");x.font="bold "+(i?28:52)+"px Georgia,serif";x.fillText(text,256,H*.54+i*58,450);});
  x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);x.strokeRect(14,14,484,H-28);
@@ -121,7 +216,7 @@ export function makeBag(THREE,style,colour,print={}){
   g.computeVertexNormals();group.add(new THREE.Mesh(g,material));
  };
  // front and back panels (cut-outs are transparent in the texture)
- const same=print.shop||print.both,front=faceTexture(THREE,style,colour,print);
+ const trim=print.look&&LOOKS[print.look].trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
  for(const s of [1,-1]){
   const map=s>0||same?front:faceTexture(THREE,style,colour,{lines:print.back||["THANK YOU"],ink:print.ink,res:print.res});
   const crease=(u,v)=>(Math.sin(u*11+v*4+s)*Math.sin(v*7)*.018+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
@@ -129,13 +224,19 @@ export function makeBag(THREE,style,colour,print={}){
  }
  // side gussets with a centre fold
  const fold=style==="d-cut-w"?.18:style==="side-gusset"?.22:style==="box"?.04:.1;
- for(const s of [1,-1])surface((u,v)=>[s*(w/2-fold*(1-Math.abs(u*2-1))),(v-.5)*h,(u-.5)*depth(v)],mat({color:shade(.8),flatShading:true}),2,64);
- surface((u,v)=>[(u-.5)*w,-h/2+(style==="d-cut-w"?.2*(1-Math.abs(v*2-1)):0),(v-.5)*b],mat({color:shade(.7),flatShading:true}),1,2);
+ for(const s of [1,-1])surface((u,v)=>[s*(w/2-fold*(1-Math.abs(u*2-1))),(v-.5)*h,(u-.5)*depth(v)],mat({color:trim||shade(.8),flatShading:true}),2,64);
+ surface((u,v)=>[(u-.5)*w,-h/2+(style==="d-cut-w"?.2*(1-Math.abs(v*2-1)):0),(v-.5)*b],mat({color:trim||shade(.7),flatShading:true}),1,2);
  const tube=(points,r,color)=>group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),48,r,10,false),mat({color})));
  const top=h/2;
  for(const s of [1,-1]){
   const z=s*(t/2+.01);
-  if(style==="loop"||style==="box")tube([[-.5,top-.25,z],[-.52,top+.45,z],[0,top+.72,z],[.52,top+.45,z],[.5,top-.25,z]],.065,shade(.85));
+  if(trim){ // flat straps and stitched edge tape in the border colour
+   tube([[-.5,top-.2,0],[-.52,top+.45,0],[0,top+.78,0],[.52,top+.45,0],[.5,top-.2,0]],.09,trim);
+   const strap=group.children.at(-1);strap.scale.z=.2;strap.position.z=z+s*.02;
+   const y=-h/2,e=s*(b/2+.01);
+   for(const side of [1,-1])tube([[side*w/2,y,e],[side*w/2,0,s*(depth(.5)/2+.01)],[side*w/2,top,z]],.04,trim);
+   tube([[-w/2,y,e],[0,y,e+s*.04],[w/2,y,e]],.04,trim);
+  }else if(style==="loop"||style==="box")tube([[-.5,top-.25,z],[-.52,top+.45,z],[0,top+.72,z],[.52,top+.45,z],[.5,top-.25,z]],.065,shade(.85));
   if(style==="drawstring"){
    tube([[-w/2-.12,top-.28,z],[0,top-.33,z],[w/2+.12,top-.28,z]],.035,0xf1ead8);
    tube([[s*(w/2+.12),top-.28,z],[s*(w/2+.3),top-.8,z],[s*(w/2+.08),top-1.35,z]],.035,0xf1ead8);
