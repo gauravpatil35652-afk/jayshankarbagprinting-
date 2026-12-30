@@ -5,7 +5,7 @@ const PRODUCTS = [
     "id": "d-cut",
     "name": "D-Cut Bags",
     "desc": "Flat bags with a punched handle. Common for garment, medical and gift shops.",
-    "price": [4, 8]
+    "price": null
   },
   {
     "id": "u-cut",
@@ -38,7 +38,8 @@ const PRODUCTS = [
     "price": [5, 25]
   }
 ];
-const COLOURS = ["Red","Blue","Green","Orange","Purple","Pink","Black","Maroon","White","Yellow"];
+const COLOURS = ["White","Milky White","Brown","Custom Colour"];
+const PRINT_COLOURS = ["Single Colour","2 Colour","Multi Colour"];
 
 const KEY = "jsbp-cart";
 let memory = [];
@@ -67,7 +68,7 @@ function card(p) {
     <img src="images/${p.id}.svg" alt="${p.name} drawing">
     <h3>${p.name}</h3><p>${p.desc}</p><p class="price">${priceText(p)}</p><a class="details-link" href="product.html?id=${p.id}">View product details →</a>
     <form class="add">
-      <label>Colour<select name="colour">${options(COLOURS)}</select></label>
+      <label>Colour<select name="colour">${options(p.id === "d-cut" ? COLOURS : ["White","Black","Brown","Red","Blue","Green","Custom Colour"])}</select></label>
       <label>Size (inch)<input name="size" placeholder="e.g. 12x16" required></label>
       <label>Quantity<input name="qty" type="number" min="1" value="100" required></label>
       <button class="btn">Add to cart</button>
