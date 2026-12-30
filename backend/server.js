@@ -83,12 +83,24 @@ app.post("/api/orders", async (req, res) => {
       return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
     }
     await ensureSchema();
-    const orderNumber = "JSBP-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    const sent = clean(body.order_number, 30);
+    const orderNumber = /^JSBP-[A-Z0-9]{8,20}$/.test(sent) ? sent
+      : "JSBP-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
     const rows = await database()`
       insert into orders (order_number, customer_name, customer_mobile, delivery_address, print_text, items, status)
       values (${orderNumber}, ${name}, ${mobile}, ${address}, ${printText}, ${JSON.stringify(body.items)}::jsonb, 'Pending')
+      on conflict (order_number) do nothing
       returning order_number, status, created_at
     `;
+    if (!rows.length) {
+      // A retry of an order that is already saved.
+      const saved = await database()`
+        select order_number, status, created_at from orders
+        where order_number = ${orderNumber} and customer_mobile = ${mobile}
+      `;
+      if (!saved.length) return res.status(409).json({ error: "Order number already used." });
+      return res.status(200).json({ ok: true, order: saved[0] });
+    }
     res.status(201).json({ ok: true, order: rows[0] });
   } catch (error) {
     console.error("Order creation failed:", error.message);

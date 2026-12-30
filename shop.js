@@ -146,7 +146,7 @@ if (list) {
     if (submit) { submit.disabled = true; submit.textContent = "Preparing order…"; }
     try {
       const d = new FormData(checkout);
-      let orderId = "JSBP-" + Date.now().toString().slice(-8);
+      let orderId = "";
       const items = getCart().map(i => ({
         product_id: i.id, product_name: product(i.id).name, colour: i.colour,
         size: i.size, quantity: Number(i.qty), rate: i.rate || null,
@@ -155,6 +155,12 @@ if (list) {
       }));
       const customer = { name: String(d.get("name") || "").trim(), mobile: String(d.get("mobile") || "").trim(),
         address: String(d.get("address") || "").trim(), print_text: String(d.get("print") || "").trim() };
+      const key = JSON.stringify([customer, items]);
+      let last = {};
+      try { last = JSON.parse(localStorage.getItem("jsbp-pending-order") || "{}"); } catch (e) {}
+      orderId = last.key === key ? last.id
+        : "JSBP-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+      localStorage.setItem("jsbp-pending-order", JSON.stringify({ key, id: orderId }));
       const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile,
         delivery_address: customer.address, print_text: customer.print_text, items, status: "Pending" };
       const cfg = window.JSBP_CONFIG || {};
@@ -162,7 +168,8 @@ if (list) {
       if (cfg.apiBase) {
         let response = null, result = {};
         const abort = new AbortController();
-        const timer = setTimeout(() => abort.abort(), 8000);
+        document.getElementById("sent").textContent = "Saving your order. This can take up to a minute…";
+        const timer = setTimeout(() => abort.abort(), 70000);
         try {
           response = await fetch(cfg.apiBase.replace(/\/$/, "") + "/api/orders", {
             method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
@@ -194,7 +201,7 @@ if (list) {
         : "WhatsApp will open. Please press Send to place your order.";
       const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
       // Keep the cart if the order was not saved, so the customer can send it again.
-      if (savedOnline) { setCart([]); draw(); }
+      if (savedOnline) { localStorage.removeItem("jsbp-pending-order"); setCart([]); draw(); }
       // Phones can block a new tab after waiting for the server; then open in this tab.
       if (!window.open(url, "_blank")) window.location.href = url;
     } catch (err) {
@@ -204,6 +211,8 @@ if (list) {
     }
   });
   draw();
+  const api = (window.JSBP_CONFIG || {}).apiBase;
+  if (api && getCart().length) fetch(api.replace(/\/$/, "") + "/api/health").catch(() => {});
 }
 badge();
 
