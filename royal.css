@@ -142,3 +142,8 @@ body .designs.work img{height:380px;object-fit:contain;background:#f0ede6}
 /* Nine menu items: tighter spacing, then a full second row on small laptops and tablets */
 #nav{gap:clamp(10px,1.4vw,22px)}#nav a{white-space:nowrap}
 @media(min-width:761px) and (max-width:1180px){header .bar{flex-wrap:wrap;padding-top:8px}#nav{order:9;width:100%;justify-content:space-between;padding-bottom:10px}}
+
+/* dark theme: solid menu bar, calm table headings, readable labels */
+:root[data-theme="dark"] body header{background:#131d16!important}
+:root[data-theme="dark"] body th{background:#26382b!important;color:#f2f6f1!important}
+:root[data-theme="dark"] body .bag-card-meta{color:#b9c7bb}

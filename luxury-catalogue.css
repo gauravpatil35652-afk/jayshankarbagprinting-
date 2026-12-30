@@ -60,3 +60,23 @@
 :root body.lux-cat .lc-config-card h3,:root body.lux-cat .lc-size-grid article:not(.lc-size-featured) h3{color:#123d32!important}
 :root body.lux-cat .lc-live{color:#9be0ad!important}
 :root body.lux-cat .lc-final a.lc-outline{color:#f4ead2!important;border-color:#c9a35b!important}
+
+/* readable small text, and a preview that fills its card */
+.lc-kicker,.lc-trust,.lc-live,.lc-viewer-top,.lc-stage-hint,.lc-viewer-controls button,.lc-viewer-controls label,.lc-model-note,.lc-config-card label,.lc-quote-summary span,.lc-quote-summary small,.lc-size-grid article>span,.lc-final>small{font-size:12px}
+.lc-kicker,.lc-viewer-top,.lc-live{letter-spacing:.14em}
+.lc-size-grid p,.lc-print-options p,.lc-quote-summary strong{font-size:14px}
+.lc-config-card select,.lc-config-card input{font:500 15px Outfit,Arial,sans-serif;min-height:46px}
+.lc-viewer-controls button{min-height:44px;padding:8px 16px}
+.lc-size-grid{grid-template-columns:repeat(4,1fr)}
+@media(min-width:801px){.lc-viewer-card{display:flex;flex-direction:column}.lc-stage{flex:1;min-height:420px;height:auto}.lc-stage canvas{position:absolute;inset:0}}
+@media(max-width:800px){.lc-size-grid{grid-template-columns:repeat(2,1fr)}}
+/* dark theme: dark cards here too; only the bags keep a light backdrop */
+:root[data-theme="dark"] body.lux-cat .lc-3d-card,:root[data-theme="dark"] body.lux-cat .lc-viewer-card,:root[data-theme="dark"] body.lux-cat .lc-config-card,:root[data-theme="dark"] body.lux-cat .lc-size-grid article:not(.lc-size-featured){background:#1b2a20!important;border-color:#3a5040!important;color:#e7eee8}
+:root[data-theme="dark"] body.lux-cat .lc-3d-card h3,:root[data-theme="dark"] body.lux-cat .lc-config-card h3,:root[data-theme="dark"] body.lux-cat .lc-size-grid article:not(.lc-size-featured) h3,:root[data-theme="dark"] body.lux-cat .lc-quote-summary strong,:root[data-theme="dark"] body.lux-cat .lc-3d-card button,:root[data-theme="dark"] body.lux-cat .lc-viewer-controls button{color:#f2f6f1!important}
+:root[data-theme="dark"] body.lux-cat .lc-3d-card button,:root[data-theme="dark"] body.lux-cat .lc-viewer-controls button{background:#24372b!important;border-color:#c9a35b!important}
+:root[data-theme="dark"] body.lux-cat .lc-config-card .lc-kicker,:root[data-theme="dark"] body.lux-cat .lc-size-grid article:not(.lc-size-featured) span,:root[data-theme="dark"] body.lux-cat .lc-viewer-top{color:#dcbc78!important}
+:root[data-theme="dark"] body.lux-cat .lc-config-card label,:root[data-theme="dark"] body.lux-cat .lc-viewer-controls label,:root[data-theme="dark"] body.lux-cat .lc-model-note,:root[data-theme="dark"] body.lux-cat .lc-quote-summary span,:root[data-theme="dark"] body.lux-cat .lc-quote-summary small,:root[data-theme="dark"] body.lux-cat .lc-size-grid article:not(.lc-size-featured) p{color:#c3cfc5!important}
+:root[data-theme="dark"] body.lux-cat .lc-viewer-top,:root[data-theme="dark"] body.lux-cat .lc-viewer-controls{border-color:#3a5040}
+:root[data-theme="dark"] body.lux-cat .lc-quote-summary{background:#24372b!important}
+:root[data-theme="dark"] body.lux-cat .lc-3d-card canvas{background:radial-gradient(circle at 50% 35%,#fffdf8,#e9e1cf);border-radius:10px}
+:root[data-theme="dark"] body.lux-cat .lc-stage-hint{color:#5b5647}
