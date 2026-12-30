@@ -1,6 +1,6 @@
 (function(){
  const cfg=window.JSBP_CONFIG||{}, login=document.getElementById("login"), dashboard=document.getElementById("dashboard");
- const status=document.getElementById("login-status"), list=document.getElementById("orders-list");
+ const status=document.getElementById("login-status"), list=document.getElementById("orders-list"), warning=document.getElementById("setup-warning");
  const states=["Pending","Confirmed","Processing","Dispatched","Delivered","Cancelled"];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let token="";
@@ -37,6 +37,7 @@
  });
  document.getElementById("refresh").addEventListener("click",load);
  document.getElementById("logout").addEventListener("click",()=>{token="";sessionStorage.removeItem("jsbp-admin-token");dashboard.hidden=true;login.hidden=false;login.reset();});
+ if(!base()){warning.hidden=false;login.hidden=true;}
  const saved=sessionStorage.getItem("jsbp-admin-token");
  if(saved&&base()){token=saved;login.hidden=true;dashboard.hidden=false;load();}
 })();
