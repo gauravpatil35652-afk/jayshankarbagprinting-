@@ -64,16 +64,22 @@ try {
         }
       }
       if (path === "catalogue.html") {
-        const options = page.locator(".dcut-colour-options");
-        check(await options.count() === 6, "catalogue.html: expected six D-Cut colour selectors");
-        if (await options.count()) {
-          const multi = options.first().locator('[data-mode="multi"]');
-          await multi.click();
-          check(await multi.getAttribute("aria-pressed") === "true", "catalogue.html: Multi Colour selection did not activate");
-          const single = options.first().locator('[data-mode="single"]');
-          await single.click();
-          check(await single.getAttribute("aria-pressed") === "true", "catalogue.html: Single Colour selection did not reactivate");
-        }
+        check(await page.locator("#lc-stage").count() === 1, "Catalogue: 3D preview stage missing");
+        check(await page.locator("#bagStyle option").count() === 4, "Catalogue: bag style options missing");
+        check(await page.locator("#bagColour option").count() >= 8, "Catalogue: colour options missing");
+        check(await page.locator("#bagSize option").count() >= 6, "Catalogue: size options missing");
+        check(await page.locator("#bagQty").inputValue() === "1000", "Catalogue: default quantity missing");
+        await page.locator("#bagSize").selectOption({label:"14 × 19 inch"});
+        check((await page.locator("#configSummary").innerText()).includes("14 × 19"), "Catalogue: size selection did not update summary");
+        await page.locator("#bagGsm").selectOption({label:"70 GSM"});
+        check((await page.locator("#configSummary").innerText()).includes("70 GSM"), "Catalogue: GSM selection did not update summary");
+        await page.locator("#brandText").fill("TEST BRAND");
+        await page.locator("#rotateSlider").fill("90");
+        check((await page.locator("#rotateValue").innerText()).includes("90"), "Catalogue: rotation slider did not update");
+        await page.locator("#turnBack").click();
+        check((await page.locator("#viewLabel").innerText()).includes("BACK"), "Catalogue: back view did not activate");
+        await page.locator("#resetView").click();
+        check((await page.locator("#viewLabel").innerText()).includes("FRONT"), "Catalogue: reset view did not restore front");
       }
       if (pageErrors.length) failures.push(`${viewport.name} ${path || "index.html"}: JS errors: ${pageErrors.join(" | ")}`);
       if (["", "products.html", "catalogue.html", "product.html"].includes(path)) {
@@ -86,44 +92,24 @@ try {
     await context.close();
   }
 
-  // End-to-end catalogue: colour mode updates price and cart payload; pointer drag changes rotation.
+  // End-to-end luxury catalogue quote hand-off includes all chosen specifications.
   const catalogueContext = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
   const catalogue = await catalogueContext.newPage();
   await catalogue.goto(url("catalogue.html"), { waitUntil: "networkidle" });
-  const firstCard = catalogue.locator("#catalogue .sizecard").first();
-  const singlePriceText = await firstCard.locator(".price").innerText();
-  const singlePrice = Number(singlePriceText.match(/₹([0-9]+(?:\.[0-9]+)?)/)?.[1]);
-  await firstCard.locator('[data-mode="multi"]').click();
-  const multiPriceText = await firstCard.locator(".price").innerText();
-  const multiPrice = Number(multiPriceText.match(/₹([0-9]+(?:\.[0-9]+)?)/)?.[1]);
-  console.log("D-Cut price check:", { singlePriceText, multiPriceText, singlePrice, multiPrice });
-  check(multiPrice > singlePrice, "D-Cut: Multi Colour price must be higher than Single Colour");
-  const viewer = firstCard.locator(".dcut-rotator");
-  const before = await firstCard.locator(".dcut-rotator-model").getAttribute("style");
-  const box = await viewer.boundingBox();
-  if (box) {
-    await catalogue.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
-    await catalogue.mouse.down();
-    await catalogue.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5, { steps: 5 });
-    await catalogue.mouse.up();
-  }
-  const after = await firstCard.locator(".dcut-rotator-model").getAttribute("style");
-  check(before !== after, "D-Cut: drag gesture did not change 3D rotation");
-  await firstCard.locator('button[data-size]').click();
-  const catalogueCart = await catalogue.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]"));
-  check(catalogueCart.length === 1 && catalogueCart[0].colour === "Multi Colour",
-    "D-Cut: selected colour mode was not saved to cart");
-  const selectedRate = Number(await firstCard.locator("button[data-size]").getAttribute("data-rate"));
-  check(catalogueCart[0]?.rate === selectedRate && selectedRate > singlePrice, "D-Cut: selected Multi Colour rate was not saved to cart");
-  await catalogue.goto(url("cart.html"), { waitUntil: "networkidle" });
-  check(await catalogue.locator("#cart .row").count() === 1, "Cart: catalogue item did not appear in cart");
-  await catalogue.locator('#cart [data-n="0"]').fill("250");
-  await catalogue.locator('#cart [data-n="0"]').press("Tab");
-  check((await catalogue.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]")))[0]?.qty === 250,
-    "Cart: quantity edit did not persist");
-  await catalogue.locator('#cart [data-remove="0"]').click();
-  check((await catalogue.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]"))).length === 0,
-    "Cart: remove item did not clear it");
+  await catalogue.locator("#bagStyle").selectOption("loop");
+  await catalogue.locator("#bagSize").selectOption({label:"16 × 21 inch"});
+  await catalogue.locator("#bagGsm").selectOption({label:"80 GSM / Custom"});
+  await catalogue.locator("#bagColour").selectOption("#20252b");
+  await catalogue.locator("#printStyle").selectOption({label:"Multi Colour"});
+  await catalogue.locator("#brandText").fill("TEST BRAND");
+  await catalogue.locator("#bagQty").fill("2500");
+  await catalogue.evaluate(() => { window.__testOpenedUrls = []; window.open = url => { window.__testOpenedUrls.push(String(url)); return null; }; });
+  await catalogue.locator("#quoteNow").click();
+  const quoteUrl = await catalogue.evaluate(() => window.__testOpenedUrls[0] || "");
+  check(quoteUrl.startsWith("https://wa.me/"), "Catalogue: quote button did not open WhatsApp");
+  const decodedQuote = decodeURIComponent(quoteUrl);
+  check(decodedQuote.includes("2500") && decodedQuote.includes("TEST BRAND") && decodedQuote.includes("Multi Colour"),
+    "Catalogue: selected quantity, brand or print type missing from WhatsApp quote");
   await catalogueContext.close();
 
   // Bag Studio: preview, reset, quantity preset, invalid PIN validation and add-to-cart.
