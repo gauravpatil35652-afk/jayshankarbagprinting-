@@ -121,3 +121,14 @@
 @media(max-width:860px){.pd-stage canvas{height:300px}}
 @media(max-width:540px){.pd-stage canvas{height:255px}}
 @media(prefers-reduced-motion:reduce){.pd-stage canvas{filter:none}}
+
+/* Premium print design studio controls */
+.pd-design-tools{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:14px 13px 8px;margin:4px 0 14px;background:var(--pd-soft);border:1px solid var(--pd-line);border-radius:14px}
+.pd-design-tools .pd-field{font-size:.76rem}
+.pd-design-tools select{display:block;width:100%;margin-top:7px;padding:11px 12px;border:1px solid var(--pd-line);border-radius:10px;background:var(--pd-card);color:var(--pd-ink);font:inherit}
+.pd-design-tools input[type=range]{padding:0!important;accent-color:var(--pd-accent)}
+.pd-design-tools output{float:right;color:var(--pd-accent-dark);font-weight:900}
+.pd-download{grid-column:1/-1;width:100%;margin:2px 0 8px}
+.pd-design-tools .pd-upload-note{grid-column:1/-1;margin:0 0 7px}
+:root[data-theme=dark] .pd-design-tools select{background:#17231b;color:var(--pd-ink);border-color:var(--pd-line)}
+@media(max-width:420px){.pd-design-tools{grid-template-columns:1fr}}
