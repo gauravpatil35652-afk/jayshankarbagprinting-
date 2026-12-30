@@ -22,7 +22,7 @@ function buildBag(){
 function refresh(){
  if(!renderer)return;
  buildBag();
- const sizeScale={"8 × 10 inch":[.74,.72],"9 × 12 inch":[.80,.82],"10 × 14 inch":[.88,.91],"12 × 16 inch":[1,1],"14 × 19 inch":[1.08,1.10],"16 × 21 inch":[1.14,1.18]};
+ const sizeScale={"8 × 10 inch":[.74,.72],"9 × 12 inch":[.80,.82],"10 × 14 inch":[.88,.91],"12 × 16 inch":[1,1],"12 × 18 inch":[1,1.08],"14 × 19 inch":[1.08,1.10],"16 × 21 inch":[1.14,1.18]};
  const scale=sizeScale[$("bagSize").value]||[1,1];bag.scale.set(scale[0],scale[1],1);draw();
  $("configSummary").textContent=$("bagStyle").selectedOptions[0].text+" · "+$("bagSize").value+" · "+$("bagGsm").value;
 }

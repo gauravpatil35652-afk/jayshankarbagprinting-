@@ -107,7 +107,7 @@ if (list) {
     const cart = getCart();
     checkout.hidden = !cart.length;
     if (!cart.length) {
-      list.innerHTML = '<p>Your cart is empty. <a href="products.html">Browse bags</a></p>';
+      list.innerHTML = '<div class="empty-cart"><h2>Your cart is empty.</h2><p><a class="btn" href="products.html">Browse bags</a></p></div>';
       return;
     }
     let low = 0, high = 0, unpriced = false;

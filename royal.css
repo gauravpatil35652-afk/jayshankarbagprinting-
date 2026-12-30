@@ -114,3 +114,19 @@ body .pic img,body .designs img,body .banner .slide img,body .shop-hero-art img,
 :root[data-theme="light"] body .cta h2{color:#173b28!important}
 :root[data-theme="light"] body .cta p{color:#45564b!important}
 :root[data-theme="light"] body.lux-cat .lc-stage-hint,:root[data-theme="light"] body.lux-cat .lc-model-note{color:#5b6a60!important}
+
+/* one look for every page */
+body{min-height:100vh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto;width:100%}
+body>footer,body>header{flex:none;width:100%}
+body main p a:not(.btn),body main li a:not(.btn),body main td a{color:#7d5f22;font-weight:600;text-underline-offset:3px}
+:root[data-theme="dark"] body main p a:not(.btn),:root[data-theme="dark"] body main li a:not(.btn){color:#e0c07c}
+body .scroll+p,body table+p,body section>.wrap>h2+p+.items{margin-top:18px}
+body section>.wrap>p+.scroll,body section>.wrap>p+table{margin-top:14px}
+/* forms sit on a card */
+body #quote,body #track,body #calc,body #checkout,body #login.admin-panel{background:#fff!important;border:1px solid #e9e3d3!important;border-radius:20px!important;padding:24px!important;box-shadow:0 6px 18px rgba(80,65,25,.08)!important}
+:root[data-theme="dark"] body #quote,:root[data-theme="dark"] body #track,:root[data-theme="dark"] body #calc,:root[data-theme="dark"] body #checkout{background:#1b2a20!important;border-color:#344a38!important}
+/* phones: only the WhatsApp button floats, so text is not covered */
+@media(max-width:760px){body .jsbp-quote-fab{display:none!important}body #quote,body #track,body #calc,body #checkout{padding:18px!important}}
+.empty-cart{max-width:520px;margin:28px auto;padding:40px 24px;text-align:center;border:1px dashed #c9a35b;border-radius:20px}.empty-cart p{margin-top:16px}body main .empty-cart a.btn{color:#17231b!important}
+body #track{max-width:560px}

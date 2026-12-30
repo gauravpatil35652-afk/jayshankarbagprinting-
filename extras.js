@@ -1,6 +1,8 @@
 // Language switch, WhatsApp button, map and logo preview (used on every page)
 const WORDS = {
 "Your shop name, address and number": ["तुमच्या दुकानाचे नाव, पत्ता आणि नंबर", "आपकी दुकान का नाम, पता और नंबर"],
+"3D viewer": ["3D बॅग पाहा", "3D बैग देखें"],
+"Find us on Google Maps": ["Google Maps वर पाहा", "Google Maps पर देखें"],
 "Track your order": ["तुमची ऑर्डर ट्रॅक करा", "अपना ऑर्डर ट्रैक करें"],
 "Enter your order number and the mobile number used for the order.": ["ऑर्डर नंबर आणि ऑर्डर देताना दिलेला मोबाइल नंबर टाका.", "ऑर्डर नंबर और ऑर्डर में दिया गया मोबाइल नंबर डालें।"],
 "Order number": ["ऑर्डर नंबर", "ऑर्डर नंबर"],

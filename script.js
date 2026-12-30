@@ -19,8 +19,9 @@ const BUSINESS = {
   if (!box) return;
   const nav = document.createElement("p");
   nav.className = "footer-links";
-  const links = [["Rate calculator", "calculator.html"], ["Track your order", "track.html"], ["मराठी माहिती", "bag-printing-marathi.html"],
-    ["Instagram", BUSINESS.instagram], ["Facebook", BUSINESS.facebook], ["Google", BUSINESS.google],
+  const maps = BUSINESS.google || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jay Shankar Bag Printing, " + BUSINESS.address);
+  const links = [["Shop", "products.html"], ["3D viewer", "bag-viewer.html"], ["Rate calculator", "calculator.html"], ["Track your order", "track.html"], ["मराठी माहिती", "bag-printing-marathi.html"],
+    ["Instagram", BUSINESS.instagram], ["Facebook", BUSINESS.facebook], ["Find us on Google Maps", maps],
     ["IndiaMART", BUSINESS.indiamart], ["Flipkart", BUSINESS.flipkart], ["Amazon", BUSINESS.amazon]];
   links.filter(l => l[1]).forEach(([text, href]) => {
     const a = document.createElement("a");
