@@ -20,6 +20,7 @@ $("spec-uses").textContent=item.uses;
 const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff"};
 let colour="Red";
 let logoData="";
+let previewSide="front";
 const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
 const SHAPES={
  "d-cut":'<path d="M35 40H165L172 215H28Z" fill="C"/><rect x="72" y="58" width="56" height="20" rx="10" fill="#efebe3"/>',
@@ -29,14 +30,20 @@ const SHAPES={
  "side-gusset":loop+'<path d="M40 65H160V215H40Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="#000" opacity=".22"/>',
  "drawstring":'<path d="M45 55Q15 110 35 205M155 55Q185 110 165 205" fill="none" stroke="#6b5b4b" stroke-width="4"/><path d="M45 45Q100 62 155 45L168 215H32Z" fill="C"/>'
 };
-function bagSvg(type,name,text,logo){
+function bagSvg(type,name,text,logo,side){
  const ink=(name==="White"||name==="Yellow")?"#1b1d22":"#ffffff";
  const x=type==="box"?92:100;
  const fit=text.length>10?' textLength="96" lengthAdjust="spacingAndGlyphs"':"";
  const safe=text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
-function drawStage(){$("stage").innerHTML=bagSvg(id,colour,$("brand-text").value.trim()||"YOUR BRAND",logoData);$("colour-name").textContent=colour;}
+function drawStage(){
+ const text=previewSide==="front"?$("brand-text").value.trim()||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
+ $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
+ $("colour-name").textContent=colour;
+ $("preview-front").setAttribute("aria-pressed",previewSide==="front");
+ $("preview-back").setAttribute("aria-pressed",previewSide==="back");
+}
 $("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+n+'" aria-label="'+n+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");
 $("swatches").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
@@ -45,6 +52,9 @@ $("swatches").addEventListener("click",e=>{
  drawStage();
 });
 $("brand-text").addEventListener("input",drawStage);
+$("back-brand-text").addEventListener("input",drawStage);
+$("preview-front").addEventListener("click",()=>{previewSide="front";drawStage();});
+$("preview-back").addEventListener("click",()=>{previewSide="back";drawStage();});
 drawStage();
 
 const marketRates=$("dcut-market-rates");
@@ -93,7 +103,7 @@ detailForm.addEventListener("submit",e=>{
 });
 $("whatsapp-action").addEventListener("click",()=>{
  const f=detailForm.elements,brand=$("brand-text").value.trim();
- const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nName to print: "+brand:"")+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
+ const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nFront side: "+brand:"")+"\nBack side: "+($("back-brand-text").value.trim()||"No back text specified")+(logoData?"\nLogo selected for preview (please attach it in WhatsApp)":"")+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
  window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent(text),"_blank");
 });
 $("share-product").addEventListener("click",()=>{
