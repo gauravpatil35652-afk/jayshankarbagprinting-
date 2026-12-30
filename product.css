@@ -9,7 +9,7 @@
 .pd-media{position:sticky;top:104px}
 .pd-stage{min-height:500px;display:grid;place-items:center;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 38%,#fff 0,#f0f6f0 64%,#e8f0e9 100%);border:1px solid var(--pd-line);border-radius:26px;padding:42px;box-shadow:0 22px 60px rgba(25,65,39,.09)}
 .pd-stage:before{content:'CUSTOM NON-WOVEN';position:absolute;top:22px;left:24px;color:#8a9a8d;font-size:.68rem;font-weight:800;letter-spacing:.16em}
-.pd-stage:after{content:'YOUR BRAND • YOUR STYLE';position:absolute;bottom:22px;right:24px;color:#8a9a8d;font-size:.65rem;font-weight:800;letter-spacing:.12em}
+.pd-stage:after{content:'SWIPE TO ROTATE • 360°';position:absolute;bottom:22px;right:24px;color:#8a9a8d;font-size:.65rem;font-weight:800;letter-spacing:.12em}
 .pd-stage svg{display:block;width:100%;height:390px;max-width:440px;filter:drop-shadow(0 18px 14px rgba(22,45,28,.12))}
 .pd-caption,.pd-fine{font-size:.76rem;color:var(--pd-muted);margin:10px 2px 18px}
 .pd .pd-field{display:block;font-size:.82rem;font-weight:700;margin-bottom:14px;color:var(--pd-ink)}
@@ -104,17 +104,6 @@
 @media(prefers-reduced-motion:reduce){.pd-stage svg{transition:none}}
 
 
-/* Interactive 360 preview controls */
-.pd-rotate-controls{margin:12px 2px 24px;padding:14px 17px;border:1px solid var(--pd-line);border-radius:15px;background:var(--pd-card);box-shadow:0 8px 22px rgba(25,65,39,.045)}
-.pd-rotate-top,.pd-rotate-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pd-rotate-top b{font-size:.85rem}.pd-rotate-top span{font-size:.78rem;font-weight:900;color:var(--pd-accent-dark);font-variant-numeric:tabular-nums}
-#bag-rotation{width:100%;margin:12px 0 7px;accent-color:var(--pd-accent);cursor:ew-resize}
-.pd-rotate-bottom{font-size:.7rem;color:var(--pd-muted)}
-.pd-rotate-bottom button{border:1px solid var(--pd-line);border-radius:99px;background:var(--pd-soft);color:var(--pd-accent-dark);padding:7px 12px;font-size:.72rem;font-weight:800;cursor:pointer}
-.pd-stage svg{user-select:none;-webkit-user-select:none;will-change:transform}
-@media(max-width:540px){.pd-rotate-controls{margin-top:9px;padding:12px 13px}}
-
-
 /* True interactive 3D product viewer */
 .pd-stage canvas{display:block;width:100%;height:390px;max-width:100%;touch-action:pan-y;cursor:grab;filter:drop-shadow(0 18px 20px rgba(15,45,24,.16))}
 .pd-stage canvas:active{cursor:grabbing}
@@ -144,3 +133,7 @@
  .pd-rotate-bottom{flex-wrap:wrap}
  .pd-live-tag{white-space:nowrap}
 }
+
+/* Finger-first 3D interaction: no on-screen rotation controls. */
+.pd-stage canvas{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;}
+.pd-stage{cursor:grab}
