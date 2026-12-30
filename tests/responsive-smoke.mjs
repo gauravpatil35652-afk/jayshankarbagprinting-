@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { mkdir } from "node:fs/promises";
 
 const base = process.env.SITE_URL || "https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/";
 const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html"];
@@ -6,6 +7,7 @@ const viewports = [
   { name: "desktop", width: 1440, height: 900, isMobile: false, hasTouch: false },
   { name: "mobile", width: 384, height: 854, isMobile: true, hasTouch: true }
 ];
+await mkdir("site-screenshots", { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -47,6 +49,20 @@ try {
         check(await page.locator("#stage").count() === 1, "product.html: Bag Studio preview missing");
         check(await page.locator("#detail-form").count() === 1, "product.html: product detail form missing");
       }
+      if (path === "products.html") {
+        const card = page.locator("#store .bag-item-card").first();
+        check(await card.locator(".bag-preview-svg").count() === 1, "Shop: bag preview missing");
+        const before = await card.locator(".bag-preview-svg").getAttribute("aria-label");
+        await card.locator('select[name="colour"]').selectOption("Brown");
+        const afterColour = await card.locator(".bag-preview-svg").getAttribute("aria-label");
+        check(afterColour?.includes("Brown") && before !== afterColour, "Shop: colour did not update bag preview");
+        const sizeInput = card.locator('input[name="size"]');
+        if (await sizeInput.count()) {
+          await sizeInput.fill("16x20");
+          check((await card.locator(".bag-preview-svg").getAttribute("aria-label"))?.includes("16x20"),
+            "Shop: size did not update bag preview");
+        }
+      }
       if (path === "catalogue.html") {
         const options = page.locator(".dcut-colour-options");
         check(await options.count() === 6, "catalogue.html: expected six D-Cut colour selectors");
@@ -60,6 +76,10 @@ try {
         }
       }
       if (pageErrors.length) failures.push(`${viewport.name} ${path || "index.html"}: JS errors: ${pageErrors.join(" | ")}`);
+      if (["", "products.html", "catalogue.html", "product.html"].includes(path)) {
+        const shotName = (path || "home").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home";
+        await page.screenshot({ path: `site-screenshots/${viewport.name}-${shotName}.png`, fullPage: true });
+      }
       console.log(`PASS layout: ${viewport.name} ${path || "index.html"}`);
       await page.close();
     }
