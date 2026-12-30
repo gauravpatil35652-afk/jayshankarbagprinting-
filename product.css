@@ -132,3 +132,15 @@
 .pd-design-tools .pd-upload-note{grid-column:1/-1;margin:0 0 7px}
 :root[data-theme=dark] .pd-design-tools select{background:#17231b;color:var(--pd-ink);border-color:var(--pd-line)}
 @media(max-width:420px){.pd-design-tools{grid-template-columns:1fr}}
+
+/* Cart artwork details and small-screen designer controls */
+.cart-print{display:block;color:var(--muted,#69766d);font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+.pd-design-tools select,.pd-design-tools input{min-width:0;max-width:100%}
+@media(max-width:540px){
+ .pd-stage{padding:14px;min-height:330px}
+ .pd-customizer{margin-top:10px}
+ .pd-design-tools{padding:12px 10px 7px}
+ .pd-rotate-top,.pd-rotate-bottom{align-items:flex-start}
+ .pd-rotate-bottom{flex-wrap:wrap}
+ .pd-live-tag{white-space:nowrap}
+}
