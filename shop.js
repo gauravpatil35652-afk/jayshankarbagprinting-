@@ -145,7 +145,7 @@ if (list) {
     if (submit) { submit.disabled = true; submit.textContent = "Preparing order…"; }
     try {
       const d = new FormData(checkout);
-      const orderId = "JSBP-" + Date.now().toString().slice(-8);
+      let orderId = "JSBP-" + Date.now().toString().slice(-8);
       const items = getCart().map(i => ({
         product_id: i.id, product_name: product(i.id).name, colour: i.colour,
         size: i.size, quantity: Number(i.qty), rate: i.rate || null,
@@ -164,7 +164,8 @@ if (list) {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Order could not be saved.");
-        payload.order_number = result.order.order_number;
+        orderId = result.order.order_number;
+        payload.order_number = orderId;
         savedOnline = true;
       } else {
         const localOrders = JSON.parse(localStorage.getItem("jsbp-local-orders") || "[]");
