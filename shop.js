@@ -11,13 +11,13 @@ const PRODUCTS = [
     "id": "u-cut",
     "name": "U-Cut Bags",
     "desc": "Vest-style bags. Handy for grocery, vegetable and sweet shops.",
-    "price": [3, 15]
+    "price": null
   },
   {
     "id": "loop-handle",
     "name": "Loop Handle Bags",
     "desc": "Stitched or sealed handles for showrooms, events and promotions.",
-    "price": [8, 25]
+    "price": null
   },
   {
     "id": "box",
@@ -29,13 +29,13 @@ const PRODUCTS = [
     "id": "side-gusset",
     "name": "Side Gusset Bags",
     "desc": "Folded sides give extra room for bulky items.",
-    "price": [15, 19]
+    "price": null
   },
   {
     "id": "drawstring",
     "name": "Drawstring Bags",
     "desc": "Pull-cord closing. Useful for kits, shoes and gifts.",
-    "price": [5, 25]
+    "price": null
   }
 ];
 const COLOURS = ["White","Milky White","Brown","Custom Colour"];
