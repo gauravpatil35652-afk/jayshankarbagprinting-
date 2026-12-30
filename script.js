@@ -108,3 +108,15 @@ if (headerBar) {
     if(card && (!e.relatedTarget || !card.contains(e.relatedTarget))) card.style.transform="";
   });
 })();
+
+
+// Gentle reveal on scroll for a more polished storefront (accessible fallback).
+(function(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const nodes=document.querySelectorAll("main section,.designs figure,.steps li,.faq-list details");
+  nodes.forEach((el,i)=>{el.classList.add("jsbp-reveal");el.style.setProperty("--reveal-delay",(i%4)*55+"ms")});
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target)}
+  }),{threshold:.08,rootMargin:"0px 0px -35px 0px"});
+  nodes.forEach(el=>observer.observe(el));
+})();
