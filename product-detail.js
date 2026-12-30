@@ -119,20 +119,16 @@ $("check-pincode").addEventListener("click",()=>{
 });
 
 
-// Interactive 360-degree style product rotation. Drag the rendered bag or use the slider.
+// Finger-first 360-degree product rotation. Drag the rendered bag; no slider or reset button.
 
 let dragStartX=0;
 let dragStartRotation=0;
 let isDragging=false;
 function applyBagRotation(){
- if(window.setBag3DRotation){window.setBag3DRotation(bagRotation);const slider=$("bag-rotation");if(slider)slider.value=String(Math.round(bagRotation));const label=$("rotate-angle");if(label)label.textContent=Math.round(bagRotation)+"°";return;}
+ if(window.setBag3DRotation){window.setBag3DRotation(bagRotation);return;}
  const svg=$("stage").querySelector("svg");
  if(svg){svg.style.transform="rotateY("+bagRotation+"deg) rotateX(2deg) translateZ(24px)";svg.style.cursor="grab";svg.style.touchAction="pan-y";}
- const slider=$("bag-rotation");if(slider)slider.value=String(Math.round(bagRotation));
- const label=$("rotate-angle");if(label)label.textContent=Math.round(bagRotation)+"°";
 }
-$("bag-rotation").addEventListener("input",e=>{bagRotation=Number(e.target.value);applyBagRotation();});
-$("reset-rotation").addEventListener("click",()=>{bagRotation=0;applyBagRotation();});
 $("stage").addEventListener("pointerdown",e=>{
  if(!e.target.closest("svg"))return;
  isDragging=true;dragStartX=e.clientX;dragStartRotation=bagRotation;
