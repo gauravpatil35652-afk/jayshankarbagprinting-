@@ -180,3 +180,6 @@ body .items .bag-item-card .dim{font-weight:400}
 @media(max-width:860px){.shop-listing .listing-heading{margin-bottom:12px}.filter-sidebar.open{margin-bottom:12px}}
 body .items .bag-item-card.item,body .items .bag-item-card.item:hover{transform:none!important}
 @media(max-width:860px){#filters>label:first-child select{margin-bottom:0}#filters>#filter-toggle{margin:0;transform:none!important}}
+/* a 3D shift here made the name impossible to tap */
+body .items .bag-item-card h3,body .items .bag-item-card .bag-pic{transform:none!important}
+@media(max-width:860px){#filters>label:first-child{margin:0!important}}

@@ -143,6 +143,11 @@ try {
   await shop.goto(url("products.html"), { waitUntil: "networkidle" });
   await shop.locator("#shop-search").fill("D-Cut");
   check(await shop.locator("#store .item").count() > 0, "Shop: D-Cut search returned no products");
+  for (const target of ["h3 a", ".bag-pic"]) {
+    await shop.locator("#store .item").first().locator(target).click({ timeout: 8000 });
+    await shop.waitForURL(/product\.html\?id=d-cut.*size=8x10/, { timeout: 8000 });
+    await shop.goto(url("products.html"), { waitUntil: "networkidle" });
+  }
   await shop.locator("#shop-search").fill("no-such-bag");
   check(await shop.locator("#none").isVisible(), "Shop: empty search state did not appear");
   await shop.goto(url("contact.html"), { waitUntil: "networkidle" });
