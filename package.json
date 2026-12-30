@@ -3,13 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.2"
-  },
-  "devDependencies": {
-    "wrangler": "^4.55.0"
+    "@neondatabase/serverless": "^1.0.2",
+    "express": "^5.1.0"
   }
 }
