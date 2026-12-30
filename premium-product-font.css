@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Premium product typography — shared across shop, product details and catalogue */
+:root{
+  --product-font:'DM Sans','Noto Sans Devanagari',sans-serif;
+  --product-display:'Plus Jakarta Sans','Noto Sans Devanagari',sans-serif;
+}
+.bg-shop .listing-heading h2,
+.bg-shop .shop-hero h1,
+.bg-shop .filter-title h3,
+.bg-shop .item h3,
+.bg-shop .card h3,
+.bg-shop .guru-items h3,
+.pd .pd-info h1,
+.pd .pd-info h2,
+.pd .pd-title,
+.pd .pd-grid h1,
+.catalogue-head h1,
+#catalogue h2,
+#catalogue h3{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-feature-settings:'kern' 1,'liga' 1;
+  text-wrap:balance;
+}
+.bg-shop .item h3,.bg-shop .card h3,.bg-shop .guru-items h3{
+  font-size:clamp(.98rem,1.2vw,1.12rem);
+  line-height:1.32;
+  letter-spacing:-.035em;
+}
+.bg-shop .item p,.bg-shop .card p,.bg-shop .guru-items p,
+.bg-shop .listing-heading p,.bg-shop .shop-hero p,
+.pd .pd-info p,.pd .pd-caption{
+  font-family:var(--product-font);
+  letter-spacing:-.012em;
+  line-height:1.65;
+}
+.bg-shop .item .price,.bg-shop .card .price,.bg-shop .guru-items .price,
+.pd .pd-price,.pd .price{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.bg-shop .item .details-link,.bg-shop .card .details-link,
+.pd .pd-info button,.pd .pd-info .btn,
+#catalogue .btn{
+  font-family:var(--product-font);
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.bg-shop input,.bg-shop select,.pd input,.pd select,.pd textarea{
+  font-family:var(--product-font);
+}
+@media(max-width:560px){
+  .bg-shop .item h3,.bg-shop .card h3,.bg-shop .guru-items h3{
+    font-size:.94rem;
+    line-height:1.35;
+  }
+}
