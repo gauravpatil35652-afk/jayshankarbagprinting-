@@ -56,7 +56,7 @@ const themeButton = document.createElement("button");
 themeButton.id = "theme-toggle";
 themeButton.type = "button";
 themeButton.setAttribute("aria-label", "Toggle dark mode");
-const savedTheme = localStorage.getItem("jsbp-theme");
+let savedTheme = "";\ntry { savedTheme = localStorage.getItem("jsbp-theme") || ""; } catch (e) {}
 const initialTheme = savedTheme || "dark";
 document.documentElement.dataset.theme = initialTheme;
 function refreshThemeButton() {
@@ -71,7 +71,7 @@ if (headerBar) {
   themeButton.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    localStorage.setItem("jsbp-theme", next);
+    try { localStorage.setItem("jsbp-theme", next); } catch (e) {}
     refreshThemeButton();
   });
 }
