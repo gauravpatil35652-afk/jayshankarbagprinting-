@@ -92,6 +92,5 @@ if (store) {
   filters.addEventListener("input", draw);
   filters.addEventListener("submit", e => e.preventDefault());
   filters.addEventListener("reset", () => setTimeout(draw));
-  if (matchMedia("(min-width: 861px)").matches) document.getElementById("panel").open = true;
   draw();
 }
