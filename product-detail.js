@@ -64,21 +64,33 @@ $("preview-front").addEventListener("click",()=>{previewSide="front";drawStage()
 $("preview-back").addEventListener("click",()=>{previewSide="back";drawStage();});
 drawStage();
 
+// D-Cut rates per bag at about 1000 bags: [size, GSM, 1 piece, 1000 pieces]. Keep the shop sizes the same as DCUT in store.js.
+const DCUT_RATES=[
+ ["8 x 10","40–60",null,3],
+ ["9 x 12","40–60",4.5,3.25],
+ ["10 x 14","40–60",5.5,3.5],
+ ["10 x 16","40–60",6,3.9],
+ ["12 x 16","50–60",7,4.6],
+ ["12 x 18","50–60",7.5,4.8],
+ ["14 x 18","40–60",8,6],
+ ["14 x 19","50–60",9,6.3],
+ ["16 x 20","50–60",11,8.3],
+ ["16 x 21","50–60",12,8.9]
+];
+const sizeKey=s=>String(s).toLowerCase().replace(/[×*]/g,"x").replace(/inch(es)?|in\b|["″\s]/g,"");
+const rateFor=size=>id==="d-cut"?DCUT_RATES.find(r=>sizeKey(r[0])===sizeKey(size))?.[3]:undefined;
+const rupees=n=>n?"₹"+n.toFixed(2):"—";
+function drawRate(){
+ const size=detailForm.elements.size.value.trim(),rate=rateFor(size);
+ const all=DCUT_RATES.map(r=>r[3]);
+ $("pd-rate").textContent=rate?"Approx. "+rupees(rate)+" / bag":id==="d-cut"&&!size?"Approx. "+rupees(Math.min(...all))+"–"+Math.max(...all).toFixed(2)+" / bag":"Price on request";
+ $("pd-rate-fine").hidden=id!=="d-cut";
+ $("pd-rate-note").textContent=id==="d-cut"&&!size?"Choose a size to see its rate.":"";
+}
 const marketRates=$("dcut-market-rates");
 if(id==="d-cut"){
- const rows=[
-  ["9 x 12","40–60","₹4.50","₹3.25"],
-  ["10 x 14","40–60","₹5.50","₹3.50"],
-  ["10 x 16","40–60","₹6.00","₹3.50"],
-  ["12 x 16","50–60","₹7.00","₹4.60"],
-  ["12 x 18","50–60","₹7.50","₹4.80"],
-  ["14 x 18","40–60","₹8.00","₹4.50"],
-  ["14 x 19","50–60","₹9.00","₹6.30"],
-  ["16 x 20","50–60","₹11.00","₹6.50"],
-  ["16 x 21","50–60","₹12.00","₹8.90"]
- ];
  marketRates.hidden=false;
- marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
+ marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+DCUT_RATES.map(r=>'<tr><td>'+[r[0],r[1],rupees(r[2]),rupees(r[3])].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
 $("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img data-bag="'+k+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
 
@@ -95,8 +107,11 @@ $("brand-logo").addEventListener("change",e=>{
 $("size-preset").addEventListener("change",e=>{
  if(e.target.value&&e.target.value!=="Custom size")detailForm.elements.size.value=e.target.value;
  else if(e.target.value==="Custom size")detailForm.elements.size.value="";
+ drawRate();
 });
-document.querySelectorAll('input[name="gsm"]').forEach(r=>r.addEventListener("change",()=>{detailForm.elements.qty.value=r.dataset.qty;}));
+detailForm.elements.size.addEventListener("input",drawRate);
+drawRate();
+
 
 function readCart(){try{const c=JSON.parse(localStorage.getItem("jsbp-cart"));if(Array.isArray(c))return c;}catch(err){}return [];}
 function count(n){document.querySelectorAll(".count").forEach(el=>el.textContent=n);}
@@ -104,7 +119,7 @@ count(readCart().length);
 detailForm.addEventListener("submit",e=>{
  e.preventDefault();
  const d=new FormData(detailForm),cart=readCart();
- cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,printInk:$("print-ink")?.value||"#ffffff",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:d.get("notes").trim()});
+ cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,printInk:$("print-ink")?.value||"#ffffff",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:d.get("notes").trim(),...(rateFor(d.get("size"))?{rate:rateFor(d.get("size"))}:{})});
  try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Enquire on WhatsApp.";return;}
  count(cart.length);
  $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';

@@ -124,6 +124,7 @@ try {
   check(await studio.locator("#brand-text").inputValue() === "", "Bag Studio: reset did not clear front text");
   await studio.locator("#size-preset").selectOption({ label: "12 x 16" });
   check((await studio.locator('#detail-form input[name="size"]').inputValue()).includes("12"), "Bag Studio: size preset did not populate size");
+  check((await studio.locator("#pd-rate").innerText()).includes("4.60"), "Bag Studio: rate for the chosen size is missing");
   await studio.locator("#pincode").fill("123");
   await studio.locator("#check-pincode").click();
   check((await studio.locator("#delivery-status").innerText()).includes("6-digit"), "PIN check: invalid PIN was not rejected");
@@ -131,7 +132,7 @@ try {
   await studio.locator('#detail-form input[name="size"]').fill("12 x 16");
   await studio.locator("#detail-form button[type=submit]").click();
   const studioCart = await studio.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]"));
-  check(studioCart.length === 1 && studioCart[0].qty === 100 && studioCart[0].size === "12 x 16",
+  check(studioCart.length === 1 && studioCart[0].qty === 100 && studioCart[0].size === "12 x 16" && studioCart[0].rate === 4.6,
     "Bag Studio: add-to-cart did not save the configured item");
   await studioContext.close();
 

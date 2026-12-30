@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111a14">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Outfit:wght@300;400;500;600;700&amp;family=Tiro+Devanagari+Marathi&amp;family=Yatra+One&amp;family=Anton&amp;family=Mukta:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css?v=33">
 <link rel="stylesheet" href="premium-product-font.css?v=2">
-<link rel="stylesheet" href="product.css?v=22">
+<link rel="stylesheet" href="product.css?v=23">
  <link rel="stylesheet" href="interface-refresh.css?v=7">
 <link rel="stylesheet" href="royal.css?v=7">
 <meta property="og:title" content="Printed Non-Woven Bag: Sizes, Rates &amp; 3D Preview | Jay Shankar Bag Printing">
@@ -47,16 +47,12 @@
 <h1 id="product-heading">Select your bag</h1>
 <p id="product-description" class="pd-lead"></p>
 <fieldset class="pd-block"><legend>Choose bag colour: <b id="colour-name">Red</b></legend><div class="pd-swatches" id="swatches"></div></fieldset>
-<fieldset class="pd-block"><legend>Quantity and rate</legend>
-<div class="pd-tiers">
-<label><input type="radio" name="gsm" value="60" data-qty="3500" checked><span><b>3,500</b> bags<small>60 GSM · MOQ</small></span><strong>₹5.30</strong></label>
-<label><input type="radio" name="gsm" value="60" data-qty="7500"><span><b>7,500</b> bags<small>60 GSM</small></span><strong>₹4.90</strong></label>
-<label><input type="radio" name="gsm" value="60" data-qty="11500"><span><b>11,500</b> bags<small>60 GSM · Lowest</small></span><strong>₹4.70</strong></label>
-</div>
-<p class="pd-fine">Indicative rates. GST @18% and freight extra. Final rate is confirmed on WhatsApp.</p></fieldset>
+<fieldset class="pd-block"><legend>Rate</legend>
+<p class="pd-rate"><strong id="pd-rate">Price on request</strong><span id="pd-rate-note"></span></p>
+<p class="pd-fine" id="pd-rate-fine" hidden>Approximate rate. GST @18% and freight extra. For a larger quantity, ask for the rate on WhatsApp.</p></fieldset>
 <form id="detail-form">
-<div class="pd-two"><label class="pd-field">Size (inch)<select id="size-preset"><option value="">Choose a popular size</option><option>9 x 12</option><option>10 x 14</option><option>10 x 16</option><option>12 x 16</option><option>12 x 18</option><option>14 x 18</option><option>16 x 20</option><option>Custom size</option></select><input name="size" placeholder="e.g. 12 x 16" required></label>
-<label class="pd-field">Quantity (bags)<input name="qty" type="number" min="1" value="3500" required></label></div>
+<div class="pd-two"><label class="pd-field">Size (inch)<select id="size-preset"><option value="">Choose a popular size</option><option>8 x 10</option><option>9 x 12</option><option>10 x 14</option><option>10 x 16</option><option>12 x 16</option><option>12 x 18</option><option>14 x 18</option><option>14 x 19</option><option>16 x 20</option><option>16 x 21</option><option>Custom size</option></select><input name="size" placeholder="e.g. 12 x 16" required></label>
+<label class="pd-field">Quantity (bags)<input name="qty" type="number" min="1" value="1000" required></label></div>
 <label class="pd-field">Printing notes<textarea name="notes" rows="2" placeholder="Logo, printing colours or special requirements"></textarea></label>
 <div class="pd-actions"><button class="pd-btn pd-primary" type="submit">Add to cart</button><button class="pd-btn pd-secondary" type="button" id="whatsapp-action">Enquire on WhatsApp</button></div>
 <p id="detail-status" class="pd-status" role="status"></p>
@@ -73,7 +69,7 @@
 </div>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=19"></script><script src="product-detail.js?v=24"></script><script type="module" src="bag-3d.js?v=7"></script>
-<script src="designer-studio.js?v=2"></script><script src="extras.js?v=6"></script>
+<script src="script.js?v=19"></script><script src="product-detail.js?v=25"></script><script type="module" src="bag-3d.js?v=7"></script>
+<script src="designer-studio.js?v=2"></script><script src="extras.js?v=7"></script>
 <script type="module" src="photo-studio.js?v=5"></script>
 </body></html>

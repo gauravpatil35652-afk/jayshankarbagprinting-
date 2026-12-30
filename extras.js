@@ -725,9 +725,11 @@ const WORDS = {
 "रंग:",
 "रंग:"
 ],
-"Quantity and rate": [
-"नग आणि दर",
-"संख्या और रेट"
+"Rate": ["दर", "रेट"],
+"Choose a size to see its rate.": ["दर पाहण्यासाठी साइज निवडा.", "रेट देखने के लिए साइज़ चुनें।"],
+"Approximate rate. GST @18% and freight extra. For a larger quantity, ask for the rate on WhatsApp.": [
+"अंदाजे दर. GST @18% आणि वाहतूक वेगळी. जास्त नगांसाठी WhatsApp वर दर विचारा.",
+"अनुमानित रेट। GST @18% और भाड़ा अलग। ज़्यादा संख्या के लिए WhatsApp पर रेट पूछें।"
 ],
 "bags": [
 "बॅग",
