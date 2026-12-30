@@ -9,10 +9,10 @@ const DEFAULTS={"d-cut":"Red","u-cut":"Green","loop-handle":"Blue",loop:"Blue",b
 const cache=new Map();let studio;
 function openStudio(){
  if(!studio){
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-  renderer.setSize(600,660,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setSize(480,528,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene();addLights(THREE,scene);
-  const camera=new THREE.PerspectiveCamera(30,600/660,.1,100);camera.position.set(0,1.1,8.4);camera.lookAt(0,-.05,0);
+  const camera=new THREE.PerspectiveCamera(30,480/528,.1,100);camera.position.set(0,1.1,8.4);camera.lookAt(0,-.05,0);
   const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
   const g=x.createRadialGradient(64,64,4,64,64,64);g.addColorStop(0,"rgba(40,30,15,.45)");g.addColorStop(1,"rgba(40,30,15,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.8,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
@@ -30,11 +30,29 @@ function photo(type,colour){
  holder.add(bag);
  shadow.position.y=new THREE.Box3().setFromObject(holder).min.y+.02;
  renderer.render(scene,camera);
- const url=renderer.domElement.toDataURL("image/png");cache.set(key,url);return url;
+ const url=renderer.domElement.toDataURL("image/webp",.9);cache.set(key,url);return url;
 }
 
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,spins=new Set();let turning=false;
-const watcher=new IntersectionObserver(list=>list.forEach(e=>{for(const s of spins)if(s.canvas===e.target){s.visible=e.isIntersecting;s.dirty=true;}if(!turning){turning=true;requestAnimationFrame(turn);}}));
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,spins=new Set();let turning=false,scrolling=0;
+// Only the bag nearest the middle of the screen turns, and none turn during a scroll: that keeps phones smooth.
+addEventListener("scroll",()=>{scrolling=performance.now()+180;wake();},{passive:true});
+function wake(){if(!turning){turning=true;requestAnimationFrame(turn);}}
+// cards with the same bag, colour and print share one model
+const models=new Map();
+function model(s){
+ let m=models.get(s.key);
+ if(m)models.delete(s.key);
+ else{const bag=s.build();m={bag,floor:new THREE.Box3().setFromObject(bag).min.y+.02};}
+ models.set(s.key,m);
+ if(models.size>14){const [key,old]=models.entries().next().value;models.delete(key);disposeBag(old.bag);old.bag.removeFromParent();}
+ return m;
+}
+function centred(){
+ let best=null,gap=Infinity;
+ for(const s of spins){if(!s.visible)continue;const r=s.canvas.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-innerHeight/2)+Math.abs((r.left+r.right)/2-innerWidth/2)*.1;if(r.bottom>0&&r.top<innerHeight&&d<gap){gap=d;best=s;}}
+ return best;
+}
+const watcher=new IntersectionObserver(list=>list.forEach(e=>{for(const s of spins)if(s.canvas===e.target){s.visible=e.isIntersecting;if(!s.drawn)s.dirty=true;}wake();}),{rootMargin:"250px 0px"});
 const loadArt=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 async function spin(img){
  const host=img.closest(".bag-pic,[data-spin]"),file=img.dataset.art;
@@ -44,13 +62,13 @@ async function spin(img){
  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=528;canvas.className="spin-canvas";
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt+". 3D bag, drag to rotate.");
  host.classList.add("spin-host");host.append(canvas);img.style.opacity=0;
- const s={canvas,ctx:canvas.getContext("2d"),angle:-.5,visible:false,dirty:true,hold:0,x:null,bag:null,
+ const s={canvas,ctx:canvas.getContext("2d"),angle:-.5,visible:false,dirty:true,drawn:false,hold:0,x:null,key:[img.dataset.bag,img.dataset.colour,file||"",print.res].join("|"),
   build:()=>makeBag(THREE,img.dataset.bag,COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White,print)};
  let moved=0;
  canvas.addEventListener("pointerdown",e=>{s.x=e.clientX;moved=0;});
  canvas.addEventListener("pointermove",e=>{
   if(s.x===null)return;
-  const dx=e.clientX-s.x;moved+=Math.abs(dx);s.x=e.clientX;s.angle+=dx*.015;s.dirty=true;s.hold=performance.now()+2500;
+  const dx=e.clientX-s.x;moved+=Math.abs(dx);s.x=e.clientX;s.angle+=dx*.015;s.dirty=true;s.hold=performance.now()+2500;wake();
   if(moved>6&&!canvas.hasPointerCapture(e.pointerId))canvas.setPointerCapture(e.pointerId);
  });
  for(const type of ["pointerup","pointercancel","pointerleave"])canvas.addEventListener(type,()=>{s.x=null;});
@@ -59,26 +77,27 @@ async function spin(img){
  canvas.addEventListener("click",e=>{if(moved>6)e.preventDefault();});
  spins.add(s);watcher.observe(canvas);
 }
-let last=0;
+let last=0,front=null,checked=0;
+function draw(s){
+ const {renderer,scene,camera,shadow,holder}=studio,m=model(s);
+ holder.clear();holder.add(m.bag);holder.rotation.y=s.angle;shadow.position.y=m.floor;
+ renderer.render(scene,camera);holder.clear();
+ s.ctx.clearRect(0,0,480,528);s.ctx.drawImage(renderer.domElement,0,0);s.dirty=false;s.drawn=true;
+}
 function turn(now){
  const dt=now-last;
  if(dt<30){requestAnimationFrame(turn);return;} // about 30 frames a second is enough and saves battery
- last=now;let active=false;
+ last=now;let waiting=false,first=true;const busy=now<scrolling;
+ if(!busy&&now-checked>300){checked=now;front=centred();}
  for(const s of spins){
-  if(!s.canvas.isConnected){watcher.unobserve(s.canvas);if(s.bag)disposeBag(s.bag);spins.delete(s);continue;}
-  if(!s.visible)continue;
-  active=true;
-  const auto=!calm&&s.x===null&&now>s.hold;
-  if(!auto&&!s.dirty)continue;
-  if(auto)s.angle+=Math.min(dt,60)*.0008;
-  const {renderer,scene,camera,shadow,holder}=studio;
-  disposeBag(holder);
-  if(!s.bag){s.bag=s.build();s.floor=new THREE.Box3().setFromObject(s.bag).min.y+.02;}
-  holder.add(s.bag);holder.rotation.y=s.angle;shadow.position.y=s.floor;
-  renderer.render(scene,camera);holder.remove(s.bag);
-  s.ctx.clearRect(0,0,480,528);s.ctx.drawImage(renderer.domElement,0,0,480,528);s.dirty=false;
+  if(!s.canvas.isConnected){watcher.unobserve(s.canvas);spins.delete(s);continue;}
+  if(!s.visible||!s.dirty)continue;
+  if(s.drawn||first)draw(s);else waiting=true; // at most one new bag per frame
+  if(first)first=false;
  }
- if(active)requestAnimationFrame(turn);else turning=false;
+ const auto=!calm&&!busy&&front&&front.visible&&front.canvas.isConnected;
+ if(auto&&front.x===null&&now>front.hold){front.angle+=Math.min(dt,60)*.0008;draw(front);}
+ if(waiting||busy||auto)requestAnimationFrame(turn);else turning=false;
 }
 function develop(img){
  const key=img.dataset.bag+"|"+img.dataset.colour;if(img.dataset.done===key)return;

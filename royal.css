@@ -1,5 +1,4 @@
 /* Premium layer: typography, surfaces and product photography. Loaded last on every page. */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700&family=Tiro+Devanagari+Marathi&family=Yatra+One&family=Anton&family=Mukta:wght@400;500;600;700&display=swap');
 :root{--royal-gold:#c9a35b;--royal-body:'Outfit','Mukta',sans-serif;--royal-head:'Playfair Display','Tiro Devanagari Marathi',serif;--product-font:var(--royal-body);--product-display:var(--royal-head)}
 body,body button,body input,body select,body textarea,body p,body a,body label,body small,body td,body th,body li{font-family:var(--royal-body)!important;letter-spacing:.005em}
 body h1,body h2,body h3,body .brand,body footer strong,body summary,body .price,body h1 em,body h2 em,body .premium-note strong{font-family:var(--royal-head)!important;font-weight:600!important;letter-spacing:-.01em!important}
@@ -70,3 +69,48 @@ body .shop-hero-art .spin-bag img{height:100%!important;padding:0}
 @media(max-width:760px){body .banner .slide .spin-bag img[data-bag]{height:250px!important;max-height:none!important;aspect-ratio:auto;width:100%!important;max-width:none!important}}
 /* keep footer links clear of the floating buttons */
 body footer{padding-bottom:104px!important}
+
+/* Smooth scrolling on phones: no blur, fixed backgrounds, image shadows or 3D layers behind the content */
+body{background-attachment:scroll!important;perspective:none!important}
+body::before{display:none!important}
+body header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body main,body section,body .wrap,body .item,body .card{transform-style:flat!important}
+body .item,body .card{will-change:auto!important;perspective:none!important}
+body .pic img,body .designs img,body .banner .slide img,body .shop-hero-art img,body .pd-stage canvas,body .pagehead::before,body .shop-hero::before,body .banner::before,body .banner .slide::before{filter:none!important;animation:none!important}
+
+/* Light theme: warm white with soft green and gold */
+:root[data-theme="light"]{--ink:#24352b;--muted:#5b6a60;--line:#e9e3d3;--soft:#fbf8f0}
+:root[data-theme="light"] body,:root[data-theme="light"] body:has(.banner),:root[data-theme="light"] body:has(#catalogue){background:#fffdf8!important;color:#24352b}
+:root[data-theme="light"] body header{background:#fffdf8!important;box-shadow:0 2px 10px rgba(60,50,20,.07)!important}
+:root[data-theme="light"] body .cats,:root[data-theme="light"] body .shop-categories{background:#f7f3e8!important;border-color:#ece5d3!important}
+:root[data-theme="light"] body .alt,:root[data-theme="light"] body .trust-band,:root[data-theme="light"] body .premium-intro{background:#f8f5ec!important}
+:root[data-theme="light"] body .item,:root[data-theme="light"] body .card,:root[data-theme="light"] body .designs figure,:root[data-theme="light"] body .steps li{background:#fff!important;box-shadow:0 6px 18px rgba(80,65,25,.08)!important}
+:root[data-theme="light"] body footer{background:#eaf1e6!important;border-top:1px solid #d9e4d3!important;box-shadow:none!important;color:#24352b!important}
+:root[data-theme="light"] body footer strong{color:#173b28!important}
+:root[data-theme="light"] body footer p,:root[data-theme="light"] body footer a{color:#45564b!important}
+:root[data-theme="light"] body footer p:last-child{border-top-color:#d3dfcd!important}
+/* banners and feature blocks in the light theme */
+:root[data-theme="light"] body .banner{background:#fffdf8!important}
+:root[data-theme="light"] body .banner .slide,:root[data-theme="light"] body.lux-cat .lc-hero{background:linear-gradient(135deg,#edf4e8,#fbf3dd)!important;border-color:#e6dfc9!important;box-shadow:0 8px 24px rgba(80,65,25,.08)!important}
+:root[data-theme="light"] body .banner .slide h1,:root[data-theme="light"] body .banner .slide h2,:root[data-theme="light"] body.lux-cat .lc-hero h1{color:#173b28!important}
+:root[data-theme="light"] body .banner .slide::before,:root[data-theme="light"] body .banner .slide::after,:root[data-theme="light"] body .banner::before,:root[data-theme="light"] body .banner::after,:root[data-theme="light"] body.lux-cat .lc-hero::before,:root[data-theme="light"] body.lux-cat .lc-hero::after{display:none!important}
+:root[data-theme="light"] body.lux-cat .lc-hero h1 em{color:#8a6420!important}
+:root[data-theme="light"] body.lux-cat .lc-hero p,:root[data-theme="light"] body.lux-cat .lc-hero li,:root[data-theme="light"] body.lux-cat .lc-hero span:not(.lc-float-tag){color:#45564b!important}
+:root[data-theme="light"] body.lux-cat .lc-hero .lc-kicker,:root[data-theme="light"] body.lux-cat .lc-print-section .lc-kicker,:root[data-theme="light"] body .banner .slide .eyebrow{color:#7d5f22!important}
+:root[data-theme="light"] body.lux-cat .lc-hero .lc-outline{color:#173b28!important;border-color:#7d5f22!important}
+:root[data-theme="light"] body .premium-note{background:linear-gradient(135deg,#edf4e8,#fbf3dd)!important;box-shadow:none!important;border:1px solid #e6dfc9}
+:root[data-theme="light"] body .premium-note strong{color:#173b28!important}
+:root[data-theme="light"] body .premium-note span,:root[data-theme="light"] body .premium-note small{color:#5a4a1e!important}
+:root[data-theme="light"] body.lux-cat .lc-print-section{background:#f3f6ec!important}
+:root[data-theme="light"] body.lux-cat .lc-print-section *{color:#24352b!important}
+:root[data-theme="light"] body.lux-cat .lc-print-section article{background:#fff!important;border-color:#e6dfc9!important}
+:root[data-theme="light"] body .shop-topline{background:#edf4e8!important;color:#24352b!important}
+:root[data-theme="light"] body .shop-topline *{color:#24352b!important}
+/* readable small labels on the light background */
+:root[data-theme="light"] body .banner .slide h1::before,:root[data-theme="light"] body .banner .slide>div::before,:root[data-theme="light"] body .cta .eyebrow{color:#7d5f22!important}
+:root[data-theme="light"] body .trust-icon{color:#7d5f22!important}
+:root[data-theme="light"] body th{background:#e4eddf!important;color:#173b28!important}
+:root[data-theme="light"] body .cta{background:#f3f6ec!important}
+:root[data-theme="light"] body .cta h2{color:#173b28!important}
+:root[data-theme="light"] body .cta p{color:#45564b!important}
+:root[data-theme="light"] body.lux-cat .lc-stage-hint,:root[data-theme="light"] body.lux-cat .lc-model-note{color:#5b6a60!important}

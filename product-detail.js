@@ -65,15 +65,15 @@ drawStage();
 const marketRates=$("dcut-market-rates");
 if(id==="d-cut"){
  const rows=[
-  ["9 x 12","40–60","₹4.50","₹2.50"],
-  ["10 x 14","40–60","₹5.50","₹3.00"],
+  ["9 x 12","40–60","₹4.50","₹3.25"],
+  ["10 x 14","40–60","₹5.50","₹3.50"],
   ["10 x 16","40–60","₹6.00","₹3.50"],
   ["12 x 16","50–60","₹7.00","₹4.60"],
   ["12 x 18","50–60","₹7.50","₹4.50"],
   ["14 x 18","40–60","₹8.00","₹4.50"],
-  ["14 x 19","50–60","₹9.00","₹5.00"],
+  ["14 x 19","50–60","₹9.00","₹6.30"],
   ["16 x 20","50–60","₹11.00","₹6.50"],
-  ["16 x 21","50–60","₹12.00","₹7.00"]
+  ["16 x 21","50–60","₹12.00","₹8.90"]
  ];
  marketRates.hidden=false;
  marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';

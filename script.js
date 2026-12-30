@@ -76,14 +76,14 @@ if (form) {
 }
 
 
-// Site-wide dark mode toggle (dark mode is enabled by default).
+// Site-wide dark mode toggle (light by default).
 const themeButton = document.createElement("button");
 themeButton.id = "theme-toggle";
 themeButton.type = "button";
 themeButton.setAttribute("aria-label", "Toggle dark mode");
 let savedTheme = "";
-try { savedTheme = localStorage.getItem("jsbp-theme") || ""; } catch (e) {}
-const initialTheme = savedTheme || "dark";
+try { savedTheme = localStorage.getItem("jsbp-look") || ""; } catch (e) {}
+const initialTheme = savedTheme || "light";
 document.documentElement.dataset.theme = initialTheme;
 function refreshThemeButton() {
   const dark = document.documentElement.dataset.theme === "dark";
@@ -97,7 +97,7 @@ if (headerBar) {
   themeButton.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("jsbp-theme", next); } catch (e) {}
+    try { localStorage.setItem("jsbp-look", next); } catch (e) {}
     refreshThemeButton();
   });
 }

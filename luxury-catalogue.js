@@ -2,6 +2,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import {makeBag,disposeBag,addLights} from "./bag-models.js?v=6";
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
+let queued=false;
+// draw only when something changed, not 60 times a second
+function draw(){if(queued||!renderer)return;queued=true;requestAnimationFrame(()=>{queued=false;renderer.render(scene,camera);});}
 let renderer,scene,camera,bag,rotation=0,dragging=false,startX=0,startRotation=0,showBack=false;
 function printData(){
  // Until the customer types a name, show our own sample print.
@@ -20,11 +23,11 @@ function refresh(){
  if(!renderer)return;
  buildBag();
  const sizeScale={"8 × 10 inch":[.74,.72],"9 × 12 inch":[.80,.82],"10 × 14 inch":[.88,.91],"12 × 16 inch":[1,1],"14 × 19 inch":[1.08,1.10],"16 × 21 inch":[1.14,1.18]};
- const scale=sizeScale[$("bagSize").value]||[1,1];bag.scale.set(scale[0],scale[1],1);
+ const scale=sizeScale[$("bagSize").value]||[1,1];bag.scale.set(scale[0],scale[1],1);draw();
  $("configSummary").textContent=$("bagStyle").selectedOptions[0].text+" · "+$("bagSize").value+" · "+$("bagGsm").value;
 }
-function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-function updateRotation(deg){rotation=THREE.MathUtils.degToRad(Number(deg)||0);bag.rotation.y=rotation+(showBack?Math.PI:0);$("rotateValue").textContent=Math.round(Number(deg)||0)+"°";}
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
+function updateRotation(deg){rotation=THREE.MathUtils.degToRad(Number(deg)||0);bag.rotation.y=rotation+(showBack?Math.PI:0);$("rotateValue").textContent=Math.round(Number(deg)||0)+"°";draw();}
 try{
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,7.8);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.setClearColor(0x000000,0);
@@ -32,7 +35,7 @@ try{
  addLights(THREE,scene);
  const ground=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshBasicMaterial({color:0x9c9a87,transparent:true,opacity:.16}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.7,0);scene.add(ground);
  bag=new THREE.Group();scene.add(bag);buildBag();resize();new ResizeObserver(resize).observe(stage);
- function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
+ draw();
  stage.querySelector(".lc-fallback-bag")?.remove();
  status.textContent="3D preview ready · Drag the bag to rotate.";
  const canvas=renderer.domElement;
@@ -43,7 +46,7 @@ try{
 ["bagStyle","bagColour","bagSize","bagGsm","printStyle"].forEach(id=>$(id).addEventListener("change",refresh));
 $("brandText").addEventListener("input",refresh);
 $("rotateSlider").addEventListener("input",e=>updateRotation(e.target.value));
-$("turnBack").addEventListener("click",()=>{showBack=!showBack;bag.rotation.y=rotation+(showBack?Math.PI:0);$("viewLabel").textContent=showBack?"BACK VIEW":"FRONT VIEW";$("turnBack").textContent=showBack?"Front view":"Back view"});
+$("turnBack").addEventListener("click",()=>{showBack=!showBack;bag.rotation.y=rotation+(showBack?Math.PI:0);draw();$("viewLabel").textContent=showBack?"BACK VIEW":"FRONT VIEW";$("turnBack").textContent=showBack?"Front view":"Back view"});
 $("resetView").addEventListener("click",()=>{$("rotateSlider").value=0;showBack=false;$("viewLabel").textContent="FRONT VIEW";$("turnBack").textContent="Back view";updateRotation(0)});
 function quote(){
  const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+$("bagStyle").selectedOptions[0].text,"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+$("bagColour").selectedOptions[0].text,"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: "+($("bagQty").value||"Please advise")].join("\n");

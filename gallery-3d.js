@@ -25,23 +25,29 @@ sample.then(image=>{
   });
   card.append(canvas,title,button);grid.append(card);
   const scene=new THREE.Scene();addLights(THREE,scene);
-  const bag=makeBag(THREE,item.id,item.colour,item.print);scene.add(bag);
-  const state={canvas,ctx:canvas.getContext("2d"),scene,bag,angle:-.45,auto:!calm,x:null,visible:false,dirty:true};
+  const state={canvas,ctx:canvas.getContext("2d"),scene,item,bag:null,angle:-.45,auto:!calm,x:null,visible:false,dirty:true};
   canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;state.auto=false;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(state.x===null)return;state.angle+=(e.clientX-state.x)*.015;state.x=e.clientX;state.dirty=true;});
   for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{state.x=null;});
   canvas.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();state.auto=false;state.angle+=e.key==="ArrowRight"?.35:-.35;state.dirty=true;});
   return state;
  });
- const seen=new IntersectionObserver(entries=>entries.forEach(e=>{const s=cards.find(c=>c.canvas===e.target);s.visible=e.isIntersecting;s.dirty=true;}));
+ const seen=new IntersectionObserver(entries=>entries.forEach(e=>{const s=cards.find(c=>c.canvas===e.target);s.visible=e.isIntersecting;}),{rootMargin:"250px 0px"});
  cards.forEach(c=>seen.observe(c.canvas));
- let last=0;
+ let last=0,scrolling=0;
+ addEventListener("scroll",()=>{scrolling=performance.now()+180;},{passive:true});
+ const offset=s=>{const r=s.canvas.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)+Math.abs((r.left+r.right)/2-innerWidth/2)*.1;};
  (function loop(now=0){
   requestAnimationFrame(loop);
-  const dt=Math.min(now-last,50);last=now;
-  for(const s of cards){
-   if(!s.visible||!(s.auto||s.dirty))continue;
-   if(s.auto)s.angle+=dt*.0006;
+  if(now-last<30)return;
+  const dt=Math.min(now-last,60);last=now;
+  const shown=cards.filter(s=>s.visible);if(!shown.length)return;
+  // only the bag nearest the middle turns by itself, and none during a scroll
+  const front=now<scrolling?null:shown.filter(s=>s.auto).sort((a,b)=>offset(a)-offset(b))[0];let built=false;
+  for(const s of shown){
+   if(s!==front&&!s.dirty)continue;
+   if(!s.bag){if(built)continue;built=true;s.bag=makeBag(THREE,s.item.id,s.item.colour,s.item.print);s.scene.add(s.bag);}
+   if(s===front)s.angle+=dt*.0006;
    s.bag.rotation.y=s.angle;renderer.render(s.scene,camera);
    s.ctx.clearRect(0,0,480,520);s.ctx.drawImage(renderer.domElement,0,0);s.dirty=false;
   }
