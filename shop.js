@@ -195,10 +195,17 @@ if (list) {
         localStorage.setItem("jsbp-local-orders", JSON.stringify(localOrders));
       }
       const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}`).join("\n");
-      const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`;
+      const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`
+        + (savedOnline ? `\nTrack: ${new URL("track.html?order=" + orderId, location.href).href}` : "");
       document.getElementById("sent").textContent = savedOnline
         ? "Order saved successfully. WhatsApp will open to notify our team."
         : "WhatsApp will open. Please press Send to place your order.";
+      if (savedOnline) {
+        const link = document.createElement("a");
+        link.href = "track.html?order=" + encodeURIComponent(orderId);
+        link.textContent = "Track your order";
+        document.getElementById("sent").append(" ", orderId, " ", link);
+      }
       const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
       // Keep the cart if the order was not saved, so the customer can send it again.
       if (savedOnline) { localStorage.removeItem("jsbp-pending-order"); setCart([]); draw(); }

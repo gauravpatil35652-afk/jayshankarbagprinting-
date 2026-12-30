@@ -3,8 +3,33 @@ const BUSINESS = {
   whatsapp: "918010096795",   // country code + number, digits only, e.g. 91XXXXXXXXXX
   phone: "+91 80100 96795",
   address: "G-16, MIDC, Ahilyanagar",
-  hours: "Open 24 hours"
+  hours: "Open 24 hours",
+  // Paste full page links here, e.g. "https://www.instagram.com/yourpage". Empty ones are not shown.
+  instagram: "",
+  facebook: "",
+  google: "",      // Google Business Profile
+  indiamart: "",
+  flipkart: "",
+  amazon: ""
 };
+
+// Useful links in the footer of every page
+(function () {
+  const box = document.querySelector("footer .wrap");
+  if (!box) return;
+  const nav = document.createElement("p");
+  nav.className = "footer-links";
+  const links = [["Rate calculator", "calculator.html"], ["Track your order", "track.html"],
+    ["Instagram", BUSINESS.instagram], ["Facebook", BUSINESS.facebook], ["Google", BUSINESS.google],
+    ["IndiaMART", BUSINESS.indiamart], ["Flipkart", BUSINESS.flipkart], ["Amazon", BUSINESS.amazon]];
+  links.filter(l => l[1]).forEach(([text, href]) => {
+    const a = document.createElement("a");
+    a.textContent = text; a.href = href;
+    if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
+    nav.append(a);
+  });
+  box.append(nav);
+})();
 
 document.querySelectorAll("[data-info]").forEach(el => {
   const value = BUSINESS[el.dataset.info];

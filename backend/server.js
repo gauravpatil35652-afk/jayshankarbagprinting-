@@ -109,6 +109,30 @@ app.post("/api/orders", async (req, res) => {
   }
 });
 
+// Order tracking for customers. Both the order number and the mobile number must match.
+app.post("/api/orders/track", async (req, res) => {
+  try {
+    const orderNumber = clean(req.body?.order_number, 30).toUpperCase();
+    const digits = clean(req.body?.customer_mobile, 20).replace(/\D/g, "");
+    if (!/^JSBP-[A-Z0-9]{8,20}$/.test(orderNumber) || digits.length < 10) {
+      return res.status(400).json({ error: "Please check the order number and mobile number." });
+    }
+    await ensureSchema();
+    const rows = await database()`
+      select order_number, status, items, created_at from orders
+      where order_number = ${orderNumber}
+        and right(regexp_replace(customer_mobile, '[^0-9]', '', 'g'), 10) = ${digits.slice(-10)}
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    const { items, ...order } = rows[0];
+    res.json({ order: { ...order, items: items.map(i => ({
+      product_name: i.product_name, colour: i.colour, size: i.size, quantity: i.quantity })) } });
+  } catch (error) {
+    console.error("Order tracking failed:", error.message);
+    res.status(500).json({ error: "Order status could not be loaded." });
+  }
+});
+
 // Flipkart credentials are read only from Render environment variables.
 // Never return the Application Secret or access token to the browser.
 app.get("/api/admin/flipkart/status", requireAdmin, (_req, res) => {

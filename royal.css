@@ -47,3 +47,13 @@ body .designs img{transition:scale .5s}body .designs figure{overflow:hidden}body
 :root[data-theme="dark"] body .pagehead::before,:root[data-theme="dark"] body .pagehead::after{opacity:.1!important}
 :root[data-theme="dark"] body.lux-cat .lc-final{background:radial-gradient(circle at 50% 0,rgba(201,163,91,.16),transparent 60%)!important}
 :root[data-theme="dark"] body.lux-cat .lc-final p,:root[data-theme="dark"] body.lux-cat .lc-final small{color:#b9c7bb!important}
+
+/* footer links and order tracking */
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 20px}
+.footer-links a{color:inherit;text-decoration:underline;padding:6px 0}
+.track-steps{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.track-steps li{padding:8px 16px;border:1px solid var(--royal-gold);border-radius:999px;opacity:.6}
+.track-steps li.done{background:#c9a35b;color:#17231b;opacity:1}
+.track-steps li[aria-current]{font-weight:700;outline:2px solid var(--royal-gold);outline-offset:2px}
+#track-result{margin-top:28px}
+#track-result ul{margin:18px 0 8px;padding-left:20px}
