@@ -17,8 +17,8 @@ $("product-description").textContent=item.desc;
 $("product-description-full").textContent=item.desc+" Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.";
 $("spec-uses").textContent=item.uses;
 
-const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff"};
-let colour="Red";
+const COLOURS={"Milky White":"#f3eee4",White:"#ffffff",Brown:"#9a6846",Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22"};
+let colour="Milky White";
 let logoData="";
 window.addEventListener("bagstudio:remove-logo",()=>{logoData="";drawStage();});
 let previewSide="front";
@@ -33,7 +33,7 @@ const SHAPES={
  "drawstring":'<path d="M45 55Q15 110 35 205M155 55Q185 110 165 205" fill="none" stroke="#6b5b4b" stroke-width="4"/><path d="M45 45Q100 62 155 45L168 215H32Z" fill="C"/>'
 };
 function bagSvg(type,name,text,logo,side){
- const ink=(name==="White"||name==="Yellow")?"#1b1d22":"#ffffff";
+ const ink=(name==="White"||name==="Milky White"||name==="Yellow"||name==="Brown")?"#1b1d22":"#ffffff";
  const x=type==="box"?92:100;
  const fit=text.length>10?' textLength="96" lengthAdjust="spacingAndGlyphs"':"";
  const safe=text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
