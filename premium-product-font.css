@@ -59,3 +59,28 @@
     line-height:1.35;
   }
 }
+
+
+/* Mobile QA fixes from live device screenshots — Dec 2026 */
+@media(max-width:760px){
+  header .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #menu{display:inline-flex!important;align-items:center;justify-content:center;margin-left:auto;min-width:72px}
+  #nav{display:none!important;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 12px}
+  #nav.open{display:grid!important}
+  #nav a{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:.84rem}
+  #row-dcut.items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #row-dcut .item,#row-dcut .card{min-width:0;width:100%;padding:10px}
+  #row-dcut .item .pic img,#row-dcut .card img{height:150px;object-fit:contain}
+  #catalogue .sizes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #catalogue .sizecard{min-width:0;width:100%;padding:10px}
+  #catalogue .sizecard h2{font-size:1rem;line-height:1.3}
+  #catalogue .dcut-colour-options{gap:5px}
+  #catalogue .dcut-colour-choice{font-size:.72rem;padding:8px 4px}
+}
+@media(max-width:420px){
+  #row-dcut.items,#catalogue .sizes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #row-dcut .item,#row-dcut .card,#catalogue .sizecard{padding:8px}
+  #row-dcut .item .pic img,#row-dcut .card img{height:125px}
+  #catalogue .dcut-rotator,#catalogue .dcut-bag-face svg{height:170px}
+  #catalogue .dcut-colour-choice{font-size:.66rem;min-height:42px}
+}
