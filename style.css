@@ -509,3 +509,58 @@ footer{background:linear-gradient(135deg,#17231b,#242923)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Mobile parity pass: carry the premium desktop visual language to phones */
+@media(max-width:760px){
+  body{overflow-x:hidden}
+  header{background:rgba(255,255,255,.96);box-shadow:0 5px 22px rgba(20,35,24,.07)}
+  :root[data-theme=dark] header{background:rgba(17,25,19,.96)}
+  .wrap{width:calc(100% - 28px)}
+  section{padding:42px 0}
+  .pagehead{padding:34px 0}
+  .pagehead h1{letter-spacing:-.045em}
+  .section-top{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .two{grid-template-columns:minmax(0,1fr);gap:22px}
+  .art,.product-visual{border-radius:16px;box-shadow:0 12px 30px rgba(24,36,26,.09)}
+  .card,.item,.sizecard,.steps li{border-radius:14px}
+  .card img,.designs img{border-radius:10px}
+  .btn{min-height:46px;border-radius:11px}
+  input,select,textarea{min-height:44px;font-size:16px}
+  .row{border-radius:13px;gap:10px}
+  .scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .map{height:260px}
+  footer{padding:30px 0 86px}
+}
+@media(max-width:560px){
+  .wrap{width:calc(100% - 24px)}
+  .hero{padding:28px 0 24px}
+  .hero h1{font-size:clamp(2rem,9vw,2.65rem);line-height:1.08}
+  .hero p{font-size:.94rem;line-height:1.65}
+  .hero .btn{width:100%;margin:5px 0}
+  .section-top h2,h2{letter-spacing:-.04em}
+  .grid,.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card,.item{min-width:0;padding:10px}
+  .card img{height:132px}
+  .item .pic img{height:122px}
+  .card h3,.item h3{font-size:.88rem;overflow-wrap:anywhere}
+  .card p,.item p{font-size:.8rem}
+  .card .btn,.item .btn{font-size:.74rem;padding:10px 6px;white-space:normal}
+  .designs{grid-template-columns:1fr}
+  .designs img{height:220px}
+  .steps{grid-template-columns:1fr}
+  .product-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product-benefits{gap:6px}
+  .product-benefits span{width:46px;height:46px}
+  .product-actions{grid-template-columns:1fr}
+  .wa-float{right:12px;bottom:12px}
+}
+@media(max-width:380px){
+  .grid,.items{grid-template-columns:1fr}
+  .brand{max-width:55%;font-size:.9rem}
+  .hero h1{font-size:1.9rem}
+  .card img{height:175px}
+}
+@media(hover:none){
+  .card:hover,.designs figure:hover,.steps li:hover,.art:hover,.product-visual:hover{transform:none;box-shadow:var(--premium-shadow)}
+}
