@@ -64,3 +64,15 @@ form label{display:block;font-weight:700;margin-bottom:14px}input,select,textare
 .map{width:100%;height:320px;border:0;border-radius:12px}
 footer{padding-bottom:80px}
 @media print{.wa-float,.lang{display:none!important}}
+.cats{background:#fff;border-bottom:1px solid #e8e8e8}.cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+.cats a{flex:none;margin:0;padding:8px 14px;border:1px solid #dcdcdc;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;color:#1f2933;display:block}
+.banner{padding:18px 0}.slide{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;background:#eef6ef;border-radius:16px;padding:28px}.slide img{width:100%;height:320px;object-fit:contain}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}.dots button{width:12px;height:12px;border-radius:50%;border:0;background:#cfd6cf;cursor:pointer;padding:0}.dots button[aria-pressed="true"]{background:#07803a}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:start}
+.item{background:#fff;border:1px solid #e6e6e6;border-radius:12px;padding:14px}.item .pic{display:block;margin:0}.item .pic img{width:100%;height:140px;object-fit:contain}.item h3{font-size:1rem;margin:8px 0 2px}.item p{margin:0 0 8px}.item .price{font-weight:800;color:#c2410c}.item .dim{font-weight:600;color:#566}
+.item label{display:block;font-size:.8rem;margin-bottom:8px}.item input,.item select{display:block;width:100%;padding:8px;border:1px solid #d5d5d5;border-radius:6px;font:inherit}.item .btn{width:100%}
+.listing{padding-top:24px}.shoplayout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+#panel{background:#fff;border:1px solid #e6e6e6;border-radius:12px;padding:12px 14px}#panel summary{font-weight:800;cursor:pointer}
+#filters fieldset{border:0;border-top:1px solid #eee;padding:10px 0;margin:0}#filters legend{font-weight:700;font-size:.85rem}#filters>label{display:block;margin:10px 0;font-size:.85rem;font-weight:600}
+#filters .check{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400;font-size:.85rem}#filters .check input{width:auto;margin:0}
+@media(max-width:860px){.shoplayout{grid-template-columns:minmax(0,1fr)}.slide{grid-template-columns:1fr;padding:18px;text-align:center}.slide img{height:220px}.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{padding:10px}}
