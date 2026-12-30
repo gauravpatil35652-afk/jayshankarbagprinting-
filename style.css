@@ -277,3 +277,32 @@ footer p{color:#afc0b2}
 .jsbp-reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms)}
 .jsbp-reveal.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.jsbp-reveal{opacity:1;transform:none;transition:none}}
+
+/* Mobile layout hardening: prevent narrow-screen overflow and keep controls tappable */
+*,*::before,*::after{box-sizing:border-box}
+img,video,iframe,canvas{max-width:100%}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  body{min-width:320px}
+  header .bar{gap:9px}
+  .brand{font-size:1.02rem;line-height:1.12}
+  #theme-toggle{font-size:.74rem;padding:7px 9px}
+  #menu{padding:8px 11px}
+  nav{order:3}
+  nav.open{padding-top:5px}
+  nav a{min-height:42px;display:flex;align-items:center}
+  .wrap{max-width:100%}
+  .btn,button{min-height:42px}
+  input,select,textarea{max-width:100%;font-size:16px}
+  .row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
+  .row img{grid-column:1;grid-row:1 / span 2;width:64px;height:72px;object-fit:contain}
+  .row>div{grid-column:2;grid-row:1;min-width:0}
+  .row>label{grid-column:2;grid-row:2}
+  .row>button{grid-column:1 / -1;grid-row:3;width:100%}
+  .row input{width:100%;max-width:130px}
+}
+@media(max-width:380px){
+  .brand{font-size:.94rem}
+  #theme-toggle{padding:6px 7px}
+  #menu{padding:7px 9px}
+}
