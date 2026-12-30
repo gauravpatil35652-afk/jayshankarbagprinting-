@@ -23,7 +23,7 @@
  }
  login.addEventListener("submit",async e=>{
   e.preventDefault();token=String(new FormData(login).get("token")||"").trim();
-  if(!base()){showMessage("Worker URL setup pending. Add the deployed Worker URL in backend-config.js.");return;}
+  if(!base()){showMessage("Render API URL setup pending. Add the deployed onrender.com URL in backend-config.js.");return;}
   showMessage("Checking admin access…");
   try{await api("/api/admin/orders");login.hidden=true;dashboard.hidden=false;sessionStorage.setItem("jsbp-admin-token",token);await load();}
   catch(error){token="";showMessage(error.message);}
