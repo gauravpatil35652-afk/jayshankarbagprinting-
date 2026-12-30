@@ -169,7 +169,7 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
              print_text, items, status, cost, created_at
-      from orders order by created_at desc limit 200
+      from orders order by created_at desc limit 2000
     `;
     res.json({ orders: rows });
   } catch (error) {
