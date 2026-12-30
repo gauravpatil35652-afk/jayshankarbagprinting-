@@ -51,8 +51,8 @@ try {
       }
       if (path === "products.html") {
         const card = page.locator("#store .bag-item-card").first();
-        check(await card.locator(".bag-preview-svg").count() === 1, "Shop: bag preview missing");
-        const before = await card.locator(".bag-preview-svg").getAttribute("aria-label");
+        check(await card.locator(".bag-preview-photo").count() === 1, "Shop: bag preview missing");
+        const before = await card.locator(".bag-preview-svg").getAttribute("alt");
         await card.locator('select[name="colour"]').selectOption("Brown");
         const afterColour = await card.locator(".bag-preview-svg").getAttribute("aria-label");
         check(afterColour?.includes("Brown") && before !== afterColour, "Shop: colour did not update bag preview");
