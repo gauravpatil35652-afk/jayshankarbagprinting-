@@ -635,3 +635,7 @@ footer{background:linear-gradient(135deg,#17231b,#242923)}
  .banner .slide .btn{font-size:.7rem;padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){.banner .slide img{animation:none}}
+
+
+/* Hide carousel pagination / dot buttons on every page. */
+.dots,.dots button{display:none!important}
