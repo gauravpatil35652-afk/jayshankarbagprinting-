@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Admin | Jay Shankar Bag Printing</title><link rel="stylesheet" href="style.css?v=32">
+<style>
+.admin-wrap{max-width:1100px;margin:auto}.admin-panel{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:20px;margin:20px 0}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.order-card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.order-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.order-card h3{margin:0 0 6px}.order-card p{margin:5px 0;color:var(--muted)}
+.order-items{padding-left:20px;margin:10px 0}.status-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status-row select{max-width:220px;margin:0}
+.admin-note{font-size:.88rem;color:var(--muted)}#orders-list{margin-top:20px}.danger{color:#b42318}
+@media(max-width:600px){.admin-panel{padding:14px}.order-meta{display:block}.status-row select,.status-row button{width:100%;max-width:none}}
+</style></head>
+<body><header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Order Admin</span></a><a class="btn ghost" href="index.html">View website</a></div></header>
+<main><section><div class="wrap admin-wrap"><span class="eyebrow">Private workspace</span><h1>Order management</h1>
+<div id="setup-warning" class="admin-panel" hidden><h2>Database setup required</h2><p>Connect Supabase by adding the Project URL and anon key in <code>backend-config.js</code>, then run <code>supabase-schema.sql</code> in the Supabase SQL Editor. Create an Auth user and grant admin access using the SQL instructions at the end of that file.</p></div>
+<form id="login" class="admin-panel"><h2>Admin sign in</h2><p class="admin-note">Only authorised staff accounts can view customer orders.</p>
+<label>Email<input name="email" type="email" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn">Sign in</button><p id="login-status" role="status"></p></form>
+<div id="dashboard" hidden><div class="admin-panel admin-top"><div><h2>Orders</h2><p id="summary" class="admin-note">Loading orders…</p></div><div><button id="refresh" class="btn ghost" type="button">Refresh</button><button id="logout" class="btn" type="button">Sign out</button></div></div>
+<div id="orders-list" aria-live="polite"></div></div>
+</div></section></main>
+<footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Customer order information is restricted to authorised admin accounts.</p></div></footer>
+<script src="backend-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin.js"></script>
+</body></html>
