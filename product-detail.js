@@ -39,12 +39,12 @@ function bagSvg(type,name,text,logo,side){
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
- if(window.updateBag3D){window.updateBag3D();$("colour-name").textContent=colour;$("preview-front").setAttribute("aria-pressed",previewSide==="front");$("preview-back").setAttribute("aria-pressed",previewSide==="back");return;}
- const text=previewSide==="front"?$("brand-text").value.trim()||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
- $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
  $("colour-name").textContent=colour;
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
+ if(window.updateBag3D){window.updateBag3D();return;}
+ const text=previewSide==="front"?$("brand-text").value.trim()||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
+ $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
  applyBagRotation();
 }
 $("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+n+'" aria-label="'+n+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");
