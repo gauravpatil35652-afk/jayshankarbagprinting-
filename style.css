@@ -639,3 +639,20 @@ footer{background:linear-gradient(135deg,#17231b,#242923)}
 
 /* Hide carousel pagination / dot buttons on every page. */
 .dots,.dots button{display:none!important}
+
+
+/* Marketplace-style pricing: clear selling rate, unit label and bulk-value hierarchy.
+   Existing indicative prices are preserved; no artificial MRP or discount is displayed. */
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;color:#172b1d!important;font-weight:900!important;letter-spacing:-.035em;font-size:1.28rem!important;line-height:1.25;margin:10px 0}
+.price::first-letter{color:#172b1d}
+.item .price,.card .price{font-size:1.22rem!important;color:#137333!important;margin:10px 0 7px}
+#catalogue .price{display:block;font-size:1.22rem!important;color:#137333!important;font-weight:900!important;margin:14px 0 2px}
+.sizecard .price{justify-content:center}
+.item .price,.card .price{font-variant-numeric:tabular-nums}
+.details-link{font-size:.82rem}
+.gsm-options label strong,.gsm-options label b{color:#137333!important;font-weight:900}
+.gsm-options label b{font-size:1rem!important}
+.row .price{font-size:1.08rem!important}
+:root[data-theme="dark"] .price,:root[data-theme="dark"] .item .price,:root[data-theme="dark"] .card .price,:root[data-theme="dark"] #catalogue .price{color:#8be0a0!important}
+:root[data-theme="dark"] .gsm-options label strong,:root[data-theme="dark"] .gsm-options label b{color:#8be0a0!important}
+@media(max-width:760px){.price,.item .price,.card .price,#catalogue .price{font-size:1.08rem!important}.sizecard .price{text-align:center}}
