@@ -142,3 +142,16 @@
 /* Bag Studio usability and premium interaction polish */
 .pd-studio-actions{display:flex;justify-content:space-between;gap:10px;margin:-5px 0 10px}.pd-studio-link{border:0;background:transparent;color:var(--pd-accent-dark);font:800 .72rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;padding:7px 2px;cursor:pointer}.pd-studio-link:disabled{opacity:.38;cursor:not-allowed}.pd-char-count{font-size:.67rem;color:var(--pd-muted);text-align:right;margin:-6px 0 12px}.pd-design-tools .pd-field{min-width:0}.pd-design-tools select{min-height:44px}.pd-download{min-height:50px}.pd-customizer{scroll-margin-top:90px}.pd-stage canvas{max-width:100%;}
 @media(max-width:540px){.pd-studio-actions{margin-top:-3px}.pd-studio-link{min-height:40px;padding:9px 4px}.pd-char-count{text-align:left}}
+
+
+/* Mobile quick actions: keep the main order actions within thumb reach. */
+.pd-mobile-actions{display:none}
+@media(max-width:760px){
+ .pd{padding-bottom:118px}
+ .pd-mobile-actions{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px 14px calc(11px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);border-top:1px solid rgba(20,45,28,.12);box-shadow:0 -8px 28px rgba(15,35,20,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .pd-mobile-actions button{min-height:48px;border:0;border-radius:12px;font:800 .84rem 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
+ .pd-mobile-add{background:#087b35;color:#fff}
+ .pd-mobile-wa{background:#17251b;color:#fff}
+ body:has(.pd-info input:focus, .pd-info select:focus, .pd-info textarea:focus) .pd-mobile-actions{opacity:0;pointer-events:none;transform:translateY(110%)}
+ :root[data-theme=dark] .pd-mobile-actions{background:rgba(18,29,21,.96);border-color:#34483a}
+}
