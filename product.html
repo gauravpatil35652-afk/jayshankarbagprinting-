@@ -6,7 +6,7 @@
 <meta name="description" content="Explore custom printed non-woven bag details, preview your branding and request a quote.">
 <meta name="theme-color" content="#111a14">
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="product.css?v=13">
+<link rel="stylesheet" href="product.css?v=14">
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Bag Printing</span></a>
@@ -19,7 +19,12 @@
 <div class="pd-media">
 <div class="pd-stage" id="stage"></div>
 <p class="pd-caption">Illustration only. Actual shade and size may differ.</p>
-<label class="pd-field">Preview your shop name<input id="brand-text" maxlength="18" placeholder="Type your shop name"></label>
+<div class="pd-customizer">
+<div class="pd-customizer-head"><span class="pd-live-dot"></span><div><b>Live Bag Customizer</b><small>Preview your branding before you enquire</small></div><span class="pd-live-tag">LIVE PREVIEW</span></div>
+<label class="pd-field">Shop / brand name<input id="brand-text" maxlength="18" placeholder="Type your shop name"></label>
+<label class="pd-field">Upload your logo <span class="pd-optional">(optional · PNG, JPG, WEBP)</span><input id="brand-logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="pd-upload-note" id="logo-status">Your logo will appear on the bag preview.</p>
+</div>
 </div>
 <div class="pd-info">
 <p class="pd-eyebrow">Jay Shankar Bag Printing</p>
@@ -34,7 +39,7 @@
 </div>
 <p class="pd-fine">Indicative rates. GST @18% and freight extra. Final rate is confirmed on WhatsApp.</p></fieldset>
 <form id="detail-form">
-<div class="pd-two"><label class="pd-field">Size (inch)<input name="size" placeholder="e.g. 12 x 16" required></label>
+<div class="pd-two"><label class="pd-field">Size (inch)<select id="size-preset"><option value="">Choose a popular size</option><option>9 x 12</option><option>10 x 14</option><option>10 x 16</option><option>12 x 16</option><option>12 x 18</option><option>14 x 18</option><option>16 x 20</option><option>Custom size</option></select><input name="size" placeholder="e.g. 12 x 16" required></label>
 <label class="pd-field">Quantity (bags)<input name="qty" type="number" min="1" value="3500" required></label></div>
 <label class="pd-field">Printing notes<textarea name="notes" rows="2" placeholder="Logo, printing colours or special requirements"></textarea></label>
 <div class="pd-actions"><button class="pd-btn pd-primary" type="submit">Add to cart</button><button class="pd-btn pd-secondary" type="button" id="whatsapp-action">Enquire on WhatsApp</button></div>
@@ -52,6 +57,6 @@
 </div>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=13"></script><script src="product-detail.js?v=12"></script>
+<script src="script.js?v=13"></script><script src="product-detail.js?v=13"></script>
 <script src="extras.js?v=2"></script>
 </body></html>
