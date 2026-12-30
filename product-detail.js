@@ -21,6 +21,7 @@ const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",
 let colour="Red";
 let logoData="";
 let previewSide="front";
+let bagRotation=0;
 const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
 const SHAPES={
  "d-cut":'<path d="M35 40H165L172 215H28Z" fill="C"/><rect x="72" y="58" width="56" height="20" rx="10" fill="#efebe3"/>',
@@ -43,6 +44,7 @@ function drawStage(){
  $("colour-name").textContent=colour;
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
+ applyBagRotation();
 }
 $("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+n+'" aria-label="'+n+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");
 $("swatches").addEventListener("click",e=>{
