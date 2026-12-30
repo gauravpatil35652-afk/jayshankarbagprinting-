@@ -137,3 +137,8 @@
 /* Finger-first 3D interaction: no on-screen rotation controls. */
 .pd-stage canvas{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;}
 .pd-stage{cursor:grab}
+
+
+/* Bag Studio usability and premium interaction polish */
+.pd-studio-actions{display:flex;justify-content:space-between;gap:10px;margin:-5px 0 10px}.pd-studio-link{border:0;background:transparent;color:var(--pd-accent-dark);font:800 .72rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;padding:7px 2px;cursor:pointer}.pd-studio-link:disabled{opacity:.38;cursor:not-allowed}.pd-char-count{font-size:.67rem;color:var(--pd-muted);text-align:right;margin:-6px 0 12px}.pd-design-tools .pd-field{min-width:0}.pd-design-tools select{min-height:44px}.pd-download{min-height:50px}.pd-customizer{scroll-margin-top:90px}.pd-stage canvas{max-width:100%;}
+@media(max-width:540px){.pd-studio-actions{margin-top:-3px}.pd-studio-link{min-height:40px;padding:9px 4px}.pd-char-count{text-align:left}}
