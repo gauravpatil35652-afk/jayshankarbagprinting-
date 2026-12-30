@@ -337,3 +337,8 @@ footer{
 .bag-item-card .bag-preview-photo{display:block;width:100%;height:100%;max-height:220px;object-fit:contain;transform:scale(var(--bag-scale,1));transition:transform .35s ease;filter:drop-shadow(0 12px 9px rgba(45,36,25,.13))}
 .bag-item-card:hover .bag-preview-photo{transform:scale(calc(var(--bag-scale,1) * 1.045));filter:drop-shadow(0 16px 12px rgba(45,36,25,.2))}
 @media(max-width:600px){.bag-item-card .bag-preview-photo{max-height:184px}}
+
+/* Realistic product photograph for the default detail-page preview */
+.pd-stage .pd-real-bag-photo{display:block;width:100%;height:100%;min-height:360px;max-height:560px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 18px 20px rgba(35,29,20,.16));animation:bagPhotoIn .45s ease-out}
+@keyframes bagPhotoIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.pd-stage .pd-real-bag-photo{min-height:260px;max-height:420px}}
