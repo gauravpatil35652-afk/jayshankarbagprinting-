@@ -25,6 +25,26 @@ function database() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
   return neon(process.env.DATABASE_URL);
 }
+// Creates the orders table on first use, so no manual SQL step is needed.
+let schemaReady;
+function ensureSchema() {
+  schemaReady ??= database()`
+    create table if not exists public.orders (
+      id uuid primary key default gen_random_uuid(),
+      order_number text not null unique,
+      customer_name varchar(100) not null,
+      customer_mobile varchar(20) not null,
+      delivery_address text not null,
+      print_text text not null default '',
+      items jsonb not null check (jsonb_typeof(items) = 'array'),
+      status text not null default 'Pending'
+        check (status in ('Pending','Confirmed','Processing','Dispatched','Delivered','Cancelled')),
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )
+  `.catch(error => { schemaReady = undefined; throw error; });
+  return schemaReady;
+}
 function validItems(items) {
   return Array.isArray(items) && items.length > 0 && items.length <= 50 &&
     items.every(item => item && clean(item.product_id, 60) && clean(item.product_name, 100) &&
@@ -41,6 +61,7 @@ function requireAdmin(req, res, next) {
 
 app.get("/api/health", async (_req, res) => {
   try {
+    await ensureSchema();
     const rows = await database()`select 1 as ok`;
     res.json({ ok: rows[0]?.ok === 1, service: "jsbp-order-api", runtime: "node" });
   } catch (error) {
@@ -61,6 +82,7 @@ app.post("/api/orders", async (req, res) => {
         digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(body.items)) {
       return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
     }
+    await ensureSchema();
     const orderNumber = "JSBP-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
     const rows = await database()`
       insert into orders (order_number, customer_name, customer_mobile, delivery_address, print_text, items, status)
@@ -76,6 +98,7 @@ app.post("/api/orders", async (req, res) => {
 
 app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
   try {
+    await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
              print_text, items, status, created_at
