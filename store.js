@@ -18,20 +18,20 @@ function itemCard(item) {
   const i = ITEMS.indexOf(item);
   const shade = SHELF[i % SHELF.length];
   const defaultSize = item.size || "12x16";
-  const size = item.size
-    ? '<p class="dim size-label">'+item.size.replace("x"," × ")+' inch</p>'
-    : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>';
+  const sizeText = item.size ? item.size.replace("x"," × ")+" inch" : "Any size";
+  const link = `product.html?id=${item.id}&colour=${encodeURIComponent(shade)}` + (item.size ? "&size=" + item.size : "");
+  // little text on the card; colour and quantity open only when asked for
   return `<article class="item bag-item-card" data-id="${item.id}">
-    <a class="pic bag-pic" href="product.html?id=${item.id}" data-size="${defaultSize}">${bagPreview(item.id,shade,defaultSize)}</a>
-    <div class="bag-card-meta"><span>NON-WOVEN BAG</span><span class="bag-card-size">${defaultSize.replace("x"," × ")} IN</span></div>
-    <h3>${item.name}</h3>
-    <p class="price">${priceText(item)}</p>
-    <form data-i="${i}">${size}
+    <a class="pic bag-pic" href="${link}" data-size="${defaultSize}">${bagPreview(item.id,shade,defaultSize)}</a>
+    <h3><a href="${link}">${item.name}</a></h3>
+    <p class="dim">${sizeText}</p>
+    <p class="price">${item.price ? "₹" + (item.price[0] % 1 ? item.price[0].toFixed(2) : item.price[0]) + " / bag" : "Ask for rate"}</p>
+    <details class="buy"><summary>Add to cart</summary><form data-i="${i}">${item.size ? "" : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>'}
       <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"]).replace("<option>"+shade+"</option>","<option selected>"+shade+"</option>")}</select></label>
       <label>Quantity<input name="qty" type="number" min="1" value="1000" required></label>
-      <button class="btn">Add to cart</button>
+      <button class="btn">Add</button>
       <p class="added" role="status"></p>
-    </form></article>`;
+    </form></details></article>`;
 }
 document.addEventListener("change", e => {
   const f=e.target.closest(".bag-item-card form");
@@ -42,15 +42,12 @@ document.addEventListener("change", e => {
   const pic=card.querySelector(".bag-pic");
   pic.innerHTML=bagPreview(item.id,colour,size);
   pic.dataset.size=size;
-  const label=card.querySelector(".bag-card-size");
-  if(label)label.textContent=size.replace("x"," × ")+" IN";
 });
 document.addEventListener("input", e => {
   if(!e.target.matches(".bag-item-card input[name=size]"))return;
   const card=e.target.closest(".bag-item-card"), f=e.target.form, item=ITEMS[Number(f.dataset.i)];
   const size=e.target.value.trim() || "12x16";
   card.querySelector(".bag-pic").innerHTML=bagPreview(item.id,f.elements.colour.value,size);
-  card.querySelector(".bag-card-size").textContent=size.replace("x"," × ")+" IN";
 });
 
 document.addEventListener("submit", e => {
@@ -118,7 +115,11 @@ if (store) {
   filters.addEventListener("input", draw);
   const externalSearch = document.getElementById("shop-search");
   if (externalSearch) externalSearch.addEventListener("input", draw);
-  filters.addEventListener("submit", e => e.preventDefault());
+  // on phones the filters stay closed until the Filter button is tapped
+  const side = filters.closest(".filter-sidebar"), toggle = document.getElementById("filter-toggle");
+  const openFilters = on => { side.classList.toggle("open", on); toggle.setAttribute("aria-expanded", String(on)); };
+  toggle.addEventListener("click", () => openFilters(!side.classList.contains("open")));
+  filters.addEventListener("submit", e => { e.preventDefault(); openFilters(false); });
   filters.addEventListener("reset", () => setTimeout(draw));
   draw();
 }

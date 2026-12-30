@@ -20,7 +20,7 @@ $("product-description-full").textContent=item.desc+" Reusable non-woven materia
 $("spec-uses").textContent=item.uses;
 
 const COLOURS={"Milky White":"#f3eee4",White:"#ffffff",Brown:"#9a6846",Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22"};
-let colour="Milky White";
+let colour=COLOURS[params.get("colour")]?params.get("colour"):"Milky White";
 let logoData="";
 window.addEventListener("bagstudio:remove-logo",()=>{logoData="";drawStage();});
 let previewSide="front";
@@ -110,6 +110,11 @@ $("size-preset").addEventListener("change",e=>{
  drawRate();
 });
 detailForm.elements.size.addEventListener("input",drawRate);
+if(/^\d{1,2}x\d{1,2}$/.test(params.get("size")||"")){ // size chosen on a shop card
+ const size=params.get("size").replace("x"," x "),preset=$("size-preset");
+ detailForm.elements.size.value=size;
+ const match=[...preset.options].find(o=>sizeKey(o.value)===sizeKey(size));if(match)preset.value=match.value;
+}
 drawRate();
 
 
