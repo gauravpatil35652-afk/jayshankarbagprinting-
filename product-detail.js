@@ -119,7 +119,7 @@ $("check-pincode").addEventListener("click",()=>{
 
 
 // Interactive 360-degree style product rotation. Drag the rendered bag or use the slider.
-let bagRotation=0;
+
 let dragStartX=0;
 let dragStartRotation=0;
 let isDragging=false;
