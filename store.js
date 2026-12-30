@@ -90,6 +90,8 @@ if (store) {
     document.getElementById("none").hidden = list.length > 0;
   };
   filters.addEventListener("input", draw);
+  const externalSearch = document.getElementById("shop-search");
+  if (externalSearch) externalSearch.addEventListener("input", draw);
   filters.addEventListener("submit", e => e.preventDefault());
   filters.addEventListener("reset", () => setTimeout(draw));
   draw();
