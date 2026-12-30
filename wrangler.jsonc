@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jsbp-order-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-30",
+  "observability": { "enabled": true },
+  "vars": {
+    "ALLOWED_ORIGIN": "https://gauravpatil35652-afk.github.io"
+  }
+}
