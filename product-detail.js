@@ -114,3 +114,32 @@ $("check-pincode").addEventListener("click",()=>{
  const code=$("pincode").value.trim();
  $("delivery-status").textContent=/^\d{6}$/.test(code)?"We will confirm delivery to "+code+" on WhatsApp.":"Please enter a valid 6-digit PIN code.";
 });
+
+
+// Interactive 360-degree style product rotation. Drag the rendered bag or use the slider.
+let bagRotation=0;
+let dragStartX=0;
+let dragStartRotation=0;
+let isDragging=false;
+function applyBagRotation(){
+ const svg=$("stage").querySelector("svg");
+ if(svg){svg.style.transform="rotateY("+bagRotation+"deg) rotateX(2deg) translateZ(24px)";svg.style.cursor="grab";svg.style.touchAction="pan-y";}
+ const slider=$("bag-rotation");if(slider)slider.value=String(Math.round(bagRotation));
+ const label=$("rotate-angle");if(label)label.textContent=Math.round(bagRotation)+"°";
+}
+$("bag-rotation").addEventListener("input",e=>{bagRotation=Number(e.target.value);applyBagRotation();});
+$("reset-rotation").addEventListener("click",()=>{bagRotation=0;applyBagRotation();});
+$("stage").addEventListener("pointerdown",e=>{
+ if(!e.target.closest("svg"))return;
+ isDragging=true;dragStartX=e.clientX;dragStartRotation=bagRotation;
+ const svg=$("stage").querySelector("svg");if(svg){svg.setPointerCapture(e.pointerId);svg.style.cursor="grabbing";}
+});
+$("stage").addEventListener("pointermove",e=>{
+ if(!isDragging)return;
+ bagRotation=((dragStartRotation+(e.clientX-dragStartX)*0.9)%360+360)%360;
+ applyBagRotation();
+});
+function stopBagDrag(){isDragging=false;const svg=$("stage").querySelector("svg");if(svg)svg.style.cursor="grab";}
+$("stage").addEventListener("pointerup",stopBagDrag);
+$("stage").addEventListener("pointercancel",stopBagDrag);
+$("stage").addEventListener("lostpointercapture",stopBagDrag);
