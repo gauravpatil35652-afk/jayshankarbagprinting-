@@ -87,3 +87,9 @@
 .pd-upload-note{font-size:.72rem;color:var(--pd-muted);margin:-7px 0 12px}
 .pd #size-preset{display:block;width:100%;margin-top:7px;padding:12px 13px;border:1px solid var(--pd-line);border-radius:12px;background:var(--pd-card);color:var(--pd-ink);font:inherit}
 @media(max-width:540px){.pd-customizer{padding:14px 13px 2px}.pd-live-tag{font-size:.52rem}}
+
+/* Front and back print preview controls */
+.pd-side-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 15px;padding:5px;background:var(--pd-soft);border:1px solid var(--pd-line);border-radius:13px}
+.pd-side-switch button{border:0;border-radius:9px;padding:11px 12px;background:transparent;color:var(--pd-muted);font:800 .8rem 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.pd-side-switch button[aria-pressed=true]{background:var(--pd-card);color:var(--pd-accent-dark);box-shadow:0 2px 8px rgba(20,50,25,.1)}
+:root[data-theme=dark] .pd-side-switch button[aria-pressed=true]{background:#26372b}
