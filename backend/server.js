@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import express from "express";
 import { neon } from "@neondatabase/serverless";
 import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
@@ -53,12 +54,35 @@ function validItems(items) {
       clean(item.colour, 40) && clean(item.size, 40) &&
       Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0 && Number(item.quantity) <= 1000000);
 }
-function requireAdmin(req, res, next) {
+const digest = value => crypto.createHash("sha256").update(value).digest();
+function isAdmin(req) {
   const token = process.env.ADMIN_API_TOKEN;
-  if (!token || req.get("authorization") !== `Bearer ${token}`) {
-    return res.status(401).json({ error: "Unauthorised" });
+  return Boolean(token) && crypto.timingSafeEqual(digest(req.get("authorization") || ""), digest(`Bearer ${token}`));
+}
+// Simple in-memory limits per visitor, with a total cap because the visitor address can be faked.
+const windowMs = 10 * 60 * 1000;
+const hits = new Map();
+function overLimit(name, req, each, total) {
+  const now = Date.now();
+  if (hits.size > 5000) for (const [key, hit] of hits) if (hit.until < now) hits.delete(key);
+  const visitor = req.get("cf-connecting-ip") || (req.get("x-forwarded-for") || "").split(",")[0].trim() || req.ip;
+  return [[`${name}|${visitor}`, each], [`${name}|*`, total]].map(([key, max]) => {
+    let hit = hits.get(key);
+    if (!hit || hit.until < now) hits.set(key, hit = { count: 0, until: now + windowMs });
+    return ++hit.count > max;
+  }).includes(true);
+}
+const limit = (name, each, total) => (req, res, next) => {
+  if (!isAdmin(req) && overLimit(name, req, each, total)) {
+    return res.status(429).json({ error: "Too many requests. Please try again in 10 minutes." });
   }
   next();
+};
+// The right token always works; only wrong attempts are counted.
+function requireAdmin(req, res, next) {
+  if (isAdmin(req)) return next();
+  if (overLimit("login", req, 10, 200)) return res.status(429).json({ error: "Too many wrong attempts. Please try again in 10 minutes." });
+  res.status(401).json({ error: "Unauthorised" });
 }
 
 app.get("/api/health", async (_req, res) => {
@@ -72,7 +96,7 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-app.post("/api/orders", async (req, res) => {
+app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
   try {
     const body = req.body || {};
     const name = clean(body.customer_name, 100);
@@ -111,7 +135,7 @@ app.post("/api/orders", async (req, res) => {
 });
 
 // Order tracking for customers. Both the order number and the mobile number must match.
-app.post("/api/orders/track", async (req, res) => {
+app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
   try {
     const orderNumber = clean(req.body?.order_number, 30).toUpperCase();
     const digits = clean(req.body?.customer_mobile, 20).replace(/\D/g, "");

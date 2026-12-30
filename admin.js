@@ -16,12 +16,24 @@
   if(!response.ok)throw new Error(result.error||"Request failed");
   return result;
  }
+ const TITLE=document.title;
+ // Looks for new orders while the page is open. It only shows a notice, so typing is never interrupted.
+ async function lookForNew(){
+  if(document.hidden||dashboard.hidden||!token)return;
+  try{
+   const known=new Set(orders.map(o=>o.id)),fresh=(await api("/api/admin/orders")).orders.filter(o=>!known.has(o.id)).length;
+   if(!fresh)return;
+   $("new-alert").querySelector("span").textContent=fresh+(fresh===1?" new order":" new orders")+" received";$("new-alert").hidden=false;document.title="("+fresh+") "+TITLE;
+  }catch(error){/* the next check tries again */}
+ }
+ setInterval(lookForNew,180000);
+ document.addEventListener("visibilitychange",lookForNew);
  async function load(){
   $("summary").textContent="Loading orders…";
   try{
    ({orders}=await api("/api/admin/orders"));
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
-   drawHome();drawOrders();drawCost();drawPeople();
+   drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;
   }catch(error){$("summary").textContent="Orders could not be loaded: "+error.message;}
  }
  const day=o=>new Date(o.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
@@ -111,6 +123,7 @@
   try{await api("/api/admin/orders");login.hidden=true;dashboard.hidden=false;(login.elements.keep.checked?localStorage:sessionStorage).setItem(KEY,token);await load();}
   catch(error){token="";showMessage(error.message);}
  });
+ $("new-alert").querySelector("button").addEventListener("click",async()=>{await load();$("tab-orders").click();});
  $("only").insertAdjacentHTML("beforeend",states.map(s=>"<option>"+s+"</option>").join(""));
  $("only").addEventListener("change",drawOrders);$("find").addEventListener("input",drawOrders);$("period").addEventListener("change",drawHome);$("csv").addEventListener("click",downloadCsv);
  let draftId="";

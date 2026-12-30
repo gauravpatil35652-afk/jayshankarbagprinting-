@@ -25,6 +25,8 @@ class AuditParser(HTMLParser):
             self.ids.add(element_id)
         if tag == "meta" and attrs.get("name", "").lower() == "viewport":
             self.has_viewport = True
+        if tag == "base":  # 404.html: the site folder on GitHub Pages, not a file
+            return
         for key in ("src", "href"):
             value = attrs.get(key)
             if not value:

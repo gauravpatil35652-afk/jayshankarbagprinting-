@@ -1,6 +1,8 @@
 // Language switch, WhatsApp button, map and logo preview (used on every page)
 const WORDS = {
 "Your shop name, address and number": ["तुमच्या दुकानाचे नाव, पत्ता आणि नंबर", "आपकी दुकान का नाम, पता और नंबर"],
+"This page is not here.": ["हे पान सापडले नाही.", "यह पेज नहीं मिला।"],
+"The link may be old or typed wrongly.": ["लिंक जुनी किंवा चुकीची असू शकते.", "लिंक पुरानी या गलत हो सकती है।"],
 "3D viewer": ["3D बॅग पाहा", "3D बैग देखें"],
 "Find us on Google Maps": ["Google Maps वर पाहा", "Google Maps पर देखें"],
 "Track your order": ["तुमची ऑर्डर ट्रॅक करा", "अपना ऑर्डर ट्रैक करें"],
