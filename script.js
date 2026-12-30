@@ -19,7 +19,7 @@ const BUSINESS = {
   if (!box) return;
   const nav = document.createElement("p");
   nav.className = "footer-links";
-  const links = [["Rate calculator", "calculator.html"], ["Track your order", "track.html"],
+  const links = [["Rate calculator", "calculator.html"], ["Track your order", "track.html"], ["मराठी माहिती", "bag-printing-marathi.html"],
     ["Instagram", BUSINESS.instagram], ["Facebook", BUSINESS.facebook], ["Google", BUSINESS.google],
     ["IndiaMART", BUSINESS.indiamart], ["Flipkart", BUSINESS.flipkart], ["Amazon", BUSINESS.amazon]];
   links.filter(l => l[1]).forEach(([text, href]) => {

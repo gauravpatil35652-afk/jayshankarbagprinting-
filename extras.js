@@ -31,7 +31,7 @@ const WORDS = {
 "Hotel & restaurant": ["हॉटेल आणि रेस्टॉरंट", "होटल और रेस्टोरेंट"],
 "Wedding & events": ["लग्न आणि कार्यक्रम", "शादी और कार्यक्रम"],
 "Shop bags": ["बॅग खरेदी करा", "बैग खरीदें"],
-"D-Cut bags in 6 sizes": ["D-Cut बॅग 6 साइजमध्ये", "D-Cut बैग 6 साइज़ में"],
+"D-Cut bags in 7 sizes": ["D-Cut बॅग 7 साइजमध्ये", "D-Cut बैग 7 साइज़ में"],
 "See catalogue": ["कॅटलॉग पाहा", "कैटलॉग देखें"],
 "Bags for weddings and special events": ["लग्न आणि विशेष कार्यक्रमांसाठी बॅग", "शादी और खास कार्यक्रमों के लिए बैग"],
 "D-Cut bags by size": ["साइजनुसार D-Cut बॅग", "साइज़ अनुसार D-Cut बैग"],

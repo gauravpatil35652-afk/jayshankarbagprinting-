@@ -88,7 +88,7 @@ function turn(now){
  const dt=now-last;
  if(dt<30){requestAnimationFrame(turn);return;} // about 30 frames a second is enough and saves battery
  last=now;let waiting=false,first=true;const busy=now<scrolling;
- if(!busy&&now-checked>300){checked=now;front=centred();}
+ if(!busy&&(now-checked>300||!front||!front.visible||!front.canvas.isConnected)){checked=now;front=centred();}
  for(const s of spins){
   if(!s.canvas.isConnected){watcher.unobserve(s.canvas);spins.delete(s);continue;}
   if(!s.visible||!s.dirty)continue;

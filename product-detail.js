@@ -10,7 +10,9 @@ const params=new URLSearchParams(location.search);
 const id=BAG_DETAILS[params.get("id")]?params.get("id"):"d-cut";
 const item=BAG_DETAILS[id];
 const $=s=>document.getElementById(s);
-document.title=item.name+" | Jay Shankar Bag Printing";
+document.title="Printed "+item.name+" in Ahilyanagar | Jay Shankar Bag Printing";
+document.querySelector('meta[name="description"]').content=item.name+": "+item.desc;
+{const link=document.createElement("link");link.rel="canonical";link.href="https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/product.html?id="+id;document.head.append(link);}
 $("product-title").textContent=item.name;
 $("product-heading").textContent=item.name;
 $("product-description").textContent=item.desc;

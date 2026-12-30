@@ -2,7 +2,7 @@
 const BUSINESSES = { textile: "Cloth & garment", sweets: "Sweets & bakery", grocery: "Grocery", medical: "Medical", food: "Hotel & restaurant", events: "Wedding & events" };
 const USES = { "d-cut": ["textile","medical","events","sweets"], "u-cut": ["grocery","sweets","food"], "loop-handle": ["textile","events"], "box": ["sweets","events","food"], "side-gusset": ["grocery","food","textile"], "drawstring": ["events","textile"] };
 // D-Cut rate per size (same as the catalogue)
-const DCUT = [["8x10",3],["9x12",3.25],["10x14",3.5],["12x16",4.6],["14x19",6.3],["16x21",8.9]];
+const DCUT = [["8x10",3],["9x12",3.25],["10x14",3.5],["12x16",4.6],["12x18",4.8],["14x19",6.3],["16x21",8.9]];
 
 const ITEMS = [];
 PRODUCTS.forEach(p => {
