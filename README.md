@@ -1,41 +1,41 @@
 # Jay Shankar Bag Printing
 
-Static website for non-woven bag printing: Home, Products, Printing, About, Contact.
-
-## Website hosting
-
-GitHub Pages serves the public storefront:
+Static storefront hosted on GitHub Pages:
 https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/
 
-## Neon + Cloudflare order API (setup scaffold)
+## Backend architecture
 
-The repository now includes a Cloudflare Worker API and a Neon PostgreSQL schema. This is a backend scaffold; it is **not live/connected until the owner creates the Neon and Cloudflare resources, adds secrets, and deploys the Worker**.
+- Frontend: HTML, CSS and browser JavaScript (GitHub Pages)
+- Backend: Node.js + Express (Render Web Service)
+- Database: Neon PostgreSQL
 
-### 1. Create the Neon database
+## Deploy the backend on Render
 
-1. Create a Neon project at https://neon.com/.
-2. Open SQL Editor and run `neon-schema.sql`.
-3. Copy the database connection string from Neon > Connect. Keep it private.
+1. In Render, choose **New + > Blueprint** and connect this GitHub repository.
+2. Render detects `render.yaml` and creates the `jsbp-order-api` web service.
+3. In the service environment settings, set `DATABASE_URL` to the Neon PostgreSQL connection string. Keep it private; never commit it or paste it into website JavaScript.
+4. Render generates `ADMIN_API_TOKEN` from the blueprint. Keep it private; use it to sign in to `admin.html`.
+5. Wait for the deploy and check `https://YOUR-RENDER-SERVICE.onrender.com/api/health`.
 
-### 2. Create the Cloudflare Worker
+## Neon database setup
 
-1. Create a Cloudflare account at https://dash.cloudflare.com/sign-up.
-2. Install Node.js on a computer, clone this repository, then run `npm install`.
-3. In the project directory, add the Neon connection string as a Worker secret:
-   `npx wrangler secret put DATABASE_URL`
-4. Create a long random admin token and add it as a Worker secret:
-   `npx wrangler secret put ADMIN_API_TOKEN`
-5. Deploy with `npx wrangler deploy`. Wrangler will show the Worker URL.
+Run `neon-schema.sql` once in the Neon SQL Editor. Use the Neon connection string with SSL enabled as the Render `DATABASE_URL` environment variable.
 
-Never put DATABASE_URL or ADMIN_API_TOKEN in website JavaScript, GitHub files, or chat messages.
+## Connect the storefront
 
-### 3. API endpoints in this scaffold
+After Render creates the service, copy its public `onrender.com` URL into `backend-config.js` as `apiBase`. This public setting is only the API URL; never put database credentials or the admin token there.
 
-- `GET /api/health` — backend health check.
-- `POST /api/orders` — validated customer order submission.
-- `GET /api/admin/orders` — list recent orders; requires `Authorization: Bearer <ADMIN_API_TOKEN>`.
-- `PATCH /api/admin/orders/:id` — update status; requires the same admin token.
+The cart checkout sends orders to `POST /api/orders`. The admin page uses:
+- `GET /api/admin/orders`
+- `PATCH /api/admin/orders/:id`
 
-### Important current status
+Admin requests require `Authorization: Bearer <ADMIN_API_TOKEN>`. Customer orders are stored with status `Pending`. The team is notified through WhatsApp after a successful save; online payment is not included.
 
-The Worker and SQL schema are committed as a starting point, but the existing storefront checkout and admin page still use the previous Supabase/local fallback. They must be switched to the deployed Worker URL and the admin-token login flow before real orders are accepted online. No live database or Worker has been provisioned or deployed yet. Online payment is not included; orders are cash/on-confirmation via WhatsApp.
+## Local development
+
+```bash
+npm install
+DATABASE_URL="your-neon-connection-string" ADMIN_API_TOKEN="your-long-random-token" npm run dev
+```
+
+The API listens on the Render-provided `PORT`, or port 10000 locally.
