@@ -102,3 +102,14 @@
 :root[data-theme=dark] .pd-stage svg{filter:drop-shadow(18px 24px 16px rgba(0,0,0,.4))}
 @media(max-width:860px){.pd-stage svg{transform:rotateY(-4deg) translateZ(12px)}}
 @media(prefers-reduced-motion:reduce){.pd-stage svg{transition:none}}
+
+
+/* Interactive 360 preview controls */
+.pd-rotate-controls{margin:12px 2px 24px;padding:14px 17px;border:1px solid var(--pd-line);border-radius:15px;background:var(--pd-card);box-shadow:0 8px 22px rgba(25,65,39,.045)}
+.pd-rotate-top,.pd-rotate-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pd-rotate-top b{font-size:.85rem}.pd-rotate-top span{font-size:.78rem;font-weight:900;color:var(--pd-accent-dark);font-variant-numeric:tabular-nums}
+#bag-rotation{width:100%;margin:12px 0 7px;accent-color:var(--pd-accent);cursor:ew-resize}
+.pd-rotate-bottom{font-size:.7rem;color:var(--pd-muted)}
+.pd-rotate-bottom button{border:1px solid var(--pd-line);border-radius:99px;background:var(--pd-soft);color:var(--pd-accent-dark);padding:7px 12px;font-size:.72rem;font-weight:800;cursor:pointer}
+.pd-stage svg{user-select:none;-webkit-user-select:none;will-change:transform}
+@media(max-width:540px){.pd-rotate-controls{margin-top:9px;padding:12px 13px}}
