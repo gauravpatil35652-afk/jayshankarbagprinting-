@@ -136,11 +136,10 @@ try {
   await shop.goto(url("contact.html"), { waitUntil: "networkidle" });
   await shop.locator('#quote input[name="name"]').fill("Browser Test");
   await shop.locator('#quote input[name="qty"]').fill("100");
-  const popupPromise = shop.waitForEvent("popup");
-  await shop.locator('#quote button[type="submit"]').click();
-  const popup = await popupPromise;
-  check(popup.url().startsWith("https://wa.me/"), "Contact form: submit did not open WhatsApp enquiry");
-  await popup.close();
+  await shop.evaluate(() => { window.__testOpenedUrls = []; window.open = url => { window.__testOpenedUrls.push(String(url)); return null; }; });
+  await shop.locator("#quote button.btn").click();
+  const opened = await shop.evaluate(() => window.__testOpenedUrls);
+  check(opened.length === 1 && opened[0].startsWith("https://wa.me/"), "Contact form: submit did not create a WhatsApp enquiry link");
   await shopContext.close();
 } catch (error) {
   failures.push("Unexpected test exception: " + (error?.stack || error));
