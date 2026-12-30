@@ -90,3 +90,21 @@ if (headerBar) {
   top.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
   update();
 })();
+
+
+// Subtle pointer-based 3D tilt for product cards (disabled on touch/reduced motion).
+(function(){
+  if(!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.addEventListener("pointermove",e=>{
+    const card=e.target.closest(".item,.card");
+    if(!card) return;
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform="perspective(1100px) rotateY("+(x*5).toFixed(2)+"deg) rotateX("+(-y*4).toFixed(2)+"deg) translateY(-3px)";
+  },{passive:true});
+  document.addEventListener("pointerout",e=>{
+    const card=e.target.closest(".item,.card");
+    if(card && (!e.relatedTarget || !card.contains(e.relatedTarget))) card.style.transform="";
+  });
+})();
