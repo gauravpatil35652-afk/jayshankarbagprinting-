@@ -156,12 +156,15 @@ if (list) {
         address: String(d.get("address") || "").trim(), print_text: String(d.get("print") || "").trim() };
       const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile,
         delivery_address: customer.address, print_text: customer.print_text, items, status: "Pending" };
-      const cfg = window.JSBP_SUPABASE || {};
+      const cfg = window.JSBP_CONFIG || {};
       let savedOnline = false;
-      if (cfg.url && cfg.anonKey && window.supabase?.createClient) {
-        const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-        const { error } = await client.from("orders").insert(payload);
-        if (error) throw error;
+      if (cfg.apiBase) {
+        const response = await fetch(cfg.apiBase.replace(/\\/$/, "") + "/api/orders", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Order could not be saved.");
+        payload.order_number = result.order.order_number;
         savedOnline = true;
       } else {
         const localOrders = JSON.parse(localStorage.getItem("jsbp-local-orders") || "[]");
