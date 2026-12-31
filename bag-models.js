@@ -293,7 +293,7 @@ function weaveMap(THREE){
 export function makeBag(THREE,style,colour,print={}){
  if(style==="loop-handle")style="loop";
  const {w,h,b,t}=SHAPES[style],group=new THREE.Group();
- const mat=o=>new THREE.MeshStandardMaterial({roughness:.82,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1.2,...o});
+ const mat=o=>new THREE.MeshPhysicalMaterial({roughness:.62,clearcoat:.9,clearcoatRoughness:.12,envMapIntensity:.6,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1,...o});
  const shade=k=>new THREE.Color(colour).multiplyScalar(k);
  const depth=v=>b+(t-b)*v; // v: 0 bottom, 1 top
  const surface=(fn,material,nu=1,nv=12)=>{
@@ -328,6 +328,7 @@ export function makeBag(THREE,style,colour,print={}){
    tube([[s*(w/2+.12),top-.28,z],[s*(w/2+.3),top-.8,z],[s*(w/2+.08),top-1.35,z]],.035,0xf1ead8);
   }
  }
+ for(const m of group.children)m.castShadow=m.receiveShadow=true;
  group.position.y=style==="loop"||style==="box"?-.25:0;
  group.userData={floor:group.position.y-h/2,top:group.position.y+h/2+(style==="loop"||style==="box"?.8:.05),w:Math.max(w,b),b};
  return group;
@@ -339,10 +340,10 @@ export function makeStand(THREE,scene){
  g.addColorStop(0,"rgba(45,32,14,1)");g.addColorStop(.45,"rgba(45,32,14,.55)");g.addColorStop(1,"rgba(45,32,14,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
  const map=new THREE.CanvasTexture(c),stand=new THREE.Group();
  const shade=(opacity,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=y;stand.add(m);return m;};
- const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.38:.7,metalness:metal?.35:0}));m.position.y=y;stand.add(m);};
+ const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.22:.34,metalness:metal?.85:0,envMapIntensity:metal?1.2:.4}));m.position.y=y;m.castShadow=m.receiveShadow=true;stand.add(m);};
  disc(1.5,1.5,.2,-.1,0xf4ecda);disc(1.56,1.56,.05,-.225,0xc99a3f,true);disc(1.66,1.7,.13,-.315,0xece1c8);
- const floor=shade(.5,-.385);floor.scale.set(4.1,4.1,1); // on the ground, around the stand
- const under=shade(.62,.006); // under the bag, turns with it
+ const floor=shade(.42,-.386);floor.scale.set(4.1,4.1,1);floor.position.x=.12; // on the ground, around the stand
+ const under=shade(.5,.006); // under the bag, turns with it
  scene.add(stand);
  return (bag,angle,camera)=>{
   const {floor:low,top,w,b}=bag.userData;
@@ -352,12 +353,31 @@ export function makeStand(THREE,scene){
  };
 }
 
+// frees the shapes and pictures. The materials are left alone: disposing them makes the phone compile the same shaders again for the next bag
 export function disposeBag(group){
- while(group.children.length){const o=group.children.pop();if(o.isGroup){disposeBag(o);continue;}o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();}
+ while(group.children.length){const o=group.children.pop();if(o.isGroup){disposeBag(o);continue;}o.geometry?.dispose();o.material?.map?.dispose();}
 }
 
-export function addLights(THREE,scene){
- scene.add(new THREE.HemisphereLight(0xffffff,0x8a8d7c,2.2));
- const key=new THREE.DirectionalLight(0xfff2d6,1.6);key.position.set(-3,5,6);scene.add(key);
- const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(4,2,-5);scene.add(rim);
+// the room that the bags reflect; made once for each renderer because it takes time
+const rooms=new WeakMap();
+function studioRoom(THREE,renderer){
+ if(rooms.has(renderer))return rooms.get(renderer);
+ const room=new THREE.Scene(),box=(w,h,x,y,z,light)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(light,light,light),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m);};
+ room.background=new THREE.Color(.2,.195,.19);
+ // narrow strips in front: their reflection slides over the bag as it turns
+ for(const [deg,wide,light] of [[-34,.38,14],[-22,.12,9],[16,.36,15],[27,.12,7],[62,.5,7],[-75,.5,7]]){const a=deg*Math.PI/180;box(wide,9,Math.sin(a)*6,-.6,Math.cos(a)*6,light);}
+ box(2.2,9,-6,2,5,2);box(1.1,8,6.5,1.5,4,2);box(7,3,0,8,1,3);
+ const maker=new THREE.PMREMGenerator(renderer);const light=maker.fromScene(room).texture;maker.dispose();
+ room.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+ rooms.set(renderer,light);return light;
+}
+// A photo studio: soft boxes that the glossy bag reflects, a main lamp with real shadows and a light from behind.
+export function addLights(THREE,scene,renderer){
+ scene.add(new THREE.HemisphereLight(0xffffff,0xa39c8c,1.05));
+ const key=new THREE.DirectionalLight(0xfff6e6,1.85);key.position.set(-2.6,7.5,4.6);scene.add(key);
+ const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(4,2.5,-5);scene.add(rim);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+ key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=4;
+ Object.assign(key.shadow.camera,{left:-3.2,right:3.2,top:3.6,bottom:-3.6,near:1,far:18});
+ scene.environment=studioRoom(THREE,renderer);
 }

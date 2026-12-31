@@ -47,7 +47,7 @@
 <script src="backend-config.js"></script><script src="content.js?v=6"></script><script src="script.js?v=28"></script><script src="shop.js?v=29"></script><script src="words.js?v=13"></script><script src="extras.js?v=29"></script><script src="app.js?v=7"></script><script src="visit.js?v=1"></script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=14";
+import {BAG_TYPES,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=16";
 await fontsReady;
 
 const $=id=>document.getElementById(id);
@@ -55,7 +55,7 @@ try{
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(600,700,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const el=renderer.domElement;el.tabIndex=0;el.setAttribute("aria-label","3D bag. Drag or use arrow keys to rotate.");$("stage").append(el);
-const scene=new THREE.Scene();addLights(THREE,scene);
+const scene=new THREE.Scene();addLights(THREE,scene,renderer);
 const camera=new THREE.PerspectiveCamera(30,6/7,.1,100);const place=makeStand(THREE,scene);
 const holder=new THREE.Group();scene.add(holder);
 BAG_TYPES.forEach(t=>$("type").add(new Option(t.name,t.id)));

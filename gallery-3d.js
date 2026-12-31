@@ -1,6 +1,6 @@
 // Rotatable 3D card for every bag style. One WebGL renderer is shared, so phones do not run out of contexts.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,LOOKS,makeBag,makeStand,addLights,fontsReady} from "./bag-models.js?v=14";
+import {BAG_TYPES,LOOKS,makeBag,makeStand,addLights,fontsReady} from "./bag-models.js?v=16";
 await fontsReady;
 
 const grid=document.getElementById("gallery3d");
@@ -29,7 +29,7 @@ sample.then(image=>{
   };
   button.addEventListener("click",customise);title.addEventListener("click",customise);
   card.append(canvas,title,line("dim",item.size||"Any size"),line("price",item.price||"Ask for rate"),button);grid.append(card);
-  const scene=new THREE.Scene();addLights(THREE,scene);
+  const scene=new THREE.Scene();addLights(THREE,scene,renderer);
   const state={canvas,ctx:canvas.getContext("2d"),scene,item,place:makeStand(THREE,scene),bag:null,angle:-.45,hold:0,last:0,x:null,visible:false,dirty:true};
   canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(state.x===null)return;state.angle+=(e.clientX-state.x)*.015;state.x=e.clientX;state.dirty=true;});
