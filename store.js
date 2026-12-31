@@ -143,6 +143,8 @@ if (store) {
     if (sort === "high") list.sort((a, b) => (b.price ? b.price[0] : -1) - (a.price ? a.price[0] : -1));
     store.innerHTML = list.map(i => itemCard(i, shade)).join("");
     title.textContent = biz.length === 1 && !type.length ? BUSINESSES[biz[0]] : type.length === 1 && !biz.length ? PRODUCTS.find(p => p.id === type[0]).name : "Shop all bags";
+    const now = biz.length || type.length > 1 ? "" : type[0] || "all";
+    document.querySelectorAll(".shop-categories a").forEach(l => l.search === "?type=" + now ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
     document.getElementById("found").textContent = list.length;
     document.getElementById("none").hidden = list.length > 0;
   };

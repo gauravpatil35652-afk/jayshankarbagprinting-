@@ -146,3 +146,8 @@ main.focused .shop-listing{padding-top:22px!important;margin-top:0!important}mai
 #shop-pin input{flex:1;min-width:0;height:48px;margin:0}#shop-pin .btn{flex:none;width:auto;margin:0;min-height:48px}
 #shop-pin p{margin:10px 0 0;color:inherit}#shop-pin p[data-state="success"]{color:var(--app-on);font-weight:600}#shop-pin p[data-state="error"]{color:#b3261e}
 :root[data-theme="dark"] #shop-pin p[data-state="error"]{color:#ffb4ab}
+/* the category being shown; floating buttons must not cover filters or footer links */
+:root[data-theme] body .shop-categories a[aria-current]{background:var(--app-on)!important;border-color:var(--app-on)!important;color:#fff!important}
+:root[data-theme="dark"] body .shop-categories a[aria-current]{color:#10201a!important}
+body:has(.filter-sidebar) .jsbp-quote-fab{display:none}
+.app .footer-links{padding-right:64px}
