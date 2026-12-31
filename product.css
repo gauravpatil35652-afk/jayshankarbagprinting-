@@ -152,3 +152,6 @@
 .pd-rate{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:8px 0 0}
 .pd-rate strong{font-size:1.5rem;color:var(--pd-accent-dark)}
 .pd-rate span{color:var(--pd-muted)}
+
+/* the bag stands on a display stand, so the hint sits at the top */
+.pd-stage:after{top:14px;bottom:auto;right:18px}

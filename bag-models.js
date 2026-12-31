@@ -343,7 +343,27 @@ export function makeBag(THREE,style,colour,print={}){
   }
  }
  group.position.y=style==="loop"||style==="box"?-.25:0;
+ group.userData={floor:group.position.y-h/2,top:group.position.y+h/2+(style==="loop"||style==="box"?.8:.05),w:Math.max(w,b),b};
  return group;
+}
+
+// Round display stand with soft shadows. Returns place(bag,angle,camera): puts the stand under the bag and fits both in the picture.
+export function makeStand(THREE,scene){
+ const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,6,64,64,64);
+ g.addColorStop(0,"rgba(45,32,14,1)");g.addColorStop(.45,"rgba(45,32,14,.55)");g.addColorStop(1,"rgba(45,32,14,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
+ const map=new THREE.CanvasTexture(c),stand=new THREE.Group();
+ const shade=(opacity,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=y;stand.add(m);return m;};
+ const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.38:.7,metalness:metal?.35:0}));m.position.y=y;stand.add(m);};
+ disc(1.5,1.5,.2,-.1,0xf4ecda);disc(1.56,1.56,.05,-.225,0xc99a3f,true);disc(1.66,1.7,.13,-.315,0xece1c8);
+ const floor=shade(.5,-.385);floor.scale.set(4.1,4.1,1); // on the ground, around the stand
+ const under=shade(.62,.006); // under the bag, turns with it
+ scene.add(stand);
+ return (bag,angle,camera)=>{
+  const {floor:low,top,w,b}=bag.userData;
+  stand.position.y=low-.01;under.scale.set(w*1.2,b+.75,1);under.rotation.y=angle;
+  const middle=(top+low-.72)/2,t=Math.tan(camera.fov*Math.PI/360),far=Math.max((top-low+.85)/(2*t),3.9/(2*t*camera.aspect))+1.35;
+  camera.position.set(0,middle+far*.17,far);camera.lookAt(0,middle,0);
+ };
 }
 
 export function disposeBag(group){

@@ -1,6 +1,6 @@
 // Rotatable 3D card for every bag style. One WebGL renderer is shared, so phones do not run out of contexts.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,LOOKS,makeBag,addLights,fontsReady} from "./bag-models.js?v=12";
+import {BAG_TYPES,LOOKS,makeBag,makeStand,addLights,fontsReady} from "./bag-models.js?v=13";
 await fontsReady;
 
 const grid=document.getElementById("gallery3d");
@@ -15,7 +15,7 @@ sample.then(image=>{
  if(image)items.unshift({id:"d-cut-w",name:"Our work: Suvidha Restaurant",colour:"#f7f6f2",print:{art:image,both:true,res:768}});
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setSize(480,520,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
- const camera=new THREE.PerspectiveCamera(34,480/520,.1,100);camera.position.set(0,.3,7.6);camera.lookAt(0,0,0);
+ const camera=new THREE.PerspectiveCamera(34,480/520,.1,100);
  const cards=items.map(item=>{
   const card=document.createElement("article");card.className="lc-3d-card";
   const canvas=document.createElement("canvas");canvas.width=480;canvas.height=520;canvas.tabIndex=0;
@@ -30,31 +30,34 @@ sample.then(image=>{
   button.addEventListener("click",customise);title.addEventListener("click",customise);
   card.append(canvas,title,line("dim",item.size||"Any size"),line("price",item.price||"Ask for rate"),button);grid.append(card);
   const scene=new THREE.Scene();addLights(THREE,scene);
-  const state={canvas,ctx:canvas.getContext("2d"),scene,item,bag:null,angle:-.45,auto:!calm,x:null,visible:false,dirty:true};
-  canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;state.auto=false;canvas.setPointerCapture(e.pointerId);});
+  const state={canvas,ctx:canvas.getContext("2d"),scene,item,place:makeStand(THREE,scene),bag:null,angle:-.45,hold:0,last:0,x:null,visible:false,dirty:true};
+  canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(state.x===null)return;state.angle+=(e.clientX-state.x)*.015;state.x=e.clientX;state.dirty=true;});
-  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{state.x=null;});
-  canvas.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();state.auto=false;state.angle+=e.key==="ArrowRight"?.35:-.35;state.dirty=true;});
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{state.x=null;state.hold=performance.now()+1200;});
+  canvas.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();state.hold=performance.now()+2500;state.angle+=e.key==="ArrowRight"?.35:-.35;state.dirty=true;});
   return state;
  });
  const seen=new IntersectionObserver(entries=>entries.forEach(e=>{const s=cards.find(c=>c.canvas===e.target);s.visible=e.isIntersecting;}),{rootMargin:"250px 0px"});
  cards.forEach(c=>seen.observe(c.canvas));
- let last=0,scrolling=0;
- addEventListener("scroll",()=>{scrolling=performance.now()+180;},{passive:true});
- const offset=s=>{const r=s.canvas.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-innerHeight/2)+Math.abs((r.left+r.right)/2-innerWidth/2)*.1;};
+ let last=0,scrolling=0,next=0;
+ addEventListener("scroll",()=>{scrolling=performance.now()+150;},{passive:true});
  (function loop(now=0){
   requestAnimationFrame(loop);
   if(now-last<30)return;
-  const dt=Math.min(now-last,60);last=now;
-  const shown=cards.filter(s=>s.visible);if(!shown.length)return;
-  // only the bag nearest the middle turns by itself, and none during a scroll
-  const front=now<scrolling?null:shown.filter(s=>s.auto).sort((a,b)=>offset(a)-offset(b))[0];let built=false;
+  last=now;const began=performance.now(),limit=now<scrolling?3:11;let built=false;
+  const shown=cards.filter(s=>s.visible);
+  const show=s=>{s.bag.rotation.y=s.angle;s.place(s.bag,s.angle,camera);renderer.render(s.scene,camera);s.ctx.clearRect(0,0,480,520);s.ctx.drawImage(renderer.domElement,0,0);s.dirty=false;};
   for(const s of shown){
-   if(s!==front&&!s.dirty)continue;
+   if(!s.dirty)continue;
    if(!s.bag){if(built)continue;built=true;s.bag=makeBag(THREE,s.item.id,s.item.colour,s.item.print);s.scene.add(s.bag);}
-   if(s===front)s.angle+=dt*.0006;
-   s.bag.rotation.y=s.angle;renderer.render(s.scene,camera);
-   s.ctx.clearRect(0,0,480,520);s.ctx.drawImage(renderer.domElement,0,0);s.dirty=false;
+   show(s);
+  }
+  if(calm)return;
+  // every bag on the screen turns; the time limit keeps slow phones smooth
+  for(let i=0;i<shown.length&&(i===0||performance.now()-began<limit);i++){
+   const s=shown[next++%shown.length],dt=Math.min(now-s.last,150);s.last=now;
+   if(!s.bag||s.x!==null||now<s.hold)continue;
+   s.angle+=dt*.0008;show(s);
   }
  })();
 }).catch(err=>{console.warn(err);grid.textContent="3D preview is not available on this device.";});
