@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.SITE_URL || "https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/";
-const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html", "calculator.html", "track.html", "bag-viewer.html", "menu.html", "account.html"];
+const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html", "calculator.html", "track.html", "bag-viewer.html", "menu.html", "account.html", "privacy.html"];
 const viewports = [
   { name: "desktop", width: 1440, height: 900, isMobile: false, hasTouch: false },
   { name: "mobile", width: 384, height: 854, isMobile: true, hasTouch: true }

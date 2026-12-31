@@ -1282,7 +1282,30 @@ const WORDS = {
 "Open in Google Maps": [
 "Google Maps मध्ये उघडा",
 "Google Maps में खोलें"
-]
+],
+"Your privacy": ["तुमची गोपनीयता", "आपकी गोपनीयता"],
+"What we do with your details, in simple words.": ["तुमच्या माहितीचे आम्ही काय करतो, सोप्या शब्दांत.", "हम आपकी जानकारी का क्या करते हैं, आसान शब्दों में."],
+"Privacy": ["गोपनीयता", "गोपनीयता"],
+"We use these details only for your order and to contact you.": ["ही माहिती आम्ही फक्त तुमच्या ऑर्डरसाठी आणि तुमच्याशी संपर्कासाठी वापरतो.", "यह जानकारी हम सिर्फ आपके ऑर्डर और आपसे संपर्क के लिए उपयोग करते हैं."],
+"Read about privacy": ["गोपनीयतेबद्दल वाचा", "गोपनीयता के बारे में पढ़ें"],
+"What we collect": ["आम्ही कोणती माहिती घेतो", "हम कौन सी जानकारी लेते हैं"],
+"When you place an order: your name, mobile number, delivery address, the bags you choose and the text to print.": ["ऑर्डर देताना: तुमचे नाव, मोबाईल नंबर, डिलिव्हरीचा पत्ता, निवडलेल्या बॅग आणि छापायचा मजकूर.", "ऑर्डर देते समय: आपका नाम, मोबाइल नंबर, डिलीवरी का पता, चुने हुए बैग और छापने का टेक्स्ट."],
+"If you visit or call us, we may note your name, shop, town and what you need.": ["तुम्ही दुकानात आलात किंवा फोन केलात तर तुमचे नाव, दुकान, गाव आणि गरज आम्ही नोंदवू शकतो.", "आप दुकान पर आएँ या फोन करें तो हम आपका नाम, दुकान, शहर और ज़रूरत नोट कर सकते हैं."],
+"We never ask for your bank password, card number or OTP on this website.": ["या वेबसाईटवर आम्ही बँक पासवर्ड, कार्ड नंबर किंवा OTP कधीच मागत नाही.", "इस वेबसाइट पर हम बैंक पासवर्ड, कार्ड नंबर या OTP कभी नहीं माँगते."],
+"How we use it": ["माहिती कशासाठी वापरतो", "जानकारी का उपयोग"],
+"To make, bill and deliver your order, and to tell you its status.": ["तुमची ऑर्डर तयार करणे, बिल, डिलिव्हरी आणि ऑर्डरची स्थिती कळवण्यासाठी.", "आपका ऑर्डर बनाने, बिल, डिलीवरी और ऑर्डर की स्थिति बताने के लिए."],
+"We may send a WhatsApp message after some months to ask if you need bags again. Tell us once and we stop.": ["काही महिन्यांनी पुन्हा बॅग हव्या आहेत का हे विचारायला आम्ही WhatsApp मेसेज करू शकतो. एकदा नको सांगितले की आम्ही थांबतो.", "कुछ महीनों बाद फिर बैग चाहिए या नहीं, यह पूछने के लिए हम WhatsApp मैसेज कर सकते हैं. एक बार मना करें तो हम रुक जाएँगे."],
+"We do not sell your details.": ["आम्ही तुमची माहिती विकत नाही.", "हम आपकी जानकारी नहीं बेचते."],
+"Where it is kept": ["माहिती कुठे ठेवली जाते", "जानकारी कहाँ रखी जाती है"],
+"Orders are saved in our private order list, on the hosting services Render and Neon. Only we can open the list.": ["ऑर्डर आमच्या खाजगी यादीत, Render आणि Neon या होस्टिंग सेवांवर जतन होतात. यादी फक्त आम्हीच उघडू शकतो.", "ऑर्डर हमारी निजी सूची में, Render और Neon होस्टिंग सेवाओं पर सेव होते हैं. सूची सिर्फ हम खोल सकते हैं."],
+"Your order also opens in WhatsApp, where WhatsApp's own privacy rules apply.": ["तुमची ऑर्डर WhatsApp मध्येही उघडते. तिथे WhatsApp चे स्वतःचे नियम लागू होतात.", "आपका ऑर्डर WhatsApp में भी खुलता है. वहाँ WhatsApp के अपने नियम लागू होते हैं."],
+"Your cart, saved designs and saved details stay on your own device. You can clear them on the You page.": ["तुमचे कार्ट, जतन केलेले डिझाईन आणि माहिती तुमच्याच फोनवर राहते. ती “तुम्ही” पेजवरून पुसता येते.", "आपका कार्ट, सेव किए डिज़ाइन और जानकारी आपके ही फोन पर रहती है. इसे “आप” पेज से मिटा सकते हैं."],
+"A logo you try on a bag stays on your device. It is not uploaded to us.": ["बॅगवर लावून पाहिलेला लोगो तुमच्याच फोनवर राहतो. तो आमच्याकडे अपलोड होत नाही.", "बैग पर लगाकर देखा गया लोगो आपके फोन पर ही रहता है. वह हमारे पास अपलोड नहीं होता."],
+"Other services on this site": ["या साईटवरील इतर सेवा", "इस साइट पर अन्य सेवाएँ"],
+"Fonts and the map come from Google, 3D parts from jsDelivr, and the PIN code check from postalpincode.in. They see your internet address, and the PIN check sees the PIN code you type.": ["फॉन्ट आणि नकाशा Google कडून, 3D भाग jsDelivr कडून आणि पिनकोड तपासणी postalpincode.in कडून येते. त्यांना तुमचा इंटरनेट पत्ता दिसतो, आणि पिनकोड तपासणीला तुम्ही टाकलेला पिनकोड दिसतो.", "फॉन्ट और नक्शा Google से, 3D हिस्से jsDelivr से और पिनकोड जाँच postalpincode.in से आती है. उन्हें आपका इंटरनेट पता दिखता है, और पिनकोड जाँच को आपका डाला हुआ पिनकोड दिखता है."],
+"We do not use advertising trackers on this site.": ["या साईटवर आम्ही जाहिरातीचे ट्रॅकर वापरत नाही.", "इस साइट पर हम विज्ञापन ट्रैकर का उपयोग नहीं करते."],
+"Your choices": ["तुमचे अधिकार", "आपके अधिकार"],
+"Call or WhatsApp us to see, correct or delete your details, or to stop messages. We may need to keep bills that the law asks us to keep.": ["तुमची माहिती पाहण्यासाठी, दुरुस्त करण्यासाठी, काढून टाकण्यासाठी किंवा मेसेज थांबवण्यासाठी आम्हाला कॉल किंवा WhatsApp करा. कायद्याने ठेवावी लागणारी बिले आम्हाला ठेवावी लागू शकतात.", "अपनी जानकारी देखने, सुधारने, हटाने या मैसेज रोकने के लिए हमें कॉल या WhatsApp करें. कानून के अनुसार ज़रूरी बिल हमें रखने पड़ सकते हैं."]
 };
 // text that contains numbers: [pattern, Marathi, Hindi]
 const PATTERNS = [

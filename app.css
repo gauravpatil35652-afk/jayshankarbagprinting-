@@ -119,3 +119,4 @@ body{font-variant-numeric:lining-nums}
 .cart-print>span{display:block}
 #cart .row img.my-design{width:84px;height:106px;object-fit:contain;background:#eee7d8}
 @media(max-width:400px){.pd table :is(th,td){padding-left:6px!important;padding-right:6px!important;font-size:.82rem}}
+.privacy{max-width:760px}.privacy h2{font-size:1.3rem;margin:26px 0 8px}.privacy ul{padding-left:20px;margin:0}.privacy li{margin:0 0 8px;line-height:1.65}.privacy-note a{display:inline-block;padding:6px 0;text-decoration:underline}
