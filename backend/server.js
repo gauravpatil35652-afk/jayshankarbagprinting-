@@ -26,7 +26,7 @@ app.use((req, res, next) => {
 // Only the owner's website content and photos, and the pictures of an order, may be large. Those routes read the body
 // themselves, after checking the token or the visitor's limit.
 const smallBody = express.json({ limit: "100kb" });
-app.use((req, res, next) => /^\/api\/(admin\/(content|photos)|orders\/files)(\/|$)/.test(req.path) ? next() : smallBody(req, res, next));
+app.use((req, res, next) => /^\/api\/(admin\/(content|photos|orders\/[^/]+\/proof)|orders\/files)(\/|$)/.test(req.path) ? next() : smallBody(req, res, next));
 
 function database() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
@@ -93,6 +93,20 @@ function ensureSchema() {
         data bytea not null,
         created_at timestamptz not null default now(),
         unique (order_id, item_key, kind)
+      )
+    `)
+    // the final design the customer must approve before printing: one for each order. A new picture gets a new id.
+    .then(() => database()`
+      create table if not exists public.order_proofs (
+        order_id uuid primary key references public.orders (id) on delete cascade,
+        id uuid not null default gen_random_uuid(),
+        type text not null,
+        size integer not null,
+        data bytea not null,
+        state text not null default 'waiting' check (state in ('waiting','approved','change')),
+        note text not null default '',
+        created_at timestamptz not null default now(),
+        answered_at timestamptz
       )
     `)
     .catch(error => { schemaReady = undefined; throw error; });
@@ -245,6 +259,92 @@ app.get("/api/admin/files/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// ---- design approval: the owner adds the final design, the customer approves it on the tracking page
+const PROOF_OPEN = ["Pending", "Confirmed", "Processing"], ALL_PROOFS_MAX = 100 * 1024 * 1024;
+async function sendProof(res, rows) {
+  if (!rows.length) return res.status(404).json({ error: "Design not found." });
+  res.setHeader("Content-Type", rows[0].type);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.end(Buffer.from(rows[0].data, "base64"));
+}
+app.post("/api/admin/orders/:id/proof", requireAdmin, express.json({ limit: "3mb" }), async (req, res) => {
+  try {
+    if (!isPhotoId(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    const bytes = Buffer.from(String(req.body?.data ?? ""), "base64"), type = photoType(bytes);
+    if (!type) return res.status(400).json({ error: "Please choose a JPG, PNG or WEBP picture." });
+    if (bytes.length > 2 * 1024 * 1024) return res.status(413).json({ error: "This picture is too large." });
+    await ensureSchema();
+    const orders = await database()`select status from orders where id = ${req.params.id}`;
+    if (!orders.length) return res.status(404).json({ error: "Order not found." });
+    if (!PROOF_OPEN.includes(orders[0].status)) return res.status(409).json({ error: "This order is already finished." });
+    const [{ used }] = await database()`select coalesce(sum(size), 0)::float8 as used from order_proofs where order_id <> ${req.params.id}`;
+    if (used + bytes.length > ALL_PROOFS_MAX) return res.status(409).json({ error: "The design store is full. Delete some old orders first." });
+    await database()`
+      insert into order_proofs (order_id, type, size, data)
+      values (${req.params.id}, ${type}, ${bytes.length}, decode(${bytes.toString("base64")}, 'base64'))
+      on conflict (order_id) do update set id = gen_random_uuid(), type = excluded.type, size = excluded.size, data = excluded.data,
+        state = 'waiting', note = '', created_at = now(), answered_at = null
+    `;
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("Design save failed:", error.message);
+    res.status(500).json({ error: "The design could not be saved." });
+  }
+});
+app.get("/api/admin/orders/:id/proof", requireAdmin, async (req, res) => {
+  try {
+    if (!isPhotoId(req.params.id)) return res.status(404).json({ error: "Design not found." });
+    await ensureSchema();
+    await sendProof(res, await database()`select type, encode(data, 'base64') as data from order_proofs where order_id = ${req.params.id}`);
+  } catch (error) {
+    console.error("Design load failed:", error.message);
+    res.status(500).json({ error: "The design could not be loaded." });
+  }
+});
+// The customer's side: order number, mobile number and the id of the design must all match.
+function proofAsk(req, res) {
+  const number = clean(req.body?.order_number, 30).toUpperCase(), digits = clean(req.body?.customer_mobile, 20).replace(/\D/g, ""), id = clean(req.body?.id, 40);
+  if (/^JSBP-[A-Z0-9]{8,20}$/.test(number) && digits.length >= 10 && isPhotoId(id)) return { number, mobile: digits.slice(-10), id };
+  res.status(400).json({ error: "Please check the order number and mobile number." });
+}
+app.post("/api/orders/proof", limit("proof", 30, 600), async (req, res) => {
+  try {
+    const ask = proofAsk(req, res);
+    if (!ask) return;
+    await ensureSchema();
+    await sendProof(res, await database()`
+      select p.type, encode(p.data, 'base64') as data from order_proofs p join orders o on o.id = p.order_id
+      where p.id = ${ask.id} and o.order_number = ${ask.number} and o.status <> 'Cancelled'
+        and right(regexp_replace(o.customer_mobile, '[^0-9]', '', 'g'), 10) = ${ask.mobile}
+    `);
+  } catch (error) {
+    console.error("Design load failed:", error.message);
+    res.status(500).json({ error: "The design could not be loaded." });
+  }
+});
+app.post("/api/orders/proof/answer", limit("answer", 20, 300), async (req, res) => {
+  try {
+    const ask = proofAsk(req, res);
+    if (!ask) return;
+    const state = req.body.approved === true ? "approved" : "change", note = state === "change" ? clean(req.body.note, 500) : "";
+    if (state === "change" && note.length < 2) return res.status(400).json({ error: "Please write what to change." });
+    await ensureSchema();
+    // an approved design stays approved; only a new design from the owner starts again
+    const rows = await database()`
+      update order_proofs p set state = ${state}, note = ${note}, answered_at = now() from orders o
+      where o.id = p.order_id and p.id = ${ask.id} and p.state <> 'approved' and o.order_number = ${ask.number}
+        and o.status in ('Pending','Confirmed','Processing')
+        and right(regexp_replace(o.customer_mobile, '[^0-9]', '', 'g'), 10) = ${ask.mobile}
+      returning p.state
+    `;
+    if (!rows.length) return res.status(409).json({ error: "The design was changed or already approved. Please check the status again." });
+    res.json({ ok: true, state: rows[0].state });
+  } catch (error) {
+    console.error("Design answer failed:", error.message);
+    res.status(500).json({ error: "Your answer could not be saved. Please try again." });
+  }
+});
+
 // The advance a customer still has to pay. Only for a confirmed order whose cost the owner has saved: before that, the
 // rates come from the customer's own browser and cannot be trusted. The owner's expense is never sent.
 function advanceFor({ status, items, cost }, shop) {
@@ -266,13 +366,14 @@ app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
     }
     await ensureSchema();
     const rows = await database()`
-      select order_number, status, items, cost, created_at, (select data from site_content where key = 'shop') as shop from orders
+      select order_number, status, items, cost, created_at, (select data from site_content where key = 'shop') as shop,
+             (select json_build_object('id', p.id, 'state', p.state, 'note', p.note) from order_proofs p where p.order_id = orders.id) as proof from orders
       where order_number = ${orderNumber}
         and right(regexp_replace(customer_mobile, '[^0-9]', '', 'g'), 10) = ${digits.slice(-10)}
     `;
     if (!rows.length) return res.status(404).json({ error: "Order not found." });
-    const { items, cost, shop, ...order } = rows[0];
-    res.json({ order: { ...order, pay: advanceFor(rows[0], shop), items: items.map(i => ({
+    const { items, cost, shop, proof, ...order } = rows[0];
+    res.json({ order: { ...order, proof: order.status === "Cancelled" ? null : proof, pay: advanceFor(rows[0], shop), items: items.map(i => ({
       product_name: i.product_name, colour: i.colour, size: i.size, quantity: i.quantity })) } });
   } catch (error) {
     console.error("Order tracking failed:", error.message);
@@ -332,7 +433,8 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
       select id, order_number, customer_name, customer_mobile, delivery_address,
              print_text, items, status, cost, created_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
              (select coalesce(json_agg(json_build_object('id', f.id, 'item_key', f.item_key, 'kind', f.kind, 'type', f.type) order by f.kind desc), '[]'::json)
-              from order_files f where f.order_id = orders.id) as files
+              from order_files f where f.order_id = orders.id) as files,
+             (select json_build_object('state', p.state, 'note', p.note, 'answered_at', p.answered_at) from order_proofs p where p.order_id = orders.id) as proof
       from orders order by created_at desc limit 2000
     `;
     res.json({ orders: rows });

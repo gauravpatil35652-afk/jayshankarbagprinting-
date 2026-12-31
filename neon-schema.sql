@@ -63,3 +63,17 @@ create table if not exists public.order_files (
   created_at timestamptz not null default now(),
   unique (order_id, item_key, kind)
 );
+
+
+-- The final design the customer approves before printing: one for each order
+create table if not exists public.order_proofs (
+  order_id uuid primary key references public.orders (id) on delete cascade,
+  id uuid not null default gen_random_uuid(),
+  type text not null,
+  size integer not null,
+  data bytea not null,
+  state text not null default 'waiting' check (state in ('waiting','approved','change')),
+  note text not null default '',
+  created_at timestamptz not null default now(),
+  answered_at timestamptz
+);

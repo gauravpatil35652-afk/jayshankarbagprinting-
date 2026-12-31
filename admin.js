@@ -74,9 +74,41 @@
   const due=advanceDue(o);
   return due?'<div class="status-row"><p><b>Advance to receive: '+money(due)+'</b>'+(site.shop().upi?"":"<br>Add your UPI ID in Website, Shop details, so customers can pay online.")+'</p><button class="btn ghost" type="button" data-paid>Mark '+money(due)+' received</button></div>':"";
  }
+ // ---- design approval: the final picture goes to the customer, who approves it on the tracking page
+ const canProof=o=>o.status==="Pending"||working(o),approved=o=>o.proof?.state==="approved";
+ const trackUrl=o=>new URL("track.html",location.href).href.split(/[?#]/)[0]+"?order="+o.order_number;
+ function proofLine(o){
+  const p=o.proof;if(!p&&!canProof(o))return "";
+  const text=!p?"Not added yet":approved(o)?"Approved by the customer on "+day({created_at:p.answered_at}):p.state==="change"?"The customer wants a change":"Waiting for the customer";
+  const link="https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+" चे डिझाईन तयार आहे.","नाव, नंबर, स्पेलिंग आणि रंग तपासा आणि खालील लिंकवर मंजुरी द्या. मंजुरीनंतरच छपाई सुरू होईल.",trackUrl(o)].join("\n"));
+  return '<div class="proof" data-state="'+esc(p?p.state:"none")+'"><p><b>Design approval:</b> '+esc(text)+'</p>'+(p&&p.note?'<p class="due-note">'+esc(p.note)+'</p>':"")+'<div class="proof-tools">'
+   +(p?'<button class="btn ghost" type="button" data-proof-show>Show final design</button>':"")
+   +(p&&p.state==="waiting"&&canProof(o)?'<a class="btn" data-proof-send href="'+esc(link)+'" target="_blank" rel="noopener">Ask for approval on WhatsApp</a>':"")
+   +(canProof(o)?'<label class="btn ghost"><span>'+(p?"Change final design":"Add final design")+'</span><input type="file" accept="image/png,image/jpeg,image/webp" data-proof></label>':"")+'</div></div>';
+ }
+ async function addProof(o,input,note){
+  const file=input.files[0];if(!file)return;
+  if(approved(o)&&!confirm("The customer already approved the design. With a new design they must approve again. Go on?")){input.value="";return;}
+  input.disabled=true;note.textContent="Saving the design…";
+  try{
+   const image=await createImageBitmap(file).catch(()=>{throw new Error("Please choose a JPG, PNG or WEBP picture.");}),k=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(image.width*k));canvas.height=Math.max(1,Math.round(image.height*k));
+   const g=canvas.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,canvas.width,canvas.height);g.drawImage(image,0,0,canvas.width,canvas.height);
+   await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/proof",{method:"POST",body:JSON.stringify({data:canvas.toDataURL("image/jpeg",.88).split(",")[1]})});
+   await load();$("summary").textContent=o.order_number+": design saved. Now ask the customer for approval.";
+  }catch(error){input.disabled=false;input.value="";note.textContent="Design not saved: "+error.message;}
+ }
+ async function showProof(o,button){
+  button.disabled=true;button.textContent="Loading…";
+  try{
+   const response=await fetch(base()+"/api/admin/orders/"+encodeURIComponent(o.id)+"/proof",{headers:{"Authorization":"Bearer "+token}});
+   if(!response.ok)throw new Error("The design could not be loaded.");
+   const img=new Image();img.src=URL.createObjectURL(await response.blob());img.alt="Final design";button.closest(".proof").append(img);button.remove();
+  }catch(error){button.disabled=false;button.textContent="Try again";button.closest(".order-card").querySelector(".admin-feedback").textContent=error.message;}
+ }
  function statusLink(o){
   const c=costOf(o),due=o.cost&&!unrated(o,c)&&o.status!=="Cancelled"&&o.status!=="Pending"?sums(o,c).balance:0;
-  const text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+STATUS_TEXT[o.status],o.deliver_by&&working(o)&&o.deliver_by>=localDay(new Date())?"डिलिव्हरीची तारीख: "+o.deliver_by.split("-").reverse().join("/"):"",due>0?"बाकी रक्कम: "+money(due):"",site.shop().upi&&advanceDue(o)?"अ‍ॅडव्हान्स ("+site.shop().advance+"%): "+money(advanceDue(o))+". खालील लिंकवर UPI ने भरा.":"",o.status==="Delivered"||o.status==="Cancelled"?"":"ऑर्डर कुठे आहे ते पहा: "+new URL("track.html",location.href).href.split(/[?#]/)[0]+"?order="+o.order_number].filter(Boolean).join("\n");
+  const text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+STATUS_TEXT[o.status],o.deliver_by&&working(o)&&o.deliver_by>=localDay(new Date())?"डिलिव्हरीची तारीख: "+o.deliver_by.split("-").reverse().join("/"):"",due>0?"बाकी रक्कम: "+money(due):"",site.shop().upi&&advanceDue(o)?"अ‍ॅडव्हान्स ("+site.shop().advance+"%): "+money(advanceDue(o))+". खालील लिंकवर UPI ने भरा.":"",o.status==="Delivered"||o.status==="Cancelled"?"":"ऑर्डर कुठे आहे ते पहा: "+trackUrl(o)].filter(Boolean).join("\n");
   return "https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text);
  }
  // the customer's logo and design picture; they load only when asked for, to save mobile data
@@ -101,8 +133,9 @@
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul>'+advanceLine(o)+'<div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-send-bill type="button">'+(o.status==="Pending"?"Send quotation on WhatsApp":"Send bill on WhatsApp")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul>'+proofLine(o)+advanceLine(o)+'<div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-send-bill type="button">'+(o.status==="Pending"?"Send quotation on WhatsApp":"Send bill on WhatsApp")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" data-status-link href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
+ list.addEventListener("change",e=>{if(e.target.matches("[data-proof]")){const card=e.target.closest(".order-card");addProof(orders.find(o=>o.id===card.dataset.id),e.target,card.querySelector(".admin-feedback"));}});
  // ---- change or delete an order
  const editRow=(i,n)=>'<fieldset class="edit-item" data-was="'+n+'"><legend>Bag</legend><div class="fields"><label>Bag type<select name="product_id">'+bagOptions(i.product_id,i.product_name)+'</select></label><label>Size (inch)<input name="size" maxlength="40" value="'+esc(i.size)+'" required></label><label>Colour<input name="colour" maxlength="40" value="'+esc(i.colour)+'" required></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="'+esc(i.quantity)+'" required></label><label>Front print<input name="front_text" maxlength="200" value="'+esc(i.front_text||"")+'"></label><label>Back print<input name="back_text" maxlength="200" value="'+esc(i.back_text||"")+'"></label><label class="wide">Notes<input name="notes" maxlength="1000" value="'+esc(i.notes||"")+'"></label></div><button class="link-danger" type="button" data-bag-delete>Delete this bag</button></fieldset>';
  function editOrder(card){
@@ -128,6 +161,7 @@
  list.addEventListener("click",async e=>{
   const card=e.target.closest(".order-card");if(!card)return;const hit=s=>e.target.closest("["+s+"]");
   if(hit("data-files"))showFiles(orders.find(x=>x.id===card.dataset.id),hit("data-files"));
+  else if(hit("data-proof-show"))showProof(orders.find(x=>x.id===card.dataset.id),hit("data-proof-show"));
   else if(hit("data-paid")){
    const o=orders.find(x=>x.id===card.dataset.id),c=costOf(o),due=advanceDue(o);
    if(!confirm("Is "+money(due)+" from "+o.customer_name+" in your bank account? Check your bank or UPI app, not only the screenshot."))return;
@@ -172,7 +206,7 @@
   bars("by-status",all.length?states.map(s=>[s,all.filter(o=>o.status===s).length]):[]);
   // promised for today, tomorrow or already late come first; then, oldest first: new orders to confirm, then delivered orders with money due
   const urgent=orders.filter(dueNote).sort((a,b)=>a.deliver_by<b.deliver_by?-1:1).map(o=>[o,dueNote(o),0]);
-  const todo=urgent.concat([...orders].reverse().flatMap(o=>{const b=sums(o,costOf(o)).balance;return o.status==="Pending"?[[o,"New order, confirm it",0]]:o.status==="Delivered"&&b>0?[[o,"Delivered, "+money(b)+" due",b]]:[];}));
+  const todo=urgent.concat([...orders].reverse().flatMap(o=>{const b=sums(o,costOf(o)).balance;return canProof(o)&&o.proof?.state==="change"?[[o,"Design change: "+o.proof.note,0]]:o.status==="Confirmed"&&approved(o)?[[o,"Design approved, start the work",0]]:o.status==="Pending"?[[o,"New order, confirm it",0]]:o.status==="Delivered"&&b>0?[[o,"Delivered, "+money(b)+" due",b]]:[];}));
   const quiet=allPeople().filter(p=>p.remind).length;
   $("todo").innerHTML=(quiet?'<li><div><b>'+quiet+(quiet===1?" customer has":" customers have")+' not ordered for 3 months</b><small>Send a reminder</small></div><button class="btn ghost" type="button" data-quiet>Show</button></li>':"")+(todo.length?todo.slice(0,6).map(([o,why,due])=>{const text=due?"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. Order "+o.order_number+": balance "+money(due)+" is due. Thank you.":"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. We have received your order "+o.order_number+".";return '<li><div><b>'+esc(o.customer_name)+'</b><small>'+esc(why)+' · '+esc(day(o))+'</small></div><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(working(o)?statusLink(o):"https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text))+'">WhatsApp</a></li>';}).join("")+(todo.length>6?"<li><small>And "+(todo.length-6)+" more in Orders</small></li>":""):quiet?"":"<li>Nothing is waiting. All clear.</li>");
  }
@@ -324,7 +358,7 @@
   return paper("Job sheet",o,"Order date: "+esc(day(o))+(o.deliver_by?"<br><b>Ready by: "+esc(dueDay(o))+"</b>":""),
    '<p><b>Customer:</b> '+esc(o.customer_name)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")
    +o.items.map((i,n)=>'<div class="job"><h2>'+(n+1)+'. '+esc(i.product_name)+' <span>'+Number(i.quantity).toLocaleString("en-IN")+' bags</span></h2><p><b>Size:</b> '+esc(i.size)+' &nbsp; <b>Colour:</b> '+esc(i.colour)+'</p>'+printLine(i)+'<div class="steps"><span>☐ Cutting</span><span>☐ Printing</span><span>☐ Checking</span><span>☐ Packing</span></div></div>').join("")
-   +'<div class="sign"><span>Work done by: ______________</span><span>Checked by: ______________</span></div>');
+   +'<p><b>Design:</b> '+(approved(o)?"approved by the customer on "+esc(day({created_at:o.proof.answered_at})):"NOT approved by the customer yet. Do not print.")+'</p><div class="sign"><span>Work done by: ______________</span><span>Checked by: ______________</span></div>');
  }
  function drawCost(){
   const field=(name,label,value)=>'<label>'+label+'<input name="'+name+'" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="'+(value||"")+'" placeholder="0"></label>';
@@ -385,7 +419,7 @@
  list.addEventListener("change",async e=>{
   const f=e.target;if(!f.matches("[data-due]")||!f.validity.valid)return;
   const card=f.closest(".order-card"),o=orders.find(x=>x.id===card.dataset.id),note=card.querySelector(".admin-feedback");note.textContent="Saving…";
-  try{const {order}=await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/deliver-by",{method:"PATCH",body:JSON.stringify({deliver_by:f.value||null})});o.deliver_by=order.deliver_by;drawHome();card.querySelector("a.btn[target]").href=statusLink(o);note.textContent=o.deliver_by?"Delivery date saved: "+dueDay(o)+".":"Delivery date removed.";}
+  try{const {order}=await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/deliver-by",{method:"PATCH",body:JSON.stringify({deliver_by:f.value||null})});o.deliver_by=order.deliver_by;drawHome();card.querySelector("[data-status-link]").href=statusLink(o);note.textContent=o.deliver_by?"Delivery date saved: "+dueDay(o)+".":"Delivery date removed.";}
   catch(error){f.value=o.deliver_by||"";note.textContent="Date not saved: "+error.message;}
  });
  list.addEventListener("click",async e=>{
@@ -393,7 +427,9 @@
   if(p){const card=p.closest(".order-card");if(!(p.hasAttribute("data-job")?printJob:printBill)(orders.find(o=>o.id===card.dataset.id)))card.querySelector(".admin-feedback").textContent="Allow pop-ups to print.";return;}
   if(e.target.closest("[data-send-bill]")){const card=e.target.closest(".order-card");sendBill(orders.find(o=>o.id===card.dataset.id),card.querySelector(".admin-feedback"));return;}
   const b=e.target.closest("[data-save]");if(!b)return;
-  const card=b.closest(".order-card"),feedback=card.querySelector(".admin-feedback"),next=b.dataset.save||card.querySelector("[data-status]").value;b.disabled=true;
+  const card=b.closest(".order-card"),feedback=card.querySelector(".admin-feedback"),next=b.dataset.save||card.querySelector("[data-status]").value,o=orders.find(x=>x.id===card.dataset.id);
+  if(next==="Processing"&&o.status!=="Processing"&&!approved(o)&&!confirm("The customer has not approved the design yet. Start the work anyway?"))return;
+  b.disabled=true;
   try{await api("/api/admin/orders/"+encodeURIComponent(card.dataset.id),{method:"PATCH",body:JSON.stringify({status:next})});await load();$("summary").textContent=card.querySelector("h3").textContent+" is now "+next+".";}
   catch(error){feedback.textContent="Update failed: "+error.message;}
   finally{b.disabled=false;}

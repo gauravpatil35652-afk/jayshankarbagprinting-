@@ -39,6 +39,41 @@
       el("p", "After you pay, send the screenshot on WhatsApp. We check the payment and then show it here."));
     return box;
   }
+  // The final design: the customer approves it or writes what to change. Nothing is printed before that.
+  function proofBox(order, mobile) {
+    const p = order.proof, box = el("section", ""), who = { order_number: order.order_number, customer_mobile: mobile, id: p.id };
+    const open = ["Pending", "Confirmed", "Processing"].includes(order.status);
+    const post = (path, body) => fetch(base + "/api/orders/proof" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(70000) });
+    box.className = "pay-box proof-box";
+    const picture = el("p", "Loading the design…"), below = document.createElement("div");
+    box.append(el("h3", "Your design"), picture, below);
+    const done = state => below.replaceChildren(el("p", state === "approved" ? "You approved this design. Thank you!" : "We got your change request. We will send you a new design."));
+    const wa = text => { const a = Object.assign(el("a", "Tell us on WhatsApp too"), { className: "btn ghost", target: "_blank", rel: "noopener", href: "https://wa.me/" + BUSINESS.whatsapp + "?text=" + encodeURIComponent("Order " + order.order_number + ": " + text) }); return a; };
+    function ask() {
+      const yes = el("button", "Approve the design"), label = el("label", "What should we change?"), text = document.createElement("textarea"), no = el("button", "Ask for this change"), say = el("p", "");
+      yes.type = no.type = "button"; yes.className = "btn"; no.className = "btn ghost"; text.maxLength = 500; text.rows = 3; label.append(text); say.setAttribute("role", "status");
+      const answer = async approved => {
+        const wish = text.value.trim();
+        if (!approved && wish.length < 2) { say.textContent = "Please write what to change."; text.focus(); return; }
+        yes.disabled = no.disabled = true; say.textContent = "Saving…";
+        try {
+          const response = await post("/answer", { ...who, approved, note: wish }), result = await response.json();
+          if (!response.ok) throw new Error(response.status === 409 ? result.error : "");
+          done(result.state); below.append(wa(approved ? "I approve the design." : "Please change the design: " + wish));
+        } catch (error) { yes.disabled = no.disabled = false; say.textContent = error.message.startsWith("The design was") ? error.message : "Your answer could not be saved. Please try again."; }
+      };
+      yes.addEventListener("click", () => answer(true)); no.addEventListener("click", () => answer(false));
+      below.replaceChildren(el("p", "Check the name, phone number, spelling and colours. We print exactly this design."), yes, label, no, say);
+    }
+    post("", who).then(r => { if (!r.ok) throw new Error(); return r.blob(); }).then(blob => {
+      const img = new Image(); img.src = URL.createObjectURL(blob); img.alt = "Your design";
+      const full = Object.assign(document.createElement("a"), { href: img.src, target: "_blank", rel: "noopener" }); full.append(img); picture.replaceWith(full);
+      // no answer without seeing the picture
+      if (open && p.state === "waiting") ask();
+    }).catch(() => { picture.textContent = "The design could not be loaded. Please check the status again."; });
+    if (p.state !== "waiting") done(p.state);
+    return box;
+  }
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const button = form.querySelector("button"), d = new FormData(form);
@@ -67,6 +102,7 @@
         });
         out.append(list);
       }
+      if (o.proof) out.append(proofBox(o, String(d.get("mobile")).trim()));
       if (o.pay) out.append(payBox(o));
       const items = document.createElement("ul");
       (o.items || []).forEach(i => items.append(el("li", i.product_name + " · " + i.colour + " · " + i.size + " · " + i.quantity)));
