@@ -38,7 +38,7 @@ const SITE_DEFAULTS = {
     { title: "D-Cut bags in 7 sizes", button: "See catalogue", link: "catalogue.html", design: "suvidha" },
     { title: "Bags for weddings and special events", button: "Shop bags", link: "products.html?biz=events", design: "wedding" }
   ],
-  work: [["new-look", "Men's wear shop"], ["sd-mobile", "Mobile shop"], ["pakiza", "Footwear shop"], ["arman", "Tailoring shop"], ["dee-aar", "Garment shop"], ["hotel-galaxy", "Hotel"]].map(([file, caption]) => ({ photo: "work-" + file + ".webp", caption })),
+  work: [["new-look", "Men's wear shop"], ["sd-mobile", "Mobile shop"], ["pakiza", "Footwear shop"], ["arman", "Tailoring shop"], ["dee-aar", "Garment shop"]].map(([file, caption]) => ({ photo: "work-" + file + ".webp", caption })),
   styles: [["suvidha", "Food & restaurant businesses"], ["wedding", "Weddings & special events"], ["yellow-box", "Yellow box bag, black border"], ["floral", "Full-colour flower design"], ["silver", "Black bag, silver print"], ["white-box", "White box bag, black border"], ["pattern", "All-over pattern design"], ["name-repeat", "Shop name repeated all over"]].map(([design, caption]) => ({ design, caption })),
   faq: [
     { q: "Which bag styles can I enquire about?", a: "D-Cut, U-Cut, Loop Handle, Box, Side Gusset and Drawstring styles are listed in our collection." },
@@ -117,11 +117,6 @@ const SITE = window.SITE = (function () {
   site.money = n => "₹" + (n % 1 ? n.toFixed(2) : n);
   // only a colour the owner added or changed; the 3D bags have their own shade for the first ones
   site.hex = name => { const c = site.colours.find(c => c.name === name); return c && !SITE_DEFAULTS.colours.some(d => d.name === name && d.hex === c.hex) ? c.hex : ""; };
-  // The colour behind a bag comes from the bag itself. White and cream bags get gold, like the stand under them.
-  site.light = hex => { const n = parseInt(String(hex).slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 215; };
-  site.tone = hex => /^#[0-9a-f]{6}$/i.test(hex) ? site.light(hex) ? "#c79a3f" : hex : "";
-  const tones = document.head.appendChild(document.createElement("style"));
-  const drawTones = () => { tones.textContent = site.colours.filter(c => site.tone(c.hex)).map(c => ':is(.bag-pic,.spin-bag,.menu-grid a,#cart .row):has(img[data-colour="' + CSS.escape(c.name) + '"]){--bag:' + site.tone(c.hex) + "}").join("\n"); };
   site.photo = p => /^[0-9a-f-]{36}$/.test(p) ? api + "/api/photos/" + p : p;
 
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -131,7 +126,7 @@ const SITE = window.SITE = (function () {
     slides: (box, list) => {
       const dots = make("div", { className: "dots" }, ...list.map((s, i) => { const b = make("button", { type: "button" }); b.setAttribute("aria-label", "Banner " + (i + 1)); return b; }));
       dots.hidden = list.length < 2;
-      box.replaceChildren(...list.map((s, i) => make("div", { className: "slide", hidden: i > 0 }, make("div", {}, make(i ? "h2" : "h1", { textContent: s.title }), ...(i ? [] : [make("p", { textContent: "Printed non-woven bags for shops and events." })]), make("a", { className: "btn", href: s.link, textContent: s.button })), spin(s.design, s.title))), dots);
+      box.replaceChildren(...list.map((s, i) => make("div", { className: "slide", hidden: i > 0 }, make("div", {}, make(i ? "h2" : "h1", { textContent: s.title }), ...(i ? [] : [make("p", { textContent: "Printed non-woven bags for shops and events." })]), make("a", { className: "btn", href: s.link, textContent: s.button }), ...(i ? [] : [make("a", { className: "btn ghost", href: "product.html?id=d-cut#customizer", textContent: "Design your bag" })])), spin(s.design, s.title))), dots);
     },
     work: (box, list) => box.replaceChildren(...list.map(w => make("figure", {}, make("img", { src: site.photo(w.photo), loading: "lazy", decoding: "async", alt: "Printed bag: " + w.caption }), make("figcaption", { textContent: w.caption })))),
     styles: (box, list) => box.replaceChildren(...list.map(s => make("figure", {}, spin(s.design, s.caption), make("figcaption", { textContent: s.caption }), make("a", { className: "card-link", target: "_blank", rel: "noopener", textContent: "Ask for rate",
@@ -143,7 +138,6 @@ const SITE = window.SITE = (function () {
 
   // Fixed parts of the pages are only rebuilt when the owner has changed them.
   function paint() {
-    drawTones();
     for (const part in PARTS) {
       const box = document.querySelector('[data-list="' + part + '"]');
       if (!box || !(site.saved[part] || box.dataset.drawn)) continue;

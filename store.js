@@ -70,7 +70,17 @@ document.addEventListener("submit", e => {
   f.querySelector(".added").innerHTML = 'Added. <a href="cart.html">View cart</a>';
 });
 
-SITE.onChange(fillItems);
+// home page rows
+SITE.onChange(() => {
+  fillItems();
+  for (const [id, own] of [["row-dcut", true]]) {
+    const row = document.getElementById(id);
+    if (!row) continue;
+    const cards = ITEMS.filter(i => (i.id === "d-cut") === own);
+    row.innerHTML = cards.map(i => itemCard(i)).join("");
+    row.closest("section").hidden = !cards.length;
+  }
+});
 
 // home page banner
 if (document.querySelector(".slide")) {
