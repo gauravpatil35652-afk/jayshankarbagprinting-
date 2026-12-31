@@ -26,7 +26,7 @@ const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Pr
 // the rate follows the quantity in the cart
 const rateOf = i => SITE.rate(i.id, i.size, i.qty);
 // A bag added without the design tool can still get a logo here. A logo from the design tool is part of that design, so it is changed there.
-const logoTool = (i, n) => i.logoUploaded && !i.logoThumb ? "" : `<div class="cart-logo">${/^data:image\//.test(i.logoThumb || "") ? `<img src="${SITE.esc(i.logoThumb)}" alt="">` : ""}<label class="btn ghost"><span>${i.logoThumb ? "Change logo" : "Add logo"}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-logo="${n}"></label><small role="status"></small></div>`;
+const logoTool = (i, n) => i.logoUploaded && !i.logoThumb ? "" : `<div class="cart-logo">${/^data:image\//.test(i.logoThumb || "") ? `<img src="${SITE.esc(i.logoThumb)}" alt="">` : ""}<label class="cart-add"><span>${i.logoThumb ? "Change logo" : "Add logo"}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-logo="${n}"></label><small role="status"></small></div>`;
 async function addLogo(input) {
   const n = Number(input.dataset.logo), file = input.files[0], tool = input.closest(".cart-logo"), note = tool.querySelector("small"), before = JSON.stringify(getCart()[n]);
   if (!file) return false;
