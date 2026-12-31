@@ -62,7 +62,7 @@ async function spin(img){
  canvas.addEventListener("pointerdown",e=>{s.x=e.clientX;moved=0;});
  canvas.addEventListener("pointermove",e=>{
   if(s.x===null)return;
-  const dx=e.clientX-s.x;moved+=Math.abs(dx);s.x=e.clientX;s.angle+=dx*.015;s.dirty=true;s.hold=performance.now()+1200;wake();
+  const dx=(e.clientX-s.x)/(window.phoneFit||1);moved+=Math.abs(dx);s.x=e.clientX;s.angle+=dx*.015;s.dirty=true;s.hold=performance.now()+1200;wake();
   if(moved>6&&!canvas.hasPointerCapture(e.pointerId))canvas.setPointerCapture(e.pointerId);
  });
  for(const type of ["pointerup","pointercancel","pointerleave"])canvas.addEventListener(type,()=>{s.x=null;});

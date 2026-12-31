@@ -373,8 +373,8 @@ function studioRoom(THREE,renderer){
 }
 // A photo studio: soft boxes that the glossy bag reflects, a main lamp with real shadows and a light from behind.
 export function addLights(THREE,scene,renderer){
- scene.add(new THREE.HemisphereLight(0xffffff,0xa39c8c,1.05));
- const key=new THREE.DirectionalLight(0xfff6e6,1.85);key.position.set(-2.6,7.5,4.6);scene.add(key);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xa39c8c,.88));
+ const key=new THREE.DirectionalLight(0xfff6e6,1.45);key.position.set(-2.6,7.5,4.6);scene.add(key);
  const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(4,2.5,-5);scene.add(rim);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=4;

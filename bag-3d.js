@@ -45,7 +45,7 @@ if(stage){try{
  window.updateBag3D=()=>{update();face();draw();};
  window.setBag3DRotation=v=>{angle=(Number(v)||0)*Math.PI/180;draw();};
  el.addEventListener("pointerdown",e=>{x=e.clientX;goal=null;el.setPointerCapture(e.pointerId);});
- el.addEventListener("pointermove",e=>{if(x===null)return;angle+=(e.clientX-x)*.012;x=e.clientX;draw();});
+ el.addEventListener("pointermove",e=>{if(x===null)return;angle+=(e.clientX-x)*.012/(window.phoneFit||1);x=e.clientX;draw();});
  for(const t of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(t,()=>{x=null;hold=performance.now()+1200;});
  for(const id of ["print-ink","print-font","logo-size"])$(id)?.addEventListener("input",update);
  new ResizeObserver(resize).observe(el);resize();update();

@@ -32,7 +32,7 @@ sample.then(image=>{
   const scene=new THREE.Scene();addLights(THREE,scene,renderer);
   const state={canvas,ctx:canvas.getContext("2d"),scene,item,place:makeStand(THREE,scene),bag:null,angle:-.45,hold:0,last:0,x:null,visible:false,dirty:true};
   canvas.addEventListener("pointerdown",e=>{state.x=e.clientX;canvas.setPointerCapture(e.pointerId);});
-  canvas.addEventListener("pointermove",e=>{if(state.x===null)return;state.angle+=(e.clientX-state.x)*.015;state.x=e.clientX;state.dirty=true;});
+  canvas.addEventListener("pointermove",e=>{if(state.x===null)return;state.angle+=(e.clientX-state.x)*.015/(window.phoneFit||1);state.x=e.clientX;state.dirty=true;});
   for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,()=>{state.x=null;state.hold=performance.now()+1200;});
   canvas.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();state.hold=performance.now()+2500;state.angle+=e.key==="ArrowRight"?.35:-.35;state.dirty=true;});
   return state;

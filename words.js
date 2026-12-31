@@ -1305,6 +1305,7 @@ const WORDS = {
 "Need a rate for a bulk order?": ["जास्त बॅगचा दर हवा आहे?", "ज़्यादा बैग का रेट चाहिए?"],
 "Send the size, quantity and your logo on WhatsApp.": ["साइज, संख्या आणि लोगो WhatsApp वर पाठवा.", "साइज़, संख्या और लोगो WhatsApp पर भेजें।"],
 "Ask on WhatsApp": ["WhatsApp वर विचारा", "WhatsApp पर पूछें"],
+"Other size (inch)": ["दुसरा साइज (इंच)", "दूसरा साइज़ (इंच)"],
 "Size in inches": ["साइज (इंच)", "साइज़ (इंच)"],
 "Popular sizes": ["जास्त चालणाऱ्या साइज", "लोकप्रिय साइज़"],
 "Other bags": ["इतर बॅग", "दूसरे बैग"],

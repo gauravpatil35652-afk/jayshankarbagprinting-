@@ -43,7 +43,7 @@ try{
  status.textContent="3D preview ready · Drag the bag to rotate.";
  const canvas=renderer.domElement;
  canvas.addEventListener("pointerdown",e=>{dragging=true;startX=e.clientX;startRotation=rotation;canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing"});
- canvas.addEventListener("pointermove",e=>{if(!dragging)return;const deg=((THREE.MathUtils.radToDeg(startRotation)+(e.clientX-startX)*.65)%360+360)%360;$("rotateSlider").value=deg;updateRotation(deg)});
+ canvas.addEventListener("pointermove",e=>{if(!dragging)return;const deg=((THREE.MathUtils.radToDeg(startRotation)+(e.clientX-startX)*.65/(window.phoneFit||1))%360+360)%360;$("rotateSlider").value=deg;updateRotation(deg)});
  const stop=()=>{dragging=false;wait(1200);canvas.style.cursor="grab"};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
  // the bag always turns; it waits after a change, a drag or while the name is typed
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;let last=0,seen=true;

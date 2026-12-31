@@ -41,7 +41,7 @@ if (menu && siteNav) {
     if (siteNav.classList.contains("open") && !event.target.closest("header")) setMenuOpen(false);
   });
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 760) setMenuOpen(false);
+    if (window.innerWidth / (window.phoneFit || 1) > 760) setMenuOpen(false);
   });
 }
 
