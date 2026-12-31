@@ -316,6 +316,14 @@ body .lc-gallery-grid{display:grid!important;grid-template-columns:repeat(auto-f
 .track-steps li{border-color:var(--ln)!important;border-radius:8px!important;opacity:1!important;color:var(--mut)!important}.track-steps li.done{background:var(--g)!important;color:#fff!important}
 .app header .lang{font-size:16px!important}
 body .trust-band .trust-grid>div{align-content:start!important}
+.app .tabs a{box-shadow:none!important}
+.pagehead .btn{margin-top:16px!important}
+.pd-two label[for]{margin:0!important}
+/* 3D viewer */
+.viewer #stage{border-radius:10px!important;background:var(--sf)!important}
+.viewer .controls label{font-size:16px!important}
+.viewer #spin{border:1.5px solid var(--link)!important;border-radius:8px!important;background:var(--card)!important;color:var(--link)!important}
+.viewer #spin[aria-pressed="true"]{background:var(--hero)!important;color:var(--ink2)!important}
 @media(max-width:1180px){
  header .bar{gap:20px!important}.head-links{gap:16px!important}header #nav{gap:22px!important}
  body #related{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -369,5 +377,6 @@ body .trust-band .trust-grid>div{align-content:start!important}
  :root[data-theme] body.lux-cat .lc-hero{padding-top:24px!important;padding-bottom:16px!important}
 }
 @media(max-width:380px){.app header :is(.lang){padding:0 4px!important}.pd-two{grid-template-columns:1fr!important}}
+@media(min-width:700px) and (max-width:860px){body .items{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media print{header,footer,.tabs{display:none!important}}
 }
