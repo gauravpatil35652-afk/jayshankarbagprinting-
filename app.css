@@ -28,8 +28,7 @@
 .tabs a:focus-visible{outline:3px solid var(--app-on);outline-offset:-3px}
 .tabs b{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#b3261e;color:#fff;font:700 .72rem/18px var(--royal-body);text-align:center}
 /* out of the way while typing */
-.app body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus){padding-bottom:0}
-.app body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus) :is(.tabs,.wa-float){display:none}
+.app.typing :is(.tabs,.wa-float,#jsbp-top,.pd-mobile-actions){display:none}
 
 /* things that float must clear the tab bar */
 .app .wa-float{bottom:calc(var(--tabs-h) + 12px);width:52px;height:52px;padding:0;font-size:0;border-radius:50%;background:#0b7a3b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.2-4A8.5 8.5 0 1 1 8.3 19z'/%3E%3Cpath d='M9 8.500c-.3 3.5 3 6.7 6.5 6.500l.8-1.8-2-1.2-1 .9c-1-.4-1.8-1.2-2.2-2.200l.9-1-1.2-2z'/%3E%3C/svg%3E") center/28px no-repeat}

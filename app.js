@@ -11,6 +11,12 @@
   const setMode = () => root.classList.toggle("app", small.matches);
   small.addEventListener("change", setMode); setMode();
 
+  // The bars hide while typing. They come back a moment later, so they never land under a finger that is tapping a button.
+  let back;
+  const typing = e => e.target.matches?.("textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file])");
+  document.addEventListener("focusin", e => { if (typing(e)) { clearTimeout(back); root.classList.add("typing"); } });
+  document.addEventListener("focusout", e => { if (typing(e)) { clearTimeout(back); back = setTimeout(() => root.classList.remove("typing"), 400); } });
+
   // ---- bottom tabs
   const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   const page = location.pathname.split("/").pop() || "index.html";
