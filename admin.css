@@ -44,3 +44,20 @@ details.data{margin-top:12px;font-size:.9rem}details.data table{margin-top:8px}
 @media(max-width:600px){.tabs{flex-wrap:wrap;overflow:visible}body .tabs button{flex:1 1 30%;padding:0 6px}.grid2{gap:0}}
 .new-alert{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fdf0cf;border:1px solid #e0b85a;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:600}.new-alert[hidden]{display:none}
 .count-badge{display:inline-block;min-width:22px;padding:2px 6px;margin-left:4px;border-radius:999px;background:#fdf0cf;border:1px solid #e0b85a;color:#24352b;font-size:.8rem;text-align:center;box-sizing:border-box}
+
+.print-info{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#f8f5ec;font-size:.92rem;line-height:1.6;overflow-wrap:anywhere}
+.print-info i{display:inline-block;width:14px;height:14px;margin:0 5px 0 2px;border:1px solid #8a8268;border-radius:50%;vertical-align:-2px}
+.call{display:inline-block;padding:6px 0;color:#17613f;font-weight:600}
+.cost-sum{display:flex;flex-wrap:wrap;gap:4px 18px}.order-card .cost-sum b{margin:0}.cost-sum small{flex-basis:100%}
+body{font-variant-numeric:lining-nums}header .brand span{font-size:.75rem}details.data summary{padding:8px 0}
+.people a{display:inline-block;padding:10px 0}
+@media(max-width:600px){
+ .status-row{display:grid;grid-template-columns:1fr 1fr}.status-row label,.status-row p{grid-column:1/-1}
+ .status-row .btn{margin:0;padding-left:8px;padding-right:8px;text-align:center}
+ .status-row{align-items:stretch}.cost-item output:empty{display:none}
+ .people,.people tbody,.people tr,.people td{display:block;border:0}.people tr:first-child{display:none}
+ .people tr{padding:12px 0;border-top:1px solid #e6dfc9}.people td,.scroll .people td.num{display:flex;justify-content:space-between;gap:12px;padding:4px 0;text-align:right}
+ .people td:first-child{display:block;text-align:left}.people td[data-l]:before{content:attr(data-l);color:#5b6a60}
+ .people td:last-child a{flex:1;min-height:44px;box-sizing:border-box;padding:10px;border:1px solid #b98d3f;border-radius:999px;text-align:center;text-decoration:none}
+ body footer{padding-bottom:28px!important}
+}
