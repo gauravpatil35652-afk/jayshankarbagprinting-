@@ -1,6 +1,6 @@
 // Rotatable 3D card for every bag style. One WebGL renderer is shared, so phones do not run out of contexts.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,LOOKS,makeBag,addLights} from "./bag-models.js?v=8";
+import {BAG_TYPES,LOOKS,makeBag,addLights} from "./bag-models.js?v=9";
 
 const grid=document.getElementById("gallery3d");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;

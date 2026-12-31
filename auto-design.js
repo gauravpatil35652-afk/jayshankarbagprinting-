@@ -1,5 +1,5 @@
 // Auto design: turns a shop name and/or logo into ready bag designs. Everything runs on the visitor's own device.
-import {faceCanvas,contrast} from "./bag-models.js?v=8";
+import {faceCanvas,contrast} from "./bag-models.js?v=9";
 
 const $=id=>document.getElementById(id);
 const CLOTH={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff","Milky White":"#f4f0e5",Brown:"#8b5a2b"};

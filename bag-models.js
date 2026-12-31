@@ -21,6 +21,38 @@ const SIGN='"Yatra One","Tiro Devanagari Marathi",serif',BOLD='Anton,Impact,sans
 await Promise.race([new Promise(r=>setTimeout(r,2500)),
  Promise.all([["40px "+SIGN,SHOP.name+WEDDING.title+WEDDING.names],["40px "+BOLD,"ABC 0123"],["700 40px "+BODY,WEDDING.top+WEDDING.foot],["700 40px "+BODY,SHOP.address]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
 
+// iPhone Safari can measure Marathi and Hindi text on a canvas as zero wide, which pushes it off the bag.
+// So this text is drawn once on a spare canvas, its real edges are found, and it is placed with those.
+const INDIC=/[\u0900-\u0dff]/,edges=new Map();let spare;
+document.fonts.addEventListener?.("loadingdone",()=>edges.clear());
+function inkEdges(text,font){ // left edge and width for a 1px font size
+ const px=parseFloat(font.match(/([\d.]+)px/)[1]),key=font.replace(/[\d.]+px/,"")+"|"+text;
+ if(!edges.has(key)){
+  if(!spare){spare=document.createElement("canvas");spare.width=2048;spare.height=128;}
+  const c=spare.getContext("2d",{willReadFrequently:true}),W=spare.width,H=spare.height;let found={left:0,width:.6*text.length};
+  for(const size of [48,16,6]){
+   c.clearRect(0,0,W,H);c.font=font.replace(/[\d.]+px/,size+"px");c.textAlign="left";c.textBaseline="middle";c.fillText(text,24,H/2);
+   const d=c.getImageData(0,0,W,H).data;let a=W,b=-1;
+   for(let i=3,n=0;i<d.length;i+=4,n++)if(d[i]>40){const p=n%W;if(p<a)a=p;if(p>b)b=p;}
+   if(b<0)break;
+   found={left:(a-24)/size,width:(b-a+1)/size};if(b<W-4)break; // touching the edge: try a smaller size
+  }
+  edges.set(key,found);
+ }
+ const e=edges.get(key);return {left:e.left*px,width:e.width*px};
+}
+function steadyText(x){
+ const measure=x.measureText.bind(x);x.measureText=t=>INDIC.test(t)?{width:inkEdges(t,x.font).width}:measure(t);
+ for(const name of ["fillText","strokeText"]){
+  const draw=x[name].bind(x);
+  x[name]=(t,px,py,max)=>{
+   if(!INDIC.test(t))return max===undefined?draw(t,px,py):draw(t,px,py,max);
+   const e=inkEdges(t,x.font),k=max&&e.width>max?max/e.width:1,from=x.textAlign==="center"?-e.width/2:x.textAlign==="right"?-e.width:0;
+   x.save();x.translate(px,py);x.scale(k,1);x.textAlign="left";draw(t,from-e.left,0);x.restore();
+  };
+ }
+ return x;
+}
 const spaced=(x,px)=>{if("letterSpacing" in x)x.letterSpacing=px+"px";};
 
 function trishul(x,ink,accent){ // about 100 high, centred on 0, top at 0
@@ -239,7 +271,7 @@ function drawDesign(x,H,style,cloth,d){
 // one printed side of a bag as a flat picture; plain leaves out the fabric grain and stitches
 export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,design,plain,res=512}){
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
- const x=c.getContext("2d");x.scale(res/512,c.height/H);
+ const x=steadyText(c.getContext("2d"));x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
  if(art&&!wedding)x.drawImage(art,0,0,512,H);
  // fabric grain
