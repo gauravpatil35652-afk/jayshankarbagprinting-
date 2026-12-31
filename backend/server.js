@@ -49,6 +49,7 @@ function ensureSchema() {
       updated_at timestamptz not null default now()
     )
   `.then(() => database()`alter table public.orders add column if not exists cost jsonb`)
+    .then(() => database()`alter table public.orders add column if not exists deliver_by date`)
     .then(() => database()`
       create table if not exists public.customers (
         mobile text primary key check (mobile ~ '^[0-9]{10,15}$'),
@@ -244,7 +245,7 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
-             print_text, items, status, cost, created_at
+             print_text, items, status, cost, created_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by
       from orders order by created_at desc limit 2000
     `;
     res.json({ orders: rows });
@@ -269,6 +270,28 @@ app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
   } catch (error) {
     console.error("Order update failed:", error.message);
     res.status(500).json({ error: "Order status could not be updated." });
+  }
+});
+
+// The day the owner promised the bags. Private: the public tracking route does not return it.
+app.patch("/api/admin/orders/:id/deliver-by", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    const day = req.body?.deliver_by || null;
+    if (day !== null && !(typeof day === "string" && /^20\d\d-\d\d-\d\d$/.test(day) && new Date(day + "T00:00:00Z").toJSON()?.startsWith(day))) {
+      return res.status(400).json({ error: "Please choose a valid date." });
+    }
+    await ensureSchema();
+    const rows = await database()`
+      update orders set deliver_by = ${day}::date, updated_at = now()
+      where id = ${req.params.id}
+      returning id, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Delivery date failed:", error.message);
+    res.status(500).json({ error: "Delivery date could not be saved." });
   }
 });
 

@@ -122,3 +122,6 @@ body>footer :is(strong,p){border:0!important;color:#fff!important}
 
 /* order alerts */
 .alerts{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.alerts p{margin:0}.alerts>div:last-child{display:flex;gap:8px;flex-wrap:wrap}.alerts .btn{margin:0}
+
+/* delivery date */
+.status-row input[type=date]{width:100%;max-width:220px;margin:4px 0 0}.order-card .due-note{color:#a3341b;font-weight:700}@media(max-width:600px){.status-row input[type=date]{max-width:none}}
