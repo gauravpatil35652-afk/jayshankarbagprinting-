@@ -3,8 +3,9 @@
 @layer homehide,home,tones;
 @supports (background:color-mix(in srgb,red 10%,blue)) and selector(:has(a)){
 @layer tones{
-:root{--tone:16%}:root[data-theme="dark"]{--tone:26%}
-body .items .bag-item-card .bag-pic,body .designs figure .spin-bag,body .pd-stage,.menu-page .menu-grid a:has(img[data-colour]) img,.home #types .menu-grid a,body #cart .row>img,:root[data-theme] body.lux-cat .lc-gallery-grid .lc-3d-card canvas,:root[data-theme] body.lux-cat .lc-stage{background:color-mix(in srgb,var(--bag,#0d5c3a) var(--tone),var(--bg))!important}
+/* on dark pages a plain dark grey is mixed in, not the green page colour: red on green looks muddy brown */
+:root{--tone:16%;--tone-base:var(--bg)}:root[data-theme="dark"]{--tone:44%;--tone-base:#17151c}
+body .items .bag-item-card .bag-pic,body .designs figure .spin-bag,body .pd-stage,.menu-page .menu-grid a:has(img[data-colour]) img,.home #types .menu-grid a,body #cart .row>img,:root[data-theme] body.lux-cat .lc-gallery-grid .lc-3d-card canvas,:root[data-theme] body.lux-cat .lc-stage{background:color-mix(in srgb,var(--bag,#0d5c3a) var(--tone),var(--tone-base))!important}
 body .pd-stage,body .pd-stage canvas,:root[data-theme] body.lux-cat .lc-stage{transition:background-color .3s!important}
 }
 }

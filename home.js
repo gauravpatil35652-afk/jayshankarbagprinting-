@@ -15,9 +15,17 @@ SITE.onChange(() => {
 {
   const text = document.getElementById("try-text"), print = document.querySelector(".try-print"), own = print.querySelector(".try-own");
   // the name is shown from an attribute, so the page translation never changes it
+  let wait = 0;
+  window.jsbpShopName = "";
   const draw = () => {
     const name = text.value.trim();
     own.dataset.name = name;
+    // the 3D bags on this page get the name too, after a short pause in typing (photo-studio.js)
+    if (name !== window.jsbpShopName) {
+      window.jsbpShopName = name;
+      clearTimeout(wait);
+      wait = setTimeout(() => dispatchEvent(new Event("jsbp-shop-name")), 450);
+    }
     print.classList.toggle("named", !!name);
     // the largest letters that fit; a very long word is broken instead of getting too small to read
     const over = () => print.scrollWidth > print.clientWidth || print.scrollHeight > print.clientHeight;

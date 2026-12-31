@@ -3,12 +3,20 @@
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=14";
+import {LOOKS,contrast,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=14";
 await fontsReady;
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
 const DEFAULTS={"d-cut":"Red","u-cut":"Green","loop-handle":"Blue",loop:"Blue",box:"Brown","side-gusset":"Milky White",drawstring:"Purple"};
 const cache=new Map();let studio;
+// The shop name typed on the home page. While there is one, it is printed on every bag that normally has our own sample print.
+let brand=window.jsbpShopName||"";
+const LAYOUTS={"d-cut":"border","u-cut":"clean",loop:"band","loop-handle":"band",box:"badge","side-gusset":"pattern",drawstring:"flowers"};
+const samplePrint=(type,cloth)=>{
+ if(!brand)return {shop:true};
+ const dark=contrast(cloth,"#fffaf0")>3;
+ return {both:true,design:{name:brand,layout:LAYOUTS[type]||"clean",ink:dark?"#fffaf0":"#8a1216",accent:dark?"#ffd257":"#a85f08",font:"'Yatra One','Hind',sans-serif",scale:1}};
+};
 function openStudio(){
  if(!studio){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -21,10 +29,10 @@ function openStudio(){
  return studio;
 }
 function photo(type,colour){
- const key=type+colour;if(cache.has(key))return cache.get(key);
+ const key=type+colour+brand;if(cache.has(key))return cache.get(key);
  const {renderer,scene,camera,place,holder}=openStudio();
  disposeBag(holder);holder.rotation.y=-.5;
- const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
+ const cloth=SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],bag=makeBag(THREE,type,cloth,samplePrint(type,cloth));
  holder.add(bag);
  place(bag,-.5,camera);
  renderer.render(scene,camera);
@@ -56,8 +64,9 @@ async function spin(img){
  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=528;canvas.className="spin-canvas";
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt+". 3D bag, drag to rotate.");
  host.classList.add("spin-host");host.append(canvas);img.style.opacity=0;
- const s={canvas,ctx:canvas.getContext("2d"),angle:-.5,visible:false,dirty:true,drawn:false,hold:0,last:0,x:null,key:[img.dataset.bag,img.dataset.colour,file||img.dataset.look||"",print.res].join("|"),
-  build:()=>makeBag(THREE,img.dataset.bag,style?.colour||SITE.hex(img.dataset.colour)||COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White,print)};
+ const s={canvas,ctx:canvas.getContext("2d"),angle:-.5,visible:false,dirty:true,drawn:false,hold:0,last:0,x:null,key:[img.dataset.bag,img.dataset.colour,file||img.dataset.look||"",print.res].join("|"),sample:!!print.shop,
+  build:()=>{const cloth=style?.colour||SITE.hex(img.dataset.colour)||COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White;return makeBag(THREE,img.dataset.bag,cloth,s.sample?{...samplePrint(img.dataset.bag,cloth),res:print.res}:print);}};
+ if(s.sample){s.plainKey=s.key;s.key+="|"+brand;}
  let moved=0;
  canvas.addEventListener("pointerdown",e=>{s.x=e.clientX;moved=0;});
  canvas.addEventListener("pointermove",e=>{
@@ -108,3 +117,11 @@ function pump(){const img=queue.values().next().value;if(!img){busy=false;return
 function scan(){document.querySelectorAll("img[data-bag]").forEach(i=>{if(i.dataset.done!==i.dataset.bag+"|"+i.dataset.colour)queue.add(i);});if(!busy&&queue.size){busy=true;requestAnimationFrame(pump);}}
 new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-bag","data-colour"]});
 scan();
+addEventListener("jsbp-shop-name",()=>{
+ if(brand===window.jsbpShopName)return;
+ if(brand)for(const key of cache.keys())if(key.endsWith(brand))cache.delete(key);
+ brand=window.jsbpShopName;
+ for(const s of spins)if(s.sample){s.key=s.plainKey+"|"+brand;s.dirty=true;s.drawn=false;}
+ document.querySelectorAll("img[data-bag][data-done]").forEach(i=>{if(!i.closest(".bag-pic,[data-spin]"))i.dataset.done="";});
+ wake();scan();
+});
