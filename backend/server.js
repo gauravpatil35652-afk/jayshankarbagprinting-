@@ -3,6 +3,7 @@ import express from "express";
 import { neon } from "@neondatabase/serverless";
 import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
 import { CHECKS, isPhotoId, photoType } from "./content.js";
+import { isPushAddress, pushPublicKey, addDevice, removeDevice, sendAlert } from "./push.js";
 
 const app = express();
 const port = Number(process.env.PORT || 10000);
@@ -161,6 +162,8 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
       return res.status(200).json({ ok: true, order: saved[0] });
     }
     res.status(201).json({ ok: true, order: rows[0] });
+    // After the answer, so a slow alert never delays the customer. Orders the owner types in need no alert.
+    if (!isAdmin(req)) sendAlert(database(), allowedOrigin).catch(error => console.error("Order alert failed:", error.message));
   } catch (error) {
     console.error("Order creation failed:", error.message);
     res.status(500).json({ error: "The order could not be saved. Please try again." });
@@ -190,6 +193,22 @@ app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
     res.status(500).json({ error: "Order status could not be loaded." });
   }
 });
+
+// New order alerts on the owner's phone.
+const alertRoute = work => async (req, res) => {
+  try {
+    const address = req.body?.address;
+    if (req.method === "POST" && !isPushAddress(address)) return res.status(400).json({ error: "This device cannot get alerts." });
+    res.json(await work(database(), address));
+  } catch (error) {
+    console.error("Alert setting failed:", error.message);
+    res.status(500).json({ error: "Alerts could not be changed. Please try again." });
+  }
+};
+app.get("/api/admin/alerts", requireAdmin, alertRoute(async sql => ({ key: await pushPublicKey(sql) })));
+app.post("/api/admin/alerts", requireAdmin, alertRoute(async (sql, address) => { await addDevice(sql, address); return { ok: true }; }));
+app.post("/api/admin/alerts/off", requireAdmin, alertRoute(async (sql, address) => { await removeDevice(sql, address); return { ok: true }; }));
+app.post("/api/admin/alerts/test", requireAdmin, alertRoute(async (sql, address) => ({ sent: await sendAlert(sql, allowedOrigin, address) })));
 
 // Flipkart credentials are read only from Render environment variables.
 // Never return the Application Secret or access token to the browser.

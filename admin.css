@@ -119,3 +119,6 @@ body main p a:not(.btn),body main li a:not(.btn){color:#0d5c3a!important}
 body>footer{background:#14231b!important;border:0!important;box-shadow:none!important}
 body>footer :is(strong,p){border:0!important;color:#fff!important}
 }
+
+/* order alerts */
+.alerts{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}.alerts p{margin:0}.alerts>div:last-child{display:flex;gap:8px;flex-wrap:wrap}.alerts .btn{margin:0}
