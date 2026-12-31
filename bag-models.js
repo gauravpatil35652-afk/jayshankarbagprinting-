@@ -12,7 +12,7 @@ const SHAPES={"d-cut-w":{w:2.3,h:2.9,b:.8,t:.1},"d-cut":{w:2.3,h:2.9,b:.12,t:.05
  "box":{w:2.2,h:2.4,b:.95,t:.95},"side-gusset":{w:2,h:2.9,b:.8,t:.45},"drawstring":{w:2.2,h:2.7,b:.3,t:.12}};
 
 // OUR SAMPLE PRINT. Change the shop details printed on every example bag here.
-const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  U-CUT  •  LOOP  •  BOX",address:"G-16, MIDC, Ahilyanagar",phone:"80100 96795"};
+const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  U-CUT  •  LOOP  •  BOX",address:"Bolhegaon, Nagapur",phone:"80100 96795"};
 // Sample names only. A customer's own names are printed on the real order.
 const WEDDING={top:"॥ श्री गणेशाय नमः ॥",title:"शुभ विवाह",names:["राहुल","प्रिया"],foot:"आपले सहर्ष स्वागत आहे"};
 // Free Google Fonts in the style of painted shop boards

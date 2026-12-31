@@ -144,7 +144,8 @@ const WORDS = {
 "Get a quotation on WhatsApp": ["WhatsApp वर दर मागवा", "WhatsApp पर रेट मंगाएं"],
 "Browse all products": ["सर्व बॅग पाहा", "सभी बैग देखें"],
 "Illustrative 3D visualisation. Final product shade, dimensions, material and print result are confirmed with the approved sample.": ["हे फक्त 3D चित्र आहे. खरा रंग, साइज, कापड आणि छपाई नमुना मंजूर करताना ठरते.", "यह सिर्फ़ 3D चित्र है. असली रंग, साइज़, कपड़ा और छपाई नमूना मंज़ूर करते समय तय होती है."],
-"Custom printed non-woven bags · G-16, MIDC, Ahilyanagar": ["प्रिंटेड नॉन-वोव्हन बॅग · G-16, MIDC, अहिल्यानगर", "प्रिंटेड नॉन-वोवन बैग · G-16, MIDC, अहिल्यानगर"],
+"Near Sun Pharma School, Bolhegaon, Nagapur, Ahilyanagar, Maharashtra 414111": ["सन फार्मा शाळेजवळ, बोल्हेगाव, नागापूर, अहिल्यानगर, महाराष्ट्र 414111", "सन फार्मा स्कूल के पास, बोल्हेगांव, नागापुर, अहिल्यानगर, महाराष्ट्र 414111"],
+"Custom printed non-woven bags · Bolhegaon, Nagapur, Ahilyanagar": ["प्रिंटेड नॉन-वोव्हन बॅग · बोल्हेगाव, नागापूर, अहिल्यानगर", "प्रिंटेड नॉन-वोवन बैग · बोल्हेगाव, नागापूर, अहिल्यानगर"],
 "See your bag in 3D": ["तुमची बॅग 3D मध्ये पाहा", "अपना बैग 3D में देखें"],
 "Auto rotate": ["आपोआप फिरवा", "अपने आप घुमाएं"],
 "Bag": ["बॅग", "बैग"],
@@ -1379,7 +1380,7 @@ document.body.appendChild(wa);
 
 // map on the contact page
 if (document.getElementById("quote")) {
-  const place = encodeURIComponent(BUSINESS.address);
+  const place = encodeURIComponent(BUSINESS.address.replace(/^Near /, ""));
   const map = document.createElement("section");
   map.innerHTML = `<div class="wrap"><h2>Find us</h2><iframe class="map" title="Map" loading="lazy" src="https://www.google.com/maps?q=${place}&output=embed"></iframe><p><a href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>`;
   document.querySelector("main").appendChild(map);
