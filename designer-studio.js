@@ -30,8 +30,8 @@
   if(back)back.value="THANK YOU";
   if(logo){logo.value="";delete logo.dataset.preview;}
   window.dispatchEvent(new CustomEvent("bagstudio:remove-logo"));
-  if($("print-ink"))$("print-ink").value="#ffffff";
-  if($("print-font"))$("print-font").value="Arial";
+  if($("print-ink"))$("print-ink").value="auto";
+  if($("print-font"))$("print-font").value="Sign";
   if(size)size.value="100";
   $("preview-front")?.click();
   if($("remove-logo"))$("remove-logo").disabled=true;
@@ -40,37 +40,14 @@
   refresh();
  });
  $("download-artwork")?.addEventListener("click",()=>{
-  const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=1200;
-  const ctx=canvas.getContext("2d");
-  const isBack=$("preview-back")?.getAttribute("aria-pressed")==="true";
-  const text=(isBack?back?.value:front?.value)?.trim()||(isBack?"THANK YOU":"YOUR BRAND");
-  const logoData=logo?.dataset.preview||"";
-  const ink=$("print-ink")?.value||"#ffffff";
-  const font=$("print-font")?.value||"Arial";
-  const scale=(Number(size?.value)||100)/100;
-  function finish(img){
-   ctx.clearRect(0,0,1600,1200);
-   if(img){
-    const maxW=460*scale,maxH=330*scale,ratio=Math.min(maxW/img.width,maxH/img.height);
-    const w=img.width*ratio,h=img.height*ratio;
-    ctx.drawImage(img,(1600-w)/2,250,w,h);
-   }
-   ctx.fillStyle=ink;ctx.textAlign="center";ctx.textBaseline="middle";
-   ctx.font="bold 112px "+font;
-   ctx.fillText(text.slice(0,18),800,img?790:600,1450);
-   canvas.toBlob(blob=>{
-    if(!blob){if(status)status.textContent="PNG export failed. Please try again.";return;}
-    const url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.download="jay-shankar-"+(isBack?"back":"front")+"-print-artwork.png";
-    a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-    if(status)status.textContent="PNG artwork downloaded. Share this file with the printing team for final approval.";
-   },"image/png");
-  }
-  if(logoData){
-   const img=new Image();img.onload=()=>finish(img);
-   img.onerror=()=>{if(status)status.textContent="Logo could not be exported. Please upload it again.";};
-   img.src=logoData;
-  }else finish(null);
+  const canvas=window.bagArtwork?.();
+  if(!canvas){if(status)status.textContent="Type your shop name or add a logo first.";return;}
+  canvas.toBlob(blob=>{
+   if(!blob){if(status)status.textContent="PNG export failed. Please try again.";return;}
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.download="jay-shankar-bag-design.png";a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   if(status)status.textContent="PNG artwork downloaded. Share this file with the printing team for final approval.";
+  },"image/png");
  });
  refresh();
 })();

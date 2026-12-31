@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="premium-product-font.css?v=2">
 <link rel="stylesheet" href="product.css?v=23">
  <link rel="stylesheet" href="interface-refresh.css?v=7">
-<link rel="stylesheet" href="royal.css?v=17">
+<link rel="stylesheet" href="royal.css?v=18">
 <meta property="og:title" content="Printed Non-Woven Bag: Sizes, Rates &amp; 3D Preview | Jay Shankar Bag Printing">
 <meta property="og:type" content="website">
 <meta property="og:description" content="See size-wise rates, preview your shop name on the bag in 3D and order printed non-woven bags from Ahilyanagar.">
@@ -31,15 +31,20 @@
 <div class="pd-customizer" id="customizer">
 <div class="pd-customizer-head"><span class="pd-live-dot"></span><div><b>Live Bag Customizer</b><small>Preview your branding before you enquire</small></div><span class="pd-live-tag">LIVE PREVIEW</span></div>
 <div class="pd-side-switch" role="group" aria-label="Choose bag side"><button type="button" id="preview-front" aria-pressed="true">Front side</button><button type="button" id="preview-back" aria-pressed="false">Back side</button></div>
-<label class="pd-field">Front side printing<input id="brand-text" maxlength="18" placeholder="Shop name / brand"></label>
-<label class="pd-field">Back side printing<input id="back-brand-text" maxlength="18" value="THANK YOU" placeholder="Text for back side"></label>
+<label class="pd-field">Shop name<input id="brand-text" maxlength="30" placeholder="Shop name / brand" autocomplete="organization"></label>
 <label class="pd-field">Upload your logo <span class="pd-optional">(optional · PNG, JPG, WEBP)</span><input id="brand-logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
-<div class="pd-studio-actions"><button type="button" class="pd-studio-link" id="remove-logo" disabled>Remove logo</button><button type="button" class="pd-studio-link" id="reset-design">Reset design</button></div><p class="pd-upload-note" id="logo-status" role="status">Your logo will appear on the bag preview.</p><p class="pd-char-count"><span id="front-count">0</span>/18 front · <span id="back-count">8</span>/18 back</p>
+<div class="pd-extra"><label class="pd-field">Business line<input id="brand-line" maxlength="34" placeholder="e.g. Men's Wear, Sweets"></label>
+<label class="pd-field">Phone on bag<input id="brand-phone" maxlength="24" inputmode="tel" autocomplete="tel"></label>
+<label class="pd-field">Address on bag<input id="brand-address" maxlength="60" autocomplete="off"></label>
+<label class="pd-field">Back side printing<input id="back-brand-text" maxlength="18" value="THANK YOU" placeholder="Text for back side"></label></div>
+<div class="auto-box"><b>Auto designs</b><p id="auto-hint">Type your shop name or add a logo. Designs appear here by themselves.</p><div id="auto-designs"></div><button type="button" class="pd-btn pd-secondary" id="auto-more" hidden>More designs</button></div>
+<div class="pd-studio-actions"><button type="button" class="pd-studio-link" id="remove-logo" disabled>Remove logo</button><button type="button" class="pd-studio-link" id="reset-design">Reset design</button></div><p class="pd-upload-note" id="logo-status" role="status">Your logo will appear on the bag preview.</p><p class="pd-char-count"><span id="front-count">0</span>/30 front · <span id="back-count">8</span>/18 back</p>
 <div class="pd-design-tools">
- <label class="pd-field">Print text colour<select id="print-ink"><option value="#ffffff">White</option><option value="#171717">Black</option><option value="#d4af37">Gold</option><option value="#c62828">Red</option><option value="#174ea6">Blue</option></select></label>
- <label class="pd-field">Font style<select id="print-font"><option value="Arial">Modern</option><option value="Georgia">Classic</option><option value="Verdana">Clean</option><option value="Impact">Bold</option></select></label>
+ <label class="pd-field">Print text colour<select id="print-ink"><option value="auto">Auto</option><option value="#ffffff">White</option><option value="#171717">Black</option><option value="#d4af37">Gold</option><option value="#c62828">Red</option><option value="#174ea6">Blue</option></select></label>
+ <label class="pd-field">Font style<select id="print-font"><option value="Sign">Sign board</option><option value="Arial">Modern</option><option value="Georgia">Classic</option><option value="Verdana">Clean</option><option value="Impact">Bold</option></select></label>
  <label class="pd-field">Logo size <output id="logo-size-value">100%</output><input id="logo-size" type="range" min="50" max="150" value="100"></label>
  <button type="button" class="pd-btn pd-secondary pd-download" id="download-artwork">Download print artwork (PNG)</button>
+ <button type="button" class="pd-btn pd-primary pd-download" id="send-design">Send design on WhatsApp</button>
  <p class="pd-upload-note" id="artwork-status" role="status">Download a flat artwork preview to share with your printer.</p>
 </div>
 </div>
@@ -71,7 +76,7 @@
 </div>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=23"></script><script src="product-detail.js?v=27"></script><script type="module" src="bag-3d.js?v=8"></script>
-<script src="designer-studio.js?v=2"></script><script src="extras.js?v=20"></script>
-<script type="module" src="photo-studio.js?v=6"></script>
+<script src="script.js?v=23"></script><script src="product-detail.js?v=28"></script><script type="module" src="auto-design.js?v=1"></script><script type="module" src="bag-3d.js?v=9"></script>
+<script src="designer-studio.js?v=3"></script><script src="extras.js?v=21"></script>
+<script type="module" src="photo-studio.js?v=7"></script>
 </body></html>

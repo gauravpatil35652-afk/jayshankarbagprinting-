@@ -38,7 +38,8 @@
   }catch(error){$("summary").textContent="Orders could not be loaded: "+error.message;}
  }
  const day=o=>new Date(o.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
- const itemLine=i=>[i.product_name,i.colour,i.size,Number(i.quantity).toLocaleString("en-IN")+" bags"].map(esc).join(" · ");
+ const itemLine=i=>[i.product_name,i.colour,i.size,Number(i.quantity).toLocaleString("en-IN")+" bags"].map(esc).join(" · ")+printLine(i);
+ const printLine=i=>{const t=[i.front_text&&"Front: "+i.front_text,i.back_text&&"Back: "+i.back_text,i.notes].filter(Boolean).join(" | ");return t?"<br><small>"+esc(t)+"</small>":"";};
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));

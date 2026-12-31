@@ -174,24 +174,91 @@ function drawLook(x,H,look,cloth){
  }
 }
 
-function faceTexture(THREE,style,colour,{lines=[],ink,art,shop,wedding,look,res=512}){
+
+// AUTO DESIGNS for a customer's own name and logo (see auto-design.js)
+// brightness of the cloth on a linear scale, as three.js reads the colour
+const clothBrightness=hex=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return v[0]*.3+v[1]*.6+v[2]*.1;};
+const lum=hex=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722;};
+export const contrast=(a,b)=>{const p=lum(a),q=lum(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05);};
+function drawDesign(x,H,style,cloth,d){
+ const {layout,ink,accent,font}=d,top=H*(style==="u-cut"?.375:style==="drawstring"?.2:style.startsWith("d-cut")?.19:.09),end=H*.95;
+ const weight=/Anton|Yatra/.test(font.split(",")[0])?"":"700 ",small="700 ",width=(t,px,w,f)=>{x.font=w+px+"px "+f;return x.measureText(t).width;};
+ // text that shrinks, or breaks at a space, to fit its width
+ const words=(value,size,max,lines,w,f,colour,lead=1.16)=>{
+  const list=value.split(/\s+/);const one=Math.min(size,size*max/width(value,size,w,f));let best=[value],px=one;
+  if(lines>1)for(let i=1;i<list.length;i++){const two=[list.slice(0,i).join(" "),list.slice(i).join(" ")],q=Math.min(size,...two.map(t=>size*max/width(t,size,w,f)));if(q>Math.max(px,one*1.25)){px=q;best=two;}}
+  px=Math.max(px,16);return {h:best.length*px*lead,draw:()=>{x.fillStyle=colour;x.font=w+px+"px "+f;best.forEach((t,i)=>x.fillText(t,0,(i+.5)*px*lead+px*.04,max));}};
+ };
+ const name=(size=112,max=430,colour=ink)=>d.name&&words(d.name,size,max,2,weight,font,colour);
+ const line=(size=40,colour=ink,max=400)=>d.line&&words(d.line,size,max,1,small,BODY,colour);
+ const address=(size=31,colour=ink,max=410)=>d.address&&words(d.address,size,max,2,small,BODY,colour);
+ const phone=(size=50,colour=ink)=>d.phone&&words(d.phone,size,380,1,"",BOLD,colour);
+ const ribbon=()=>{const t=line(36,cloth,340);return t&&{h:56,draw:()=>{x.fillStyle=ink;x.beginPath();x.moveTo(-205,0);x.lineTo(205,0);x.lineTo(188,28);x.lineTo(205,56);x.lineTo(-205,56);x.lineTo(-188,28);x.closePath();x.fill();x.save();x.translate(0,28-t.h/2);t.draw();x.restore();}};};
+ const pill=()=>{const t=phone(48);return t&&{h:72,draw:()=>{x.strokeStyle=accent;x.lineWidth=4;x.beginPath();x.roundRect(-190,2,380,68,34);x.stroke();x.save();x.translate(0,36-t.h/2);t.draw();x.restore();}};};
+ const rule=()=>({h:14,draw:()=>{x.strokeStyle=x.fillStyle=accent;x.lineWidth=3;for(const s of [1,-1]){x.beginPath();x.moveTo(s*20,7);x.lineTo(s*150,7);x.stroke();}x.save();x.translate(0,7);x.rotate(Math.PI/4);x.fillRect(-6,-6,12,12);x.restore();}});
+ const logo=(tall,wide=340)=>{
+  if(!d.logo)return null;const l=d.logo,k=Math.min(wide/l.width,tall/l.height)*d.scale,w=l.width*k,h=l.height*k;
+  // a plate behind the logo when it would not stand out on this cloth
+  const back=l.back||"#ffffff",plate=l.back?contrast(back,cloth)>1.35:contrast(l.main,cloth)<2.2,p=plate?14:0;
+  return {h:h+p*2,draw:()=>{if(plate){x.fillStyle=back;x.beginPath();x.roundRect(-w/2-p,0,w+p*2,h+p*2,18);x.fill();}x.drawImage(l,-w/2,p,w,h);}};
+ };
+ const stack=(blocks,a,b,space=20)=>{ // centre the blocks between a and b, shrinking when there is too much
+  blocks=blocks.filter(Boolean);if(!blocks.length)return;
+  const total=blocks.reduce((s,q)=>s+q.h,0)+space*(blocks.length-1),k=Math.min(1,(b-a)/total);
+  x.save();x.translate(256,a+(b-a-total*k)/2);x.scale(k,k);for(const q of blocks){x.save();q.draw();x.restore();x.translate(0,q.h+space);}x.restore();
+ };
+ const only=d.name?170:300;
+ if(layout==="border"){
+  x.strokeStyle=ink;x.lineWidth=7;x.beginPath();x.roundRect(34,34,444,H-68,26);x.stroke();x.strokeStyle=accent;x.lineWidth=3;x.beginPath();x.roundRect(46,46,420,H-92,18);x.stroke();
+  stack([logo(only),name(104,380),rule(),line(38,accent===ink?ink:accent,360),address(30,ink,360),phone(46)],top+8,end-34);
+ }else if(layout==="band"){
+  const foot=[phone(50,cloth),address(30,cloth,430)].filter(Boolean),high=foot.length>1?142:foot.length?92:44;
+  x.fillStyle=ink;x.fillRect(0,H-high,512,high);x.fillStyle=accent;x.fillRect(0,H-high-10,512,10);
+  stack([logo(only),name(124),line(42,accent)],top,H-high-26);
+  stack(foot,H-high+14,H-22,6);
+ }else if(layout==="badge"){
+  const r=Math.min(118,(end-top)*.21),cy=top+r+2;
+  x.fillStyle=ink;x.beginPath();x.arc(256,cy,r,0,7);x.fill();x.fillStyle=cloth;x.beginPath();x.arc(256,cy,r-8,0,7);x.fill();x.strokeStyle=accent;x.lineWidth=4;x.beginPath();x.arc(256,cy,r-17,0,7);x.stroke();
+  const first=typeof Intl.Segmenter==="function"?[...new Intl.Segmenter("mr").segment(d.name||"★")][0].segment:[...(d.name||"★")][0];
+  const inside=logo(r*1.05,r*1.25)||words(first.toUpperCase(),r*1.2,r*1.3,1,weight,font,ink);
+  x.save();x.beginPath();x.arc(256,cy,r-19,0,7);x.clip();stack([inside],cy-r+22,cy+r-22);x.restore();
+  stack([name(100),line(38,accent),phone(50),address(31)],cy+r+14,end,8);
+ }else if(layout==="pattern"){
+  const word=d.name||d.line||"★";x.save();x.globalAlpha=.2;x.fillStyle=ink;x.font=weight+"26px "+font;const step=Math.max(110,x.measureText(word).width+34);
+  for(let row=0;row*54<H+60;row++)for(let px=(row%2)*step/2-step;px<512+step;px+=step){x.save();x.translate(px,row*54);x.rotate(-.32);x.fillText(word,0,0);x.restore();}x.restore();
+  const a=top+4,b=end-10;x.fillStyle=cloth;x.beginPath();x.roundRect(52,a,408,b-a,22);x.fill();x.strokeStyle=ink;x.lineWidth=5;x.stroke();
+  stack([logo(only,300),name(104,360),line(36,accent,340),rule(),address(29,ink,350),phone(46)],a+18,b-18,16);
+ }else if(layout==="flowers"){
+  const tint=[accent,ink];
+  for(const [cx,cy,s,a] of [[40,H-34,1,.75],[472,H-34,-1,-.75]]){branch(x,cx,cy,a*.3,120,tint);branch(x,cx,cy,a*1.9,120,tint);flower(x,cx+s*8,cy-8,44,accent,cloth);flower(x,cx+s*74,cy+4,26,ink,accent===ink?cloth:accent);}
+  if(style!=="u-cut")for(const s of [1,-1]){flower(x,256-s*206,60,30,accent,cloth);flower(x,256-s*160,42,17,ink,accent===ink?cloth:accent);}
+  stack([logo(only),name(112),line(38,accent),rule(),phone(48),address(30,ink,330)],top,H-104,12);
+ }else stack([logo(only),name(118),ribbon()||rule(),address(33),pill()],top,end);
+}
+
+// one printed side of a bag as a flat picture; plain leaves out the fabric grain and stitches
+export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,design,plain,res=512}){
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
  const x=c.getContext("2d");x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
  if(art&&!wedding)x.drawImage(art,0,0,512,H);
  // fabric grain
- x.fillStyle="rgba(128,128,128,.10)";for(let i=0;i<H;i+=7)for(let j=(i%14)/2;j<512;j+=7)x.fillRect(j,i,2,2);
- const rgb=new THREE.Color(colour),light=rgb.r*.3+rgb.g*.6+rgb.b*.1>.45;
+ x.fillStyle="rgba(128,128,128,.10)";if(!plain)for(let i=0;i<H;i+=7)for(let j=(i%14)/2;j<512;j+=7)x.fillRect(j,i,2,2);
+ const bright=clothBrightness(colour),light=bright>.45;
  x.textAlign="center";x.textBaseline="middle";
  if(look)drawLook(x,H,look,colour);
  else if(wedding)drawWedding(x,H,art);
- else if(shop)drawShop(x,H,style,colour,rgb.r*.3+rgb.g*.6+rgb.b*.1);
- else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");x.font="bold "+(i?28:52)+"px Georgia,serif";x.fillText(text,256,H*.54+i*58,450);});
- x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);x.strokeRect(14,14,484,H-28);
+ else if(shop)drawShop(x,H,style,colour,bright);
+ else if(design)drawDesign(x,H,style,colour,design);
+ else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");const px=i?34:96;x.font=(i?"700 ":"")+px+"px "+(i?BODY:SIGN);x.fillText(text,256,H*.54+i*84,430);});
+ x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);if(!plain)x.strokeRect(14,14,484,H-28);
  x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.beginPath();
  if(style.startsWith("d-cut")){x.roundRect(171,48,170,58,29);x.fill();}
  if(style==="u-cut"){x.moveTo(120,0);x.lineTo(120,100);x.bezierCurveTo(120,260,392,260,392,100);x.lineTo(392,0);x.fill();}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+ return c;
+}
+function faceTexture(THREE,style,colour,print){
+ const t=new THREE.CanvasTexture(faceCanvas(style,colour,print));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
 }
 
 let weave;

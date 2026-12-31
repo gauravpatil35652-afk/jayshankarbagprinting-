@@ -129,6 +129,10 @@ try {
   if (await customizer.isVisible()) await customizer.click();
   await studio.locator("#brand-text").fill("TEST BRAND");
   check(await studio.locator("#front-count").innerText() === "10", "Bag Studio: front character counter did not update");
+  await studio.locator("#auto-designs button").nth(5).waitFor({ timeout: 15000 });
+  await studio.locator("#auto-designs button").nth(1).click();
+  check(await studio.locator("#auto-designs button").nth(1).getAttribute("aria-pressed") === "true", "Auto design: tapping a design did not select it");
+  check((await studio.evaluate(() => window.bagDesignNote())).startsWith("Design: "), "Auto design: design is not described for the order");
   await studio.locator("#reset-design").click();
   check(await studio.locator("#brand-text").inputValue() === "", "Bag Studio: reset did not clear front text");
   await studio.locator("#size-preset").selectOption({ label: "12 x 16" });

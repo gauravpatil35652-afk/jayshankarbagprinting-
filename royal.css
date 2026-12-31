@@ -228,3 +228,14 @@ body:has(.banner) .designs figcaption{padding:0;margin:10px 0 0;font:600 1rem/1.
  .pd-customizer:not(.open){display:none}
 }
 :root:lang(mr) .pd-stage:after{content:"बोटाने फिरवा • 360°"}:root:lang(hi) .pd-stage:after{content:"उंगली से घुमाएं • 360°"}
+
+/* auto designs on the product page */
+.pd-extra{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.auto-box{margin:6px 0 18px}.auto-box b{display:block;margin-bottom:6px;font-size:1.05rem}.auto-box p{margin:0;color:var(--pd-muted);font-size:.9rem}
+#auto-designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#auto-designs:empty{display:none}
+#auto-designs button{display:block;padding:4px;border:2px solid var(--pd-line);border-radius:12px;background:#e9e1cf;cursor:pointer;box-shadow:none;transform:none}
+#auto-designs button[aria-pressed="true"]{border-color:#0b7a3b;box-shadow:0 0 0 2px #0b7a3b}
+#auto-designs canvas{display:block;width:100%;height:auto;border-radius:7px;filter:none}
+#auto-more{width:100%}#auto-more[hidden]{display:none}
+@media(max-width:860px){.pd-stage:has(~ .pd-customizer.open){position:sticky;top:66px;z-index:5;min-height:0;padding:0;height:270px;background:var(--pd-card)!important}.pd-stage:has(~ .pd-customizer.open) canvas{height:268px!important}}
