@@ -56,26 +56,12 @@ function steadyText(x){
 }
 const spaced=(x,px)=>{if("letterSpacing" in x)x.letterSpacing=px+"px";};
 
-function trishul(x,ink,accent){ // about 100 high, centred on 0, top at 0
- x.fillStyle=ink;x.strokeStyle=ink;x.lineCap="round";x.lineJoin="round";
- x.beginPath();x.moveTo(0,-4);x.bezierCurveTo(13,14,9,30,4,42);x.lineTo(4,100);x.lineTo(-4,100);x.lineTo(-4,42);x.bezierCurveTo(-9,30,-13,14,0,-4);x.fill();
- for(const s of [1,-1]){ // curved side blades
-  x.beginPath();x.moveTo(0,50);x.bezierCurveTo(s*22,50,s*27,34,s*22,17);x.lineTo(s*16,20);x.lineTo(s*32,2);x.bezierCurveTo(s*40,30,s*36,60,0,60);x.fill();
- }
- // damru tied below the blades
- x.fillStyle=accent;x.beginPath();x.moveTo(-24,64);x.lineTo(24,86);x.lineTo(24,64);x.lineTo(-24,86);x.closePath();x.fill();
-}
-
 function drawShop(x,H,style,cloth,shade){
  // dark print on light cloth, cream print on dark cloth; one colour on mid tones so it stays readable
  const light=shade>.3,mid=light&&shade<.6,ink=light?(mid?"#4d0c10":"#8a1216"):"#fffaf0",accent=light?(mid?ink:"#d9620b"):"#ffd257";
- const top=H*(style==="u-cut"?.365:style==="drawstring"?.185:style.startsWith("d-cut")?.2:.18),k=Math.min(1,(H*.955-top)/470);
+ const top=H*(style==="u-cut"?.365:style==="drawstring"?.185:style.startsWith("d-cut")?.2:.18),k=Math.min(1.08,(H*.955-top)/400);
  const text=(value,y,font,colour,max=452)=>{x.fillStyle=colour;x.font=font;x.fillText(value,0,y,max);};
- x.save();x.translate(256,top);x.scale(k,k);
- // rays and trishul
- x.strokeStyle=accent;x.lineCap="round";x.lineWidth=3.5;
- for(let i=-5;i<=5;i++){if(!i)continue;const a=i*.27;x.beginPath();x.moveTo(Math.sin(a)*54,62-Math.cos(a)*54);x.lineTo(Math.sin(a)*(i%2?68:76),62-Math.cos(a)*(i%2?68:76));x.stroke();}
- trishul(x,ink,accent);
+ x.save();x.translate(256,top+Math.max(0,H*.955-top-400*k)*.4);x.scale(Math.min(k,1.04),k);x.translate(0,-68);
  // name with a painted outline
  x.font="126px "+SIGN;x.lineJoin="round";x.strokeStyle=accent;x.lineWidth=13;x.strokeText(SHOP.name,0,166,446);
  x.strokeStyle=cloth;x.lineWidth=7;x.strokeText(SHOP.name,0,166,446);
@@ -146,7 +132,7 @@ function branch(x,cx,cy,angle,size,colours){ // curved stem with paired leaves
 function drawLook(x,H,look,cloth){
  const text=(v,px,y,font,colour,max=440,align="center")=>{x.textAlign=align;x.fillStyle=colour;x.font=font;x.fillText(v,px,y,max);x.textAlign="center";};
  const outlined=(v,y,size,ink,edge,width,max=430)=>{x.font=size+"px "+SIGN;x.lineJoin="round";x.strokeStyle=edge;x.lineWidth=width;x.strokeText(v,256,y,max);text(v,256,y,size+"px "+SIGN,ink,max);};
- const mark=(cx,cy,radius,disc,ink)=>{x.fillStyle=disc;x.beginPath();x.arc(cx,cy,radius,0,7);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(cx,cy,radius-6,0,7);x.stroke();x.save();x.translate(cx,cy-radius*.62);x.scale(radius/76,radius/76);trishul(x,ink,ink);x.restore();};
+ const mark=(cx,cy,radius,disc,ink)=>{x.fillStyle=disc;x.beginPath();x.arc(cx,cy,radius,0,7);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.arc(cx,cy,radius-6,0,7);x.stroke();bagIcon(x,"LOOP",cx,cy+radius*.04,radius*.82,ink);};
  const box=(l,t,w,h,q)=>{x.beginPath();x.roundRect(l,t,w,h,q);};
  const types=SHOP.types.split("•").map(v=>v.trim());
  if(look==="yellow-box"||look==="white-box"){
