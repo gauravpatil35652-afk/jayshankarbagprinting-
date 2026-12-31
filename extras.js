@@ -1382,8 +1382,10 @@ document.body.appendChild(wa);
 if (document.getElementById("quote")) {
   const place = encodeURIComponent(BUSINESS.address.replace(/^Near /, ""));
   const map = document.createElement("section");
-  map.innerHTML = `<div class="wrap"><h2>Find us</h2><iframe class="map" title="Map" loading="lazy" src="https://www.google.com/maps?q=${place}&output=embed"></iframe><p><a href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>`;
+  map.innerHTML = `<div class="wrap"><form class="pin-box" id="contact-pin"><label for="contact-pincode">Delivery PIN code</label><div><input id="contact-pincode" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" autocomplete="postal-code"><button class="btn">Check</button></div><p role="status">Delivery time: about 10 days.</p></form><h2>Find us</h2><iframe class="map" title="Map" loading="lazy" src="https://www.google.com/maps?q=${place}&output=embed"></iframe><p><a href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener">Open in Google Maps</a></p></div>`;
   document.querySelector("main").appendChild(map);
+  const pin = document.getElementById("contact-pin");
+  pin.addEventListener("submit", e => { e.preventDefault(); checkPin(pin.querySelector("input"), pin.querySelector("button"), pin.querySelector("p")); });
 }
 
 // logo preview on the product page

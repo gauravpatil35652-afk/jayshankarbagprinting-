@@ -140,14 +140,16 @@ html.app :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[t
 main.focused .shop-listing{padding-top:22px!important;margin-top:0!important}main.focused .listing-heading{margin-bottom:14px}main.focused .listing-heading .eyebrow{display:none}
 .app main.focused .listing-heading{display:block}
 #search-help{margin:0 0 18px;padding:16px;border:1px solid var(--app-line);border-radius:16px;background:var(--app-soft);color:var(--app-ink)}
-#shop-pin{max-width:520px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.pin-box{max-width:520px;margin:0;padding:0;border:0;background:none;box-shadow:none}
 #search-help [hidden],#search-help[hidden]{display:none!important}
-#shop-pin label{display:block;margin:0 0 8px;font-weight:600;color:inherit}#shop-pin div{display:flex;gap:10px}
-#shop-pin input{flex:1;min-width:0;height:48px;margin:0}#shop-pin .btn{flex:none;width:auto;margin:0;min-height:48px}
-#shop-pin p{margin:10px 0 0;color:inherit}#shop-pin p[data-state="success"]{color:var(--app-on);font-weight:600}#shop-pin p[data-state="error"]{color:#b3261e}
-:root[data-theme="dark"] #shop-pin p[data-state="error"]{color:#ffb4ab}
+.pin-box label{display:block;margin:0 0 8px;font-weight:600;color:inherit}.pin-box div{display:flex;gap:10px}
+.pin-box input{flex:1;min-width:0;height:48px;margin:0}.pin-box .btn{flex:none;width:auto;margin:0;min-height:48px}
+.pin-box p{margin:10px 0 0;color:inherit}.pin-box p[data-state="success"]{color:var(--app-on);font-weight:600}.pin-box p[data-state="error"]{color:#b3261e}
+:root[data-theme="dark"] .pin-box p[data-state="error"]{color:#ffb4ab}
 /* the category being shown; floating buttons must not cover filters or footer links */
 :root[data-theme] body .shop-categories a[aria-current]{background:var(--app-on)!important;border-color:var(--app-on)!important;color:#fff!important}
 :root[data-theme="dark"] body .shop-categories a[aria-current]{color:#10201a!important}
 body:has(.filter-sidebar) .jsbp-quote-fab{display:none}
 .app .footer-links{padding-right:64px}
+#contact-pin{max-width:none;margin:0 0 30px;padding:18px;border:1px solid var(--app-line);border-radius:16px;background:var(--app-soft);color:var(--app-ink)}
+#contact-pin div{max-width:520px}

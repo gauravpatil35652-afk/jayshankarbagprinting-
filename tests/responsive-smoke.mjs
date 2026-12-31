@@ -200,6 +200,9 @@ try {
   check(/[\u0900-\u097F]/.test(await shop.locator(".faq-section h2").innerText()), "Language: FAQ is not shown in Marathi");
   await shop.locator("select.lang").selectOption("en");
   await shop.goto(url("contact.html"), { waitUntil: "networkidle" });
+  await shop.locator("#contact-pincode").fill("123");
+  await shop.locator("#contact-pin button").click();
+  check((await shop.locator("#contact-pin p").innerText()).includes("6-digit"), "Contact: PIN check did not answer");
   await shop.locator('#quote input[name="name"]').fill("Browser Test");
   await shop.locator('#quote input[name="qty"]').fill("100");
   await shop.evaluate(() => { window.__testOpenedUrls = []; window.open = url => { window.__testOpenedUrls.push(String(url)); return null; }; });
