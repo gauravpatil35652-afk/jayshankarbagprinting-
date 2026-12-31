@@ -317,7 +317,7 @@ body .lc-gallery-grid{display:grid!important;grid-template-columns:repeat(auto-f
 :root:not(.app) .menu-page #menu-rail{top:130px!important}
 #account :is(.acc-pills a,.acc-chip){border:1px solid var(--fld)!important;border-radius:8px!important;font-size:16px!important}
 .track-steps li{border-color:var(--ln)!important;border-radius:8px!important;opacity:1!important;color:var(--mut)!important}.track-steps li.done{background:var(--g)!important;color:#fff!important}
-.app header .lang{font-size:16px!important}
+.app header :is(.lang,#theme-toggle).lang{font-size:16px!important}
 body .trust-band .trust-grid>div{align-content:start!important}
 .app .tabs a{box-shadow:none!important}
 .pagehead .btn{margin-top:16px!important}
