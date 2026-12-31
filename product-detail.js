@@ -79,6 +79,7 @@ function drawRate(){
  $("pd-rate-fine").hidden=!rated;
  const qty=Number(detailForm.elements.qty.value)||0;
  $("pd-total").textContent=rate&&qty?"Approx. total: ₹"+Math.round(rate*qty).toLocaleString("en-IN"):"";
+ $("qty-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.qty)===qty));
  $("size-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",sizeKey(b.dataset.size)===sizeKey(size)));
  $("pd-rate-note").textContent=rated&&!size?"Choose a size to see its rate.":"";
 }
@@ -104,6 +105,7 @@ $("size-preset").addEventListener("change",e=>{
 });
 detailForm.elements.size.addEventListener("input",drawRate);
 detailForm.elements.qty.addEventListener("input",drawRate);
+$("qty-chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){detailForm.elements.qty.value=b.dataset.qty;drawRate();}});
 $("size-chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){detailForm.elements.size.value=b.dataset.size;drawRate();}});
 detailForm.addEventListener("click",e=>{
  const b=e.target.closest("[data-step]");if(!b)return;

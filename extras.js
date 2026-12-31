@@ -53,6 +53,24 @@ wa.target = "_blank";
 wa.rel = "noopener";
 wa.textContent = "WhatsApp";
 document.body.appendChild(wa);
+// it steps aside while it would cover something people tap or type in
+{
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const r = wa.getBoundingClientRect();
+    if (!r.width) return;
+    const under = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], ...[.25, .5, .75].flatMap(k => [[r.left + 2, r.top + r.height * k], [r.left + r.width / 2, r.top + r.height * k], [r.right - 2, r.top + r.height * k]])]
+      .some(([x, y]) => document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1)).some(el => el !== wa && el.closest("main") && el.closest(".btn,button,summary,input,select,textarea")));
+    wa.classList.toggle("aside", under);
+  };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener("scroll", later, { passive: true });
+  addEventListener("resize", later);
+  addEventListener("load", later);
+  new ResizeObserver(later).observe(document.body);
+  later();
+}
 
 // map on the contact page
 if (document.getElementById("quote")) {

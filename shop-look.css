@@ -229,6 +229,9 @@ body .pd-swatches{gap:12px!important;padding:4px!important}
 body .pd-swatches button{width:44px!important;height:44px!important;border:1px solid var(--fld)!important;outline:0!important;box-shadow:none!important;transform:none!important}
 body .pd-swatches button[aria-pressed="true"]{outline:3px solid var(--on)!important;outline-offset:2px!important;box-shadow:none!important}
 .size-block{margin:4px 0 16px!important}
+.qty-chips{margin:10px 0 14px!important}.qty-chips button{flex:1!important}
+#rate-tables{max-width:560px!important}#rate-tables h3{margin:18px 0 8px!important}#rate-tables td:last-child{font-weight:600!important}#rate-share{margin-top:18px!important}#calc-wa{margin-top:12px!important}
+.wa-float{transition:opacity .15s,visibility .15s!important}.wa-float.aside{opacity:0!important;visibility:hidden!important}
 .size-chips{display:flex!important;flex-wrap:wrap!important;gap:10px!important}
 .size-chips button{min-height:46px!important;padding:0 16px!important;border:1.5px solid var(--ln)!important;border-radius:8px!important;background:var(--card)!important;color:var(--ink2)!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer!important}
 .size-chips button[aria-pressed="true"]{border-color:var(--on)!important;background:var(--hero)!important}
