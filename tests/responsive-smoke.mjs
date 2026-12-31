@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.SITE_URL || "https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/";
-const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html", "calculator.html", "track.html", "bag-viewer.html"];
+const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html", "calculator.html", "track.html", "bag-viewer.html", "menu.html", "account.html"];
 const viewports = [
   { name: "desktop", width: 1440, height: 900, isMobile: false, hasTouch: false },
   { name: "mobile", width: 384, height: 854, isMobile: true, hasTouch: true }
@@ -37,13 +37,13 @@ try {
         `${viewport.name} ${path || "index.html"}: horizontal overflow ${dimensions.scrollWidth}px > ${dimensions.width}px`);
       check(!!dimensions.title, `${viewport.name} ${path || "index.html"}: missing page title`);
       if (viewport.isMobile) {
-        const menu = page.locator("#menu");
-        if (await menu.count()) {
-          await menu.click();
-          check(await menu.getAttribute("aria-expanded") === "true", `${path || "index.html"}: mobile menu did not open`);
-          await menu.click();
-          check(await menu.getAttribute("aria-expanded") === "false", `${path || "index.html"}: mobile menu did not close`);
-        }
+        const tabs = page.locator(".tabs a");
+        check(await tabs.count() === 5 && await tabs.last().isVisible(), `${path || "index.html"}: bottom tabs missing`);
+        check(await page.locator(".app-search input").isVisible(), `${path || "index.html"}: search missing`);
+      }
+      if (path === "menu.html") {
+        await page.locator('#menu-rail a[href="#business"]').click();
+        check(await page.locator("#business").isVisible() && !await page.locator("#top").isVisible(), "Menu: tapping a group did not show it");
       }
       if (path === "product.html") {
         check(await page.locator("#stage").count() === 1, "product.html: Bag Studio preview missing");
@@ -148,6 +148,29 @@ try {
   check(studioCart.length === 1 && studioCart[0].qty === 100 && studioCart[0].size === "12 x 16" && studioCart[0].rate === 4.6,
     "Bag Studio: add-to-cart did not save the configured item");
   await studioContext.close();
+
+  // Phone search in Marathi, a saved design and ordering again.
+  const appContext = await browser.newContext({ viewport: { width: 384, height: 854 }, isMobile: true, hasTouch: true });
+  const app = await appContext.newPage();
+  await app.goto(url("index.html"), { waitUntil: "networkidle" });
+  await app.locator(".app-search input").fill("किराणा");
+  await app.locator(".app-search input").press("Enter");
+  await app.waitForURL(/products\.html\?q=/);
+  await app.locator("#store .item").first().waitFor();
+  check(await app.locator('#store .item[data-id="u-cut"]').count() === 1 && await app.locator('#store .item[data-id="d-cut"]').count() === 0, "Search: grocery bags not found in Marathi");
+  await app.goto(url("product.html?id=d-cut#customizer"), { waitUntil: "networkidle" });
+  await app.locator("#brand-text").fill("TEST BRAND");
+  await app.locator("#auto-designs button").nth(1).click();
+  await app.locator("#save-design").click();
+  await app.evaluate(() => localStorage.setItem("jsbp-my-orders", JSON.stringify([{ id: "JSBP-TEST", mobile: "9000000000", date: "2026-01-01", saved: true, items: [{ id: "d-cut", colour: "Red", size: "12 x 16", qty: 500, rate: 1 }] }])));
+  await app.goto(url("account.html"), { waitUntil: "networkidle" });
+  await app.locator("#acc-designs .acc-tile a").click();
+  await app.waitForFunction(() => window.bagDesign?.()?.name === "TEST BRAND", null, { timeout: 15000 });
+  await app.goto(url("account.html"), { waitUntil: "networkidle" });
+  await app.locator("#acc-orders button").first().click();
+  await app.waitForURL(/cart\.html/);
+  check(await app.evaluate(() => { const c = JSON.parse(localStorage.getItem("jsbp-cart")); return c.length === 1 && c[0].qty === 500 && c[0].rate === 4.6; }), "Order again: bag or current rate missing in cart");
+  await appContext.close();
 
   // Shop search and contact form WhatsApp hand-off.
   const shopContext = await browser.newContext();

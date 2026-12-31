@@ -127,4 +127,27 @@ $("send-design").addEventListener("click",()=>{
   status.textContent="Design downloaded. Please attach it in WhatsApp.";
  },"image/png");
 });
-if(filled())later();
+
+// ---- keep a design on this device; it is listed on the "You" page
+const FIELDS=["brand-text","brand-line","brand-phone","brand-address","back-brand-text"];
+$("save-design").addEventListener("click",()=>{
+ const status=$("artwork-status");
+ if(!filled()){status.textContent="Type your shop name or add a logo first.";return;}
+ let saved=[];try{saved=JSON.parse(localStorage.getItem("jsbp-designs"))||[];}catch(e){}
+ const l=state.logo;
+ saved.unshift({key:Date.now().toString(36),id,colour:$("colour-name").dataset.colour,fields:Object.fromEntries(FIELDS.map(i=>[i,value(i)])),layout:state.layout,ink:state.ink,accent:state.accent,
+  inkChoice:$("print-ink").value,font:$("print-font").value,size:$("logo-size").value,logo:l&&{src:l.toDataURL("image/png"),back:l.back,main:l.main},
+  thumb:faceCanvas(style,cloth(),{design:design(current()),res:256}).toDataURL("image/webp",.8)});
+ try{localStorage.setItem("jsbp-designs",JSON.stringify(saved.slice(0,8)));status.innerHTML='<span>Design saved.</span> <a href="account.html#designs">Your designs</a>';}
+ catch(e){status.textContent="Could not save on this device.";}
+});
+async function reopen(key){
+ let d;try{d=JSON.parse(localStorage.getItem("jsbp-designs")).find(x=>x.key===key);}catch(e){}
+ if(!d)return false;
+ for(const i of FIELDS)$(i).value=d.fields[i]||"";
+ $("print-ink").value=d.inkChoice;$("print-font").value=d.font;$("logo-size").value=d.size;
+ Object.assign(state,{layout:d.layout,ink:d.ink,accent:d.accent});used=true;
+ if(d.logo){const img=new Image();img.src=d.logo.src;await img.decode();const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);c.back=d.logo.back;c.main=d.logo.main;state.logo=c;state.main=c.main;$("remove-logo").disabled=false;}
+ return true;
+}
+reopen(new URLSearchParams(location.search).get("design")).catch(()=>false).then(()=>{if(filled())later();});

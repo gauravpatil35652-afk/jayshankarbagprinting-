@@ -194,6 +194,15 @@ if (list) {
         localOrders.unshift({ ...payload, created_at: new Date().toISOString(), local_only: true });
         localStorage.setItem("jsbp-local-orders", JSON.stringify(localOrders));
       }
+      // remembered for the "You" page and order tracking on this device
+      try {
+        if (d.get("remember")) {
+          const mine = JSON.parse(localStorage.getItem("jsbp-my-orders") || "[]").filter(o => o.id !== orderId);
+          mine.unshift({ id: orderId, mobile: customer.mobile, date: new Date().toISOString(), saved: savedOnline, items: getCart() });
+          localStorage.setItem("jsbp-my-orders", JSON.stringify(mine.slice(0, 20)));
+          localStorage.setItem("jsbp-me", JSON.stringify({ name: customer.name, mobile: customer.mobile, address: customer.address }));
+        }
+      } catch (e) {}
       const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}`).join("\n");
       const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`
         + (savedOnline ? `\nTrack: ${new URL("track.html?order=" + orderId, location.href).href}` : "");

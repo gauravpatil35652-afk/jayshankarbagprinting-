@@ -91,6 +91,13 @@ if (store) {
   document.getElementById("f-biz").innerHTML = Object.entries(BUSINESSES).map(([k, v]) => box("biz", k, v)).join("");
   document.getElementById("f-size").innerHTML = DCUT.map(([s]) => box("size", s, s.replace("x", " × ") + " inch")).join("");
   const params = new URLSearchParams(location.search);
+  const search = document.getElementById("shop-search");
+  if (params.get("q")) search.value = params.get("q");
+  // "D cut", "12 x 16" and Marathi or Hindi words find the same bags
+  const plain = s => s.toLowerCase().replace(/\b([du])[\s-]?cut/g, "$1cut").replace(/डी[\s-]?कट/g, "dcut").replace(/यू[\s-]?कट/g, "ucut").replace(/(\d+)\s*(?:x|×|\*|by)\s*(\d+)/g, "$1x$2");
+  const WORDS_FOR = { textile: "cloth clothes garment textile saree कपडे कपडा कापड कपड़े कपड़ा साडी साड़ी", sweets: "sweets bakery mithai मिठाई बेकरी", grocery: "grocery kirana vegetable किराणा किराना भाजी सब्जी", medical: "medical medicine pharmacy मेडिकल औषध दवा", food: "hotel restaurant food parcel हॉटेल होटल जेवण खाना", events: "wedding marriage event gift lagna shaadi लग्न शादी गिफ्ट" };
+  const TYPE_WORDS = { "loop-handle": "लूप हँडल हैंडल", box: "बॉक्स", "side-gusset": "गसेट", drawstring: "दोरी डोरी" };
+  const textOf = i => plain([i.name, i.desc, i.size, TYPE_WORDS[i.id] || "", "bag bags inch non woven printed पिशवी पिशव्या बॅग बैग थैली इंच", ...USES[i.id].map(b => WORDS_FOR[b])].join(" "));
   ["type", "biz"].forEach(name => {
     const el = filters.querySelector(`[name="${name}"][value="${CSS.escape(params.get(name) || "")}"]`);
     if (el) el.checked = true;
@@ -98,13 +105,13 @@ if (store) {
   const draw = () => {
     const d = new FormData(filters);
     const type = d.getAll("type"), biz = d.getAll("biz"), size = d.getAll("size");
-    const q = d.get("q").trim().toLowerCase(), max = Number(d.get("max")), sort = d.get("sort");
+    const q = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), max = Number(d.get("max")), sort = d.get("sort");
     const list = ITEMS.filter(i =>
       (!type.length || type.includes(i.id)) &&
       (!biz.length || biz.some(b => USES[i.id].includes(b))) &&
       (!size.length || size.includes(i.size)) &&
       (!max || (i.price && i.price[0] <= max)) &&
-      (!q || (i.name + " " + i.desc + " " + i.size).toLowerCase().includes(q)));
+      (!q.length || q.every(w => textOf(i).includes(w))));
     const low = i => i.price ? i.price[0] : Infinity;
     if (sort === "low") list.sort((a, b) => low(a) - low(b));
     if (sort === "high") list.sort((a, b) => (b.price ? b.price[0] : -1) - (a.price ? a.price[0] : -1));

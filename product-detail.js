@@ -199,4 +199,8 @@ $("stage").addEventListener("lostpointercapture",stopBagDrag);
 
 // on phones the name and logo tools open from a button, so the rate and size come first
 {const open=document.querySelector(".pd-customizer-open");
- open.addEventListener("click",()=>{const on=open.getAttribute("aria-expanded")!=="true";open.setAttribute("aria-expanded",on);$("customizer").classList.toggle("open",on);});}
+ const show=on=>{open.setAttribute("aria-expanded",on);$("customizer").classList.toggle("open",on);};
+ open.addEventListener("click",()=>show(open.getAttribute("aria-expanded")!=="true"));
+ // the Design tab comes straight here
+ const fromTab=()=>{if(location.hash==="#customizer"){show(true);$("customizer").scrollIntoView();}};
+ window.addEventListener("hashchange",fromTab);fromTab();}
