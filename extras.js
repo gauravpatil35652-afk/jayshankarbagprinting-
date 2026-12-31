@@ -1263,6 +1263,8 @@ const WORDS = {
 "Link कॉपी झाली",
 "लिंक कॉपी हो गया"
 ],
+"PIN code not found. Please check the 6 digits and try again.": ["हा पिनकोड सापडला नाही. 6 अंक तपासून पुन्हा टाका.", "यह पिनकोड नहीं मिला। 6 अंक जांचकर फिर डालें।"],
+"Checking PIN code with India Post…": ["पिनकोड तपासत आहे…", "पिनकोड जांच रहे हैं…"],
 "Please enter a valid 6-digit PIN code.": [
 "कृपया 6 अंकी PIN कोड टाका.",
 "कृपया सही 6 अंकों का PIN कोड डालें।"
@@ -1315,6 +1317,7 @@ const PATTERNS = [
   [/^Approx\. total: (.+)$/, "अंदाजे एकूण: $1", "अनुमानित कुल: $1"],
   [/^(\d+) × (\d+) inch$/, "$1 × $2 इंच", "$1 × $2 इंच"],
   [/^(\w+), size (.+)$/, "$1, साइज $2", "$1, साइज़ $2"],
+  [/^PIN verified: (.+)\. We will confirm courier service and delivery time on WhatsApp\.$/, "पिनकोड बरोबर आहे: $1. कुरिअर आणि डिलिव्हरीची वेळ WhatsApp वर कळवू.", "पिनकोड सही है: $1. कूरियर और डिलीवरी का समय WhatsApp पर बताएंगे."],
   [/^We will confirm delivery to (\d+) on WhatsApp\.$/, "$1 साठी डिलिव्हरी WhatsApp वर कळवू.", "$1 के लिए डिलीवरी WhatsApp पर बताएंगे।"],
   [/^Added (\w+) (\S+) to cart\.$/, "$1 $2 कार्टमध्ये टाकले.", "$1 $2 कार्ट में जोड़ा।"]
 ];

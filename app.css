@@ -135,3 +135,14 @@ html.app :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[t
 }
 /* two header rows on small laptops: the brand row scrolls away, the links and the search stay */
 @media(min-width:861px) and (max-width:1180px){:root:not(.app) body>header{top:-60px}}
+/* Shop opened from a category or a search: bags first */
+.focused :is(.shop-hero,.shop-promise,.shop-topline),main.focused>:is(.shop-hero,.shop-promise,.shop-topline){display:none!important}
+main.focused .shop-listing{padding-top:22px!important;margin-top:0!important}main.focused .listing-heading{margin-bottom:14px}main.focused .listing-heading .eyebrow{display:none}
+.app main.focused .listing-heading{display:block}
+#search-help{margin:0 0 18px;padding:16px;border:1px solid var(--app-line);border-radius:16px;background:var(--app-soft);color:var(--app-ink)}
+#shop-pin{max-width:520px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#search-help [hidden],#search-help[hidden]{display:none!important}
+#shop-pin label{display:block;margin:0 0 8px;font-weight:600;color:inherit}#shop-pin div{display:flex;gap:10px}
+#shop-pin input{flex:1;min-width:0;height:48px;margin:0}#shop-pin .btn{flex:none;width:auto;margin:0;min-height:48px}
+#shop-pin p{margin:10px 0 0;color:inherit}#shop-pin p[data-state="success"]{color:var(--app-on);font-weight:600}#shop-pin p[data-state="error"]{color:#b3261e}
+:root[data-theme="dark"] #shop-pin p[data-state="error"]{color:#ffb4ab}

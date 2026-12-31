@@ -187,6 +187,14 @@ try {
   check(await shop.locator("#none").isVisible(), "Shop: empty search state did not appear");
   await shop.locator(".app-search input").fill("लाल");
   check(await shop.locator('#store a[href*="colour=Red"]').count() > 0, "Shop: colour search in Marathi found nothing");
+  await shop.locator(".app-search input").fill("pincode");
+  check(await shop.locator("#shop-pincode").isVisible() && await shop.locator("#store .item").count() > 0, "Shop: searching pincode did not show the PIN check");
+  // a business button must land on its bags, not on the banner
+  await shop.goto(url("index.html"), { waitUntil: "networkidle" });
+  await shop.locator('.cats a[href*="biz=medical"]').first().click();
+  await shop.waitForURL(/biz=medical/);
+  await shop.waitForTimeout(500);
+  check(await shop.locator("#store .item").first().evaluate(e => e.getBoundingClientRect().top < innerHeight * .75), "Shop: bags are below the screen after a category button");
   await shop.goto(url("index.html"), { waitUntil: "networkidle" });
   await shop.locator("select.lang").selectOption("mr");
   check(/[\u0900-\u097F]/.test(await shop.locator(".faq-section h2").innerText()), "Language: FAQ is not shown in Marathi");

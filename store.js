@@ -105,11 +105,33 @@ if (store) {
     const el = filters.querySelector(`[name="${name}"][value="${CSS.escape(params.get(name) || "")}"]`);
     if (el) el.checked = true;
   });
+  // A category or a search goes straight to the bags: the banner makes way and the title says what is shown
+  const main = document.querySelector("main"), title = document.getElementById("shop-title"), help = document.getElementById("search-help"), pin = document.getElementById("shop-pin"), go = document.getElementById("shop-go");
+  const focusBags = () => { if (!main.classList.contains("focused")) { main.classList.add("focused"); scrollTo({ top: 0, behavior: "instant" }); } };
+  if (params.get("q") || params.get("type") || params.get("biz")) focusBags();
+  // things people type here that are not bags
+  const PIN_WORD = /^(pin|pin-?cod?e?|pincod.*|zip|deliver.*|courier|पिन|पिनकोड|डिलिव्हरी|डिलीवरी|कुरिअर|कूरियर)$/;
+  const RATE_WORD = /^(rates?|price|prices|cost|bhav|dar|दर|भाव|रेट|किंमत|कीमत|code|कोड)$/;
+  const PAGES = [[/^(track.*|status|orders?|ऑर्डर|ट्रॅक|ट्रैक)$/, "Track order", "track.html"], [/^(contact|phone|call|mobile|address|map|location|संपर्क|फोन|पत्ता|पता|नकाशा)$/, "Contact", "contact.html"], [/^(design|logo|डिझाइन|डिझाईन|डिज़ाइन|लोगो)$/, "Design your bag", "product.html?id=d-cut#customizer"], [/^(calculator|calculate|कॅल्क्युलेटर)$/, "Rate calculator", "calculator.html"], [/^(cart|कार्ट)$/, "Cart", "cart.html"]];
+  const pinInput = document.getElementById("shop-pincode"), pinButton = pin.querySelector("button"), pinStatus = pin.querySelector("p");
+  pin.addEventListener("submit", e => { e.preventDefault(); checkPin(pinInput, pinButton, pinStatus); });
+  let lastPin = "";
+  const sideHelp = words => {
+    const code = words.join("").match(/^\D*([1-9]\d{5})\D*$/)?.[1] || "", page = PAGES.find(p => words.some(w => p[0].test(w)));
+    pin.hidden = !(code || words.some(w => PIN_WORD.test(w)) || (words.length === 1 && /^\d{3,6}$/.test(words[0])));
+    if (code && code !== lastPin) { pinInput.value = code; pin.requestSubmit(); }
+    lastPin = code;
+    go.hidden = !page || !pin.hidden;
+    if (page) { go.textContent = page[1]; go.href = page[2]; }
+    help.hidden = pin.hidden && go.hidden;
+    return words.filter(w => !PIN_WORD.test(w) && !RATE_WORD.test(w) && !PAGES.some(p => p[0].test(w)) && !(!pin.hidden && /^\d+$/.test(w)));
+  };
   const draw = () => {
     const d = new FormData(filters);
     const type = d.getAll("type"), biz = d.getAll("biz"), size = d.getAll("size");
     const words = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), shade = words.map(colourOf).find(Boolean);
-    const q = words.filter(w => !colourOf(w)), max = Number(d.get("max")), sort = d.get("sort");
+    if (words.length) focusBags();
+    const q = sideHelp(words).filter(w => !colourOf(w)), max = Number(d.get("max")), sort = d.get("sort");
     const list = ITEMS.filter(i =>
       (!type.length || type.includes(i.id)) &&
       (!biz.length || biz.some(b => USES[i.id].includes(b))) &&
@@ -120,6 +142,7 @@ if (store) {
     if (sort === "low") list.sort((a, b) => low(a) - low(b));
     if (sort === "high") list.sort((a, b) => (b.price ? b.price[0] : -1) - (a.price ? a.price[0] : -1));
     store.innerHTML = list.map(i => itemCard(i, shade)).join("");
+    title.textContent = biz.length === 1 && !type.length ? BUSINESSES[biz[0]] : type.length === 1 && !biz.length ? PRODUCTS.find(p => p.id === type[0]).name : "Shop all bags";
     document.getElementById("found").textContent = list.length;
     document.getElementById("none").hidden = list.length > 0;
   };

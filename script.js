@@ -186,3 +186,28 @@ if (headerBar) {
   bar.append(add,wa);
   document.body.appendChild(bar);
 })();
+
+// Delivery PIN check, used on the bag page and in the Shop search
+window.checkPin = async (input, button, status) => {
+  const show = (text, state) => { status.textContent = text; status.dataset.state = state; };
+  const code = input.value.replace(/\s/g, "");
+  if (!/^[1-9]\d{5}$/.test(code)) return show("Please enter a valid 6-digit PIN code.", "error");
+  button.disabled = true;
+  button.textContent = "Checking…";
+  show("Checking PIN code with India Post…", "loading");
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+  try {
+    const response = await fetch("https://api.postalpincode.in/pincode/" + code, { signal: stop.signal });
+    if (!response.ok) throw new Error("PIN lookup unavailable");
+    const record = (await response.json())?.[0], office = record?.PostOffice?.[0];
+    if (!office) show("PIN code not found. Please check the 6 digits and try again.", "error");
+    else show("PIN verified: " + office.District + ", " + office.State + ". We will confirm courier service and delivery time on WhatsApp.", "success");
+  } catch (error) {
+    // the India Post lookup is sometimes down; the customer can still order
+    show("We will confirm delivery to " + code + " on WhatsApp.", "success");
+  } finally {
+    clearTimeout(timer);
+    button.disabled = false;
+    button.textContent = "Check";
+  }
+};

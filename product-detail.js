@@ -138,39 +138,9 @@ $("share-product").addEventListener("click",()=>{
  if(navigator.share)navigator.share({title:item.name,url:location.href}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>{$("share-product").textContent="Link copied";});
 });
-const pinButton=$("check-pincode"),pinInput=$("pincode"),pinStatus=$("delivery-status");
-pinButton.addEventListener("click",async()=>{
- const code=pinInput.value.trim();
- if(!/^\d{6}$/.test(code)){
-  pinStatus.textContent="Please enter a valid 6-digit PIN code.";
-  pinStatus.dataset.state="error";
-  return;
- }
- pinButton.disabled=true;
- pinButton.textContent="Checking…";
- pinStatus.textContent="Checking PIN code with India Post…";
- pinStatus.dataset.state="loading";
- try{
-  const response=await fetch("https://api.postalpincode.in/pincode/"+encodeURIComponent(code),{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("PIN lookup unavailable");
-  const result=await response.json(),record=Array.isArray(result)?result[0]:null;
-  if(!record||record.Status!=="Success"||!Array.isArray(record.PostOffice)||!record.PostOffice.length){
-   pinStatus.textContent="PIN code not found. Please check the 6 digits and try again.";
-   pinStatus.dataset.state="error";
-   return;
-  }
-  const office=record.PostOffice[0];
-  pinStatus.textContent="PIN verified: "+office.District+", "+office.State+". We will confirm courier service and delivery time on WhatsApp.";
-  pinStatus.dataset.state="success";
- }catch(error){
-  pinStatus.textContent="PIN lookup is temporarily unavailable. Please try again or contact us on WhatsApp.";
-  pinStatus.dataset.state="error";
- }finally{
-  pinButton.disabled=false;
-  pinButton.textContent="Check";
- }
-});
-
+const pinButton=$("check-pincode");
+pinButton.addEventListener("click",()=>window.checkPin($("pincode"),pinButton,$("delivery-status")));
+$("pincode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pinButton.click();}});
 
 // Finger-first 360-degree product rotation. Drag the rendered bag; no slider or reset button.
 
