@@ -67,7 +67,8 @@ export const CHECKS = {
         sizes: unique(list(p.sizes ?? [], 40, `sizes of ${name}`).map(s => {
           const size = String(s.size ?? "").toLowerCase().replace(/[×*]/g, "x").replace(/inch(es)?|["″\s]/g, "");
           if (!/^\d{1,2}(\.\d)?x\d{1,2}(\.\d)?$/.test(size)) fail(`Write each size of ${name} like 12x16.`);
-          return { size, gsm: text(s.gsm, 20, "GSM"), one: amount(s.one, `1 piece rate of ${size}`), bulk: amount(s.bulk, `Rate of ${name} ${size}`, true), shop: s.shop !== false };
+          return { size, gsm: text(s.gsm, 20, "GSM"), one: amount(s.one, `1 piece rate of ${size}`), bulk: amount(s.bulk, `Rate of ${name} ${size} for 1000 bags`, true),
+            r500: amount(s.r500, `Rate of ${name} ${size} for 500 bags`), r2000: amount(s.r2000, `Rate of ${name} ${size} for 2000 bags`), r5000: amount(s.r5000, `Rate of ${name} ${size} for 5000 bags`), shop: s.shop !== false };
         }), "size", `${name} size`),
         ...marathi(p, { name: 60, desc: 400, uses: 200 })
       };

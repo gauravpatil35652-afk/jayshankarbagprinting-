@@ -4,7 +4,7 @@
 const SITE_DEFAULTS = {
   products: [
     { id: "d-cut", name: "D-Cut Bags", shape: "d-cut", biz: ["textile", "medical", "events", "sweets"], desc: "Flat non-woven bags with a punched D-shaped handle. A popular option for garment, medical, gift and retail shops.", uses: "Retail shops, garments, pharmacies and gifts.",
-      // rate per bag at 1 piece and at 1000 pieces. shop: false = only in the rate table of the bag page
+      // rate per bag: bulk = 1000 bags; r500, r2000 and r5000 are filled in from the admin page. shop: false = only in the rate table of the bag page
       sizes: [
         { size: "8x10", gsm: "40–60", one: null, bulk: 3, shop: true },
         { size: "9x12", gsm: "40–60", one: 4.5, bulk: 3.25, shop: true },
@@ -101,7 +101,16 @@ const SITE = window.SITE = (function () {
   site.esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   site.product = id => site.visible.find(p => p.id === id);
   site.sizeKey = s => String(s ?? "").toLowerCase().replace(/[×*]/g, "x").replace(/inch(es)?|in\b|["″\s]/g, "");
-  site.rate = (id, size) => (site.product(id)?.sizes || []).find(s => s.size === site.sizeKey(size))?.bulk || null;
+  // the smallest order, for each bag, size and colour. The order server has the same number (MIN_BAGS in backend/server.js)
+  site.min = 500;
+  site.minText = "Minimum 500 bags for each size and colour.";
+  // Rates by quantity. "bulk" is the rate for 1000 bags and is always filled in; an empty one uses the nearest smaller quantity.
+  const TIERS = [[500, "r500"], [1000, "bulk"], [2000, "r2000"], [5000, "r5000"]];
+  site.tierRate = (s, qty = 1000) => s ? TIERS.reduce((now, [from, field]) => Number(qty) >= from && Number(s[field]) || now, Number(s.bulk)) || null : null;
+  site.rate = (id, size, qty) => site.tierRate((site.product(id)?.sizes || []).find(s => s.size === site.sizeKey(size)), qty);
+  // the quantities that have their own rate in this list of sizes
+  site.tiers = sizes => TIERS.filter(([, field]) => sizes.some(s => Number(s[field]))).map(([from]) => from);
+  site.bags = n => n.toLocaleString("en-IN") + " bags";
   site.shopSizes = p => (p?.sizes || []).filter(s => s.shop !== false);
   site.niceSize = s => String(s).replace("x", " × ") + " inch";
   site.money = n => "₹" + (n % 1 ? n.toFixed(2) : n);

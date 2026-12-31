@@ -110,7 +110,7 @@
   const again = items => {
     // today's rate, not the rate of the old order
     setCart(getCart().concat(items.map(({ rate, ...i }) => {
-      const now = SITE.rate(i.id, i.size);
+      const now = SITE.rate(i.id, i.size, i.qty);
       return now ? { ...i, rate: now } : i;
     })));
     location.href = "cart.html";

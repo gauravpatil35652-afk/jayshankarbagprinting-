@@ -30,7 +30,8 @@ function itemCard(item, chosen) {
     <p class="price">${item.price ? "₹" + (item.price[0] % 1 ? item.price[0].toFixed(2) : item.price[0]) + " / bag" : "Ask for rate"}</p>
     <details class="buy"><summary>Add to cart</summary><form data-i="${i}">${item.size ? "" : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>'}
       <label>Colour<select name="colour">${[...SITE.colours.map(c => c.name), "Custom Colour"].map(c => `<option${c === shade ? " selected" : ""}>${SITE.esc(c)}</option>`).join("")}</select></label>
-      <label>Quantity<input name="qty" type="number" min="1" value="1000" required></label>
+      <label>Quantity<input name="qty" type="number" min="${SITE.min}" value="1000" required></label>
+      <small>${SITE.minText}</small>
       <button class="btn">Add</button>
       <p class="added" role="status"></p>
     </form></details></article>`;
@@ -52,12 +53,19 @@ document.addEventListener("input", e => {
   card.querySelector(".bag-pic").innerHTML=bagPreview(item.shape,f.elements.colour.value,size);
 });
 
+// the price on the card follows the quantity
+document.addEventListener("input", e => {
+  if (!e.target.matches(".bag-item-card input[name=qty]")) return;
+  const item = ITEMS[Number(e.target.form.dataset.i)], rate = item.size && SITE.rate(item.id, item.size, e.target.value || undefined);
+  if (rate) e.target.closest(".bag-item-card").querySelector(".price").textContent = SITE.money(rate) + " / bag";
+});
+
 document.addEventListener("submit", e => {
   const f = e.target;
   if (f.dataset.i === undefined) return;
   e.preventDefault();
-  const item = ITEMS[f.dataset.i], cart = getCart();
-  cart.push({ id: item.id, colour: f.elements.colour.value, size: item.size || f.elements.size.value.trim(), qty: Number(f.elements.qty.value), ...(item.rate ? { rate: item.rate } : {}) });
+  const item = ITEMS[f.dataset.i], cart = getCart(), size = item.size || f.elements.size.value.trim(), qty = Number(f.elements.qty.value), rate = SITE.rate(item.id, size, qty);
+  cart.push({ id: item.id, colour: f.elements.colour.value, size, qty, ...(rate ? { rate } : {}) });
   setCart(cart);
   f.querySelector(".added").innerHTML = 'Added. <a href="cart.html">View cart</a>';
 });

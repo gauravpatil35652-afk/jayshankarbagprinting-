@@ -70,14 +70,13 @@ $("preview-back").addEventListener("click",()=>{previewSide="back";drawStage();}
 drawStage();
 
 const sizeKey=SITE.sizeKey;
-const rateFor=size=>SITE.rate(id,size);
+const rateFor=(size,qty)=>SITE.rate(id,size,qty);
 const rupees=n=>n?"₹"+n.toFixed(2):"—";
 function drawRate(){
- const size=detailForm.elements.size.value.trim(),rate=rateFor(size);
+ const size=detailForm.elements.size.value.trim(),qty=Number(detailForm.elements.qty.value)||0,rate=rateFor(size,qty||undefined);
  const all=item.sizes.map(r=>r.bulk),rated=all.length>0;
  $("pd-rate").textContent=rate?"Approx. "+rupees(rate)+" / bag":rated&&!size?"Approx. "+rupees(Math.min(...all))+"–"+Math.max(...all).toFixed(2)+" / bag":"Price on request";
  $("pd-rate-fine").hidden=!rated;
- const qty=Number(detailForm.elements.qty.value)||0;
  $("pd-total").textContent=rate&&qty?"Approx. total: ₹"+Math.round(rate*qty).toLocaleString("en-IN"):"";
  $("qty-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.qty)===qty));
  $("size-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",sizeKey(b.dataset.size)===sizeKey(size)));
@@ -85,7 +84,8 @@ function drawRate(){
 }
 function drawTable(){
  const box=$("dcut-market-rates");box.hidden=!item.sizes.length;
- box.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+item.sizes.map(r=>'<tr><td>'+[r.size.replace("x"," x "),SITE.esc(r.gsm)||"—",rupees(r.one),rupees(r.bulk)].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
+ const tiers=SITE.tiers(item.sizes);
+ box.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th>'+tiers.map(n=>'<th>'+SITE.bags(n)+'</th>').join('')+'</tr></thead><tbody>'+item.sizes.map(r=>'<tr><td>'+[r.size.replace("x"," x "),SITE.esc(r.gsm)||"—",...tiers.map(n=>rupees(SITE.tierRate(r,n)))].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
 
 const detailForm=$("detail-form");
@@ -111,7 +111,7 @@ detailForm.addEventListener("click",e=>{
  const b=e.target.closest("[data-step]");if(!b)return;
  e.preventDefault();
  const q=detailForm.elements.qty,now=Math.max(0,Number(q.value)||0),step=Number(b.dataset.step);
- q.value=Math.max(100,(step>0?Math.floor(now/100):Math.ceil(now/100))*100+step);drawRate();
+ q.value=Math.max(SITE.min,(step>0?Math.floor(now/100):Math.ceil(now/100))*100+step);drawRate();
 });
 if(/^\d{1,2}x\d{1,2}$/.test(params.get("size")||"")){ // size chosen on a shop card
  const size=params.get("size").replace("x"," x "),preset=$("size-preset");
@@ -138,7 +138,8 @@ detailForm.addEventListener("submit",async e=>{
  const d=new FormData(detailForm);
  // the file the customer chose, or the logo of a saved design that was opened again
  const logo=logoData?$("brand-logo").files[0]||window.bagLogo?.():window.bagLogo?.();
- const line={id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!(logoData||logo),thumb:window.bagThumb?.(),printInk:window.bagDesign?.()?.ink||$("print-ink")?.value||"auto",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:[window.bagDesignNote?.(),d.get("notes").trim()].filter(Boolean).join(" | "),...(rateFor(d.get("size"))?{rate:rateFor(d.get("size"))}:{})};
+ const line={id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!(logoData||logo),thumb:window.bagThumb?.(),printInk:window.bagDesign?.()?.ink||$("print-ink")?.value||"auto",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:[window.bagDesignNote?.(),d.get("notes").trim()].filter(Boolean).join(" | "),};
+ const rate=rateFor(line.size,line.qty);if(rate)line.rate=rate;
  const files=await window.OrderFiles?.save({logo,design:window.bagArtwork?.(1024)});
  if(files)line.files=files;
  adding=false;

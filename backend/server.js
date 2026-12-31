@@ -104,6 +104,8 @@ function validItems(items) {
       clean(item.colour, 40) && clean(item.size, 40) &&
       Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0 && Number(item.quantity) <= 1000000);
 }
+// The smallest order for each bag, size and colour, also in content.js. The owner can still type in a smaller order.
+const MIN_BAGS = 500;
 const digest = value => crypto.createHash("sha256").update(value).digest();
 function isAdmin(req) {
   const token = process.env.ADMIN_API_TOKEN;
@@ -157,6 +159,9 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
     if (name.length < 2 || !/^\+?[0-9 ()-]{10,18}$/.test(mobile) ||
         digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(body.items)) {
       return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
+    }
+    if (!isAdmin(req) && body.items.some(item => Number(item.quantity) < MIN_BAGS)) {
+      return res.status(400).json({ error: `Minimum ${MIN_BAGS} bags for each size and colour.` });
     }
     await ensureSchema();
     const sent = clean(body.order_number, 30);

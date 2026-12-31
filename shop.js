@@ -23,6 +23,8 @@ const money = n => n % 1 ? n.toFixed(2) : n.toLocaleString("en-IN");
 const range = (a, b) => "\u20B9" + money(a) + (a === b ? "" : "\u2013" + money(b));
 const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Price on request";
 
+// the rate follows the quantity in the cart
+const rateOf = i => SITE.rate(i.id, i.size, i.qty);
 const list = document.getElementById("cart");
 if (list) {
   const checkout = document.getElementById("checkout");
@@ -35,11 +37,11 @@ if (list) {
     }
     let low = 0, high = 0, unpriced = false;
     list.innerHTML = cart.map((i, n) => {
-      const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
+      const rate = rateOf(i), p = { ...product(i.id), price: rate && [rate, rate] };
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
       return `<div class="row"><img data-bag="${p.shape}" data-colour="${SITE.esc(i.colour)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
         <div><strong>${SITE.esc(p.name)}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
-        <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
+        <label>Qty<input type="number" min="${SITE.min}" value="${Number(i.qty)}" data-n="${n}">${Number(i.qty) < SITE.min ? `<small><b>${SITE.minText}</b></small>` : ""}</label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
     }).join("");
     document.getElementById("sum-total").textContent = unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high));
@@ -80,6 +82,7 @@ if (list) {
   });
   checkout.addEventListener("submit", async e => {
     e.preventDefault();
+    if (getCart().some(i => !(Number(i.qty) >= SITE.min))) { document.getElementById("sent").textContent = SITE.minText; return; }
     const submit = document.getElementById("place-order");
     if (submit) { submit.disabled = true; submit.textContent = "Preparing order…"; }
     try {
@@ -87,7 +90,7 @@ if (list) {
       let orderId = "";
       const items = getCart().map(i => ({
         product_id: i.id, product_name: product(i.id).name, colour: i.colour,
-        size: i.size, quantity: Number(i.qty), rate: i.rate || null,
+        size: i.size, quantity: Number(i.qty), rate: rateOf(i),
         front_text: i.frontText || "", back_text: i.backText || "",
         notes: i.notes || "", print_ink: i.printInk || "", print_font: i.printFont || "",
         ...(i.logoUploaded ? { logo: true } : {}), ...(i.files ? { files: i.files } : {})
@@ -183,7 +186,7 @@ if (catalogue) catalogue.addEventListener("click", e => {
   const b = e.target.closest("button[data-size]");
   if (!b) return;
   const cart = getCart();
-  cart.push({ id: "d-cut", colour: b.dataset.colour, size: b.dataset.size, qty: 100, rate: Number(b.dataset.rate) });
+  cart.push({ id: "d-cut", colour: b.dataset.colour, size: b.dataset.size, qty: SITE.min, rate: Number(b.dataset.rate) });
   setCart(cart);
   document.getElementById("catmsg").textContent = "Added " + b.dataset.colour + " " + b.dataset.size + " to cart.";
   b.textContent = "Added \u2713";

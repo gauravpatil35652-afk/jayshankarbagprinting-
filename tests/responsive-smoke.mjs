@@ -144,11 +144,11 @@ try {
   await studio.locator("#pincode").fill("123");
   await studio.locator("#check-pincode").click();
   check((await studio.locator("#delivery-status").innerText()).includes("6-digit"), "PIN check: invalid PIN was not rejected");
-  await studio.locator('#detail-form input[name="qty"]').fill("100");
+  await studio.locator('#detail-form input[name="qty"]').fill("500");
   await studio.locator('#detail-form input[name="size"]').fill("12 x 16");
   await studio.locator("#detail-form button[type=submit]").click();
   const studioCart = await studio.evaluate(() => JSON.parse(localStorage.getItem("jsbp-cart") || "[]"));
-  check(studioCart.length === 1 && studioCart[0].qty === 100 && studioCart[0].size === "12 x 16" && studioCart[0].rate === 4.6,
+  check(studioCart.length === 1 && studioCart[0].qty === 500 && studioCart[0].size === "12 x 16" && studioCart[0].rate === await studio.evaluate(() => SITE.rate("d-cut", "12x16", 500)),
     "Bag Studio: add-to-cart did not save the configured item");
   await studioContext.close();
 
@@ -172,7 +172,7 @@ try {
   await app.goto(url("account.html"), { waitUntil: "networkidle" });
   await app.locator("#acc-orders button").first().click();
   await app.waitForURL(/cart\.html/);
-  check(await app.evaluate(() => { const c = JSON.parse(localStorage.getItem("jsbp-cart")); return c.length === 1 && c[0].qty === 500 && c[0].rate === 4.6; }), "Order again: bag or current rate missing in cart");
+  check(await app.evaluate(() => { const c = JSON.parse(localStorage.getItem("jsbp-cart")); return c.length === 1 && c[0].qty === 500 && c[0].rate === SITE.rate("d-cut", "12x16", 500); }), "Order again: bag or current rate missing in cart");
   await appContext.close();
 
   // Shop search and contact form WhatsApp hand-off.

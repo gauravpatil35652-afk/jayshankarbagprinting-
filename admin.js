@@ -21,7 +21,7 @@
   const s=$("new-order").elements.product_id,now=s.value;s.innerHTML=bagOptions(now);
  }};
  const bagOptions=(now,name)=>{const bags=site.bags();return (now&&!bags.some(p=>p.id===now)?'<option value="'+esc(now)+'" selected>'+esc(name||now)+'</option>':"")+bags.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===now?" selected":"")+'>'+esc(p.name)+'</option>').join("");};
- const siteRate=(id,size)=>Number(site.bags().find(p=>p.id===id)?.sizes.find(s=>s.size===SITE.sizeKey(size))?.bulk)||null;
+ const siteRate=(id,size,qty)=>SITE.tierRate(site.bags().find(p=>p.id===id)?.sizes.find(s=>s.size===SITE.sizeKey(size)),qty);
  const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();};
  const TITLE=document.title;
  // Looks for new orders while the page is open. It only shows a notice, so typing is never interrupted.
@@ -106,7 +106,7 @@
    const v=n=>row.querySelector('[name="'+n+'"]').value.trim(),was=o.items[row.dataset.was],type=row.querySelector("select");
    const item={...was,product_id:type.value,product_name:type.selectedOptions[0].text,size:v("size"),colour:v("colour"),quantity:Number(v("quantity")),front_text:v("front_text"),back_text:v("back_text"),notes:v("notes")};
    // another bag or size gets today's website rate; a rate the owner saved stays until it is changed in Order cost
-   if(!was||was.product_id!==item.product_id||SITE.sizeKey(was.size)!==SITE.sizeKey(item.size))item.rate=siteRate(item.product_id,item.size);
+   if(!was||was.product_id!==item.product_id||SITE.sizeKey(was.size)!==SITE.sizeKey(item.size))item.rate=siteRate(item.product_id,item.size,item.quantity);
    items.push(item);rates.push(was&&o.cost?old.rates[row.dataset.was]||0:Number(item.rate)||0);
   });
   if(!items.length){note.textContent="Keep at least one bag, or delete the order.";return;}
