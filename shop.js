@@ -25,6 +25,27 @@ const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Pr
 
 // the rate follows the quantity in the cart
 const rateOf = i => SITE.rate(i.id, i.size, i.qty);
+// A bag added without the design tool can still get a logo here. A logo from the design tool is part of that design, so it is changed there.
+const logoTool = (i, n) => i.logoUploaded && !i.logoThumb ? "" : `<div class="cart-logo">${/^data:image\//.test(i.logoThumb || "") ? `<img src="${SITE.esc(i.logoThumb)}" alt="">` : ""}<label class="btn ghost"><span>${i.logoThumb ? "Change logo" : "Add logo"}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-logo="${n}"></label><small role="status"></small></div>`;
+async function addLogo(input) {
+  const n = Number(input.dataset.logo), file = input.files[0], tool = input.closest(".cart-logo"), note = tool.querySelector("small"), before = JSON.stringify(getCart()[n]);
+  if (!file) return false;
+  const stop = text => { note.textContent = text; input.value = ""; input.disabled = false; return false; };
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) return stop("Please upload a PNG, JPG or WEBP image.");
+  if (file.size > 20 * 1024 * 1024) return stop("This picture is too large. Please send it on WhatsApp.");
+  input.disabled = true; note.textContent = "Adding your logo…";
+  try {
+    const image = await createImageBitmap(file), k = Math.min(1, 120 / Math.max(image.width, image.height)), small = document.createElement("canvas");
+    small.width = Math.max(1, Math.round(image.width * k)); small.height = Math.max(1, Math.round(image.height * k));
+    small.getContext("2d").drawImage(image, 0, 0, small.width, small.height); image.close();
+    const files = await OrderFiles.save({ logo: file }, getCart()[n].files), cart = getCart();
+    if (!files) throw new Error("not kept");
+    if (JSON.stringify(cart[n]) !== before) return stop("The cart was changed. Please add the logo again.");
+    Object.assign(cart[n], { files, logoUploaded: true, logoThumb: small.toDataURL("image/webp", .8) });
+    setCart(cart);
+    return true;
+  } catch (error) { return stop("Could not add this logo. Please send it on WhatsApp."); }
+}
 const list = document.getElementById("cart");
 if (list) {
   const checkout = document.getElementById("checkout");
@@ -40,7 +61,7 @@ if (list) {
       const rate = rateOf(i), p = { ...product(i.id), price: rate && [rate, rate] };
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
       return `<div class="row"><img data-bag="${p.shape}" data-colour="${SITE.esc(i.colour)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-        <div><strong>${SITE.esc(p.name)}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
+        <div><strong>${SITE.esc(p.name)}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}${logoTool(i, n)}</div>
         <label>Qty<input type="number" min="${SITE.min}" value="${Number(i.qty)}" data-n="${n}">${Number(i.qty) < SITE.min ? `<small><b>${SITE.minText}</b></small>` : ""}</label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
     }).join("");
@@ -69,7 +90,8 @@ if (list) {
       if (/^data:image\//.test(item.thumb || "")) { pic.removeAttribute("data-bag"); pic.src = item.thumb; pic.className = "my-design"; }
     });
   };
-  list.addEventListener("change", e => {
+  list.addEventListener("change", async e => {
+    if (e.target.dataset.logo !== undefined) { if (await addLogo(e.target)) draw(); return; }
     const n = e.target.dataset.n, cart = getCart();
     if (n === undefined) return;
     cart[n].qty = Math.max(1, Math.floor(Number(e.target.value)) || 1);

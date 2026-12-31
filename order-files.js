@@ -31,7 +31,9 @@ window.OrderFiles = (() => {
       image.close();
     }
     // browsers that cannot write WEBP give a PNG, which also keeps a clear background
-    const small = await toBlob(canvas, "image/webp", .92);
+    let small = await toBlob(canvas, "image/webp", .92);
+    // a photo as PNG would be far too heavy
+    if (small?.type === "image/png" && file.type === "image/jpeg") small = await toBlob(canvas, "image/jpeg", .92);
     return file instanceof Blob && (!small || small.size >= file.size) ? file : small;
   }
   const base64 = blob => new Promise((resolve, reject) => {
@@ -43,13 +45,14 @@ window.OrderFiles = (() => {
   const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 
   // Keeps the pictures of one bag and returns their key, or "" when there is nothing to keep or no room.
-  async function save({ logo, design }) {
+  // "from" is the key the bag already has. It gets a new one, because an older order can use the same pictures.
+  async function save({ logo, design }, from) {
     try {
-      const files = {};
+      const files = from ? { ...await store("readonly", s => s.get(from)) } : {};
       if (logo) files.logo = await lighter(logo);
       if (design) files.design = await lighter(design);
       for (const kind in files) if (!files[kind] || files[kind].size > MAX) delete files[kind];
-      if (!Object.keys(files).length) return "";
+      if (!Object.keys(files).length || (logo && !files.logo && !design)) return "";
       const key = newKey();
       await store("readwrite", s => s.put(files, key));
       return key;

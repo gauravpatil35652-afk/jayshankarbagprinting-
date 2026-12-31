@@ -244,3 +244,5 @@ body:has(.banner) .designs figcaption{padding:0;margin:10px 0 0;font:600 1rem/1.
 .pay-box h3{margin:0 0 10px}.pay-box dl{margin:0 0 12px}.pay-box dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.pay-box dd{margin:0}.pay-box .due{font-size:1.2rem;font-weight:700}
 .pay-qr{width:230px;max-width:100%;margin:12px auto;border-radius:10px;overflow:hidden;background:#fff}.pay-qr svg{display:block;width:100%;height:auto}
 .pay-id,.pay-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0}.pay-id b{overflow-wrap:anywhere;user-select:all}
+.cart-logo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.cart-logo img{width:52px;height:52px;object-fit:contain;border:1px solid var(--royal-gold);border-radius:8px;background:#fff}
+.cart-logo label{position:relative;margin:0;cursor:pointer}.cart-logo input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}.cart-logo label:focus-within{outline:3px solid var(--royal-gold);outline-offset:2px}.cart-logo small:empty{display:none}
