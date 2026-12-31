@@ -7,7 +7,7 @@
  const money=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN",{maximumFractionDigits:2});
  // WhatsApp needs the country code; most customers type only 10 digits
  const waNumber=m=>{const d=String(m).replace(/\D/g,"").replace(/^0+/,"");return d.length===10?"91"+d:d;};
- let orders=[],token="";
+ let orders=[],customers=[],token="";
  const base=()=>String(cfg.apiBase||"").replace(/\/$/,"");
  function showMessage(msg){status.textContent=msg;}
  async function api(path,options={}){
@@ -32,6 +32,8 @@
   $("summary").textContent="Loading orders…";
   try{
    ({orders}=await api("/api/admin/orders"));
+   $("people-note").textContent="";
+   try{({customers}=await api("/api/admin/customers"));}catch(error){$("people-note").textContent="Saved details could not be loaded. Press Refresh in a minute.";}
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
    $("pending-count").textContent=orders.filter(o=>o.status==="Pending").length;
    drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;
@@ -54,6 +56,11 @@
  // bags whose rate is not decided yet must not look like ₹0
  const unrated=(o,c)=>o.items.filter((i,n)=>!(c.rates[n]>0)).length;
  const totalText=(o,c)=>{const t=sums(o,c).total,n=unrated(o,c);return !n?money(t):t>0?money(t)+" + rate to decide":"Rate to decide";};
+ const saveCsv=(name,rows)=>{
+  // a leading quote stops spreadsheet apps from running customer text as a formula
+  const cell=v=>{let s=String(v??"");if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
  const live=list=>list.filter(o=>o.status!=="Cancelled");
  const inPeriod=()=>{const p=$("period").value,now=new Date();const from=p==="all"?0:p==="month"?+new Date(now.getFullYear(),now.getMonth(),1):now-90*864e5;return orders.filter(o=>+new Date(o.created_at)>=from);};
  const short=n=>n>=1e7?"₹"+(n/1e7).toFixed(1).replace(/\.0$/,"")+"Cr":n>=1e5?"₹"+(n/1e5).toFixed(1).replace(/\.0$/,"")+"L":n>=1e4?"₹"+(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":money(Math.round(n));
@@ -69,7 +76,8 @@
   bars("by-status",all.length?states.map(s=>[s,all.filter(o=>o.status===s).length]):[]);
   // oldest first: new orders to confirm, then delivered orders with money due
   const todo=[...orders].reverse().flatMap(o=>{const b=sums(o,costOf(o)).balance;return o.status==="Pending"?[[o,"New order, confirm it",0]]:o.status==="Delivered"&&b>0?[[o,"Delivered, "+money(b)+" due",b]]:[];});
-  $("todo").innerHTML=todo.length?todo.slice(0,6).map(([o,why,due])=>{const text=due?"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. Order "+o.order_number+": balance "+money(due)+" is due. Thank you.":"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. We have received your order "+o.order_number+".";return '<li><div><b>'+esc(o.customer_name)+'</b><small>'+esc(why)+' · '+esc(day(o))+'</small></div><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+esc(waNumber(o.customer_mobile))+'?text='+encodeURIComponent(text)+'">WhatsApp</a></li>';}).join("")+(todo.length>6?"<li><small>And "+(todo.length-6)+" more in Orders</small></li>":""):"<li>Nothing is waiting. All clear.</li>";
+  const quiet=allPeople().filter(p=>p.remind).length;
+  $("todo").innerHTML=(quiet?'<li><div><b>'+quiet+(quiet===1?" customer has":" customers have")+' not ordered for 3 months</b><small>Send a reminder</small></div><button class="btn ghost" type="button" data-quiet>Show</button></li>':"")+(todo.length?todo.slice(0,6).map(([o,why,due])=>{const text=due?"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. Order "+o.order_number+": balance "+money(due)+" is due. Thank you.":"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. We have received your order "+o.order_number+".";return '<li><div><b>'+esc(o.customer_name)+'</b><small>'+esc(why)+' · '+esc(day(o))+'</small></div><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+esc(waNumber(o.customer_mobile))+'?text='+encodeURIComponent(text)+'">WhatsApp</a></li>';}).join("")+(todo.length>6?"<li><small>And "+(todo.length-6)+" more in Orders</small></li>":""):quiet?"":"<li>Nothing is waiting. All clear.</li>");
  }
  function drawMonths(){
   const now=new Date(),rows=[5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth()-n,1),mine=live(orders).filter(o=>{const x=new Date(o.created_at);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();});return {name:d.toLocaleDateString("en-IN",{month:"short"}),year:d.getFullYear(),count:mine.length,value:mine.reduce((t,o)=>t+sums(o,costOf(o)).total,0)};});
@@ -82,16 +90,92 @@
  // drawn at the real width, so the labels stay readable on phones
  let chartWidth=0;
  new ResizeObserver(()=>{const w=$("month-chart").clientWidth;if(w&&w!==chartWidth){chartWidth=w;if(orders.length)drawMonths();}}).observe($("month-chart"));
- function drawPeople(){
+ // ---- customers: every order customer, plus the details and people the owner adds
+ const DAY=864e5,QUIET=90;
+ const BUSINESS_TYPES=["Cloth & garment","Sweets & bakery","Grocery","Medical","Hotel & restaurant","Wedding & events","Other"];
+ function allPeople(){
   const people=new Map();
-  live(orders).forEach(o=>{const k=waNumber(o.customer_mobile),s=sums(o,costOf(o)),p=people.get(k)||{name:o.customer_name,count:0,total:0,balance:0,open:0,last:o};p.count++;p.open+=unrated(o,costOf(o))?1:0;p.total+=s.total;p.balance+=s.balance;people.set(k,p);});
-  $("people").innerHTML=people.size?'<table class="people"><tr><th>Customer</th><th class="num">Orders</th><th class="num">Order value</th><th class="num">Balance</th><th>Last order</th><th></th></tr>'+[...people].sort((a,b)=>b[1].total-a[1].total).map(([k,p])=>'<tr><td><b>'+esc(p.name)+'</b><br>'+esc(p.last.customer_mobile)+'</td><td data-l="Orders" class="num">'+p.count+'</td><td data-l="Order value" class="num">'+(p.open?(p.total>0?money(p.total)+" + rate to decide":"Rate to decide"):money(p.total))+'</td><td data-l="Balance" class="num">'+(p.open&&!p.balance?"—":money(p.balance))+'</td><td data-l="Last order">'+esc(day(p.last))+'</td><td><a href="https://wa.me/'+esc(k)+'" target="_blank" rel="noopener">WhatsApp</a></td></tr>').join("")+'</table>':"<p>No customers yet.</p>";
+  const get=k=>{if(!people.has(k))people.set(k,{key:k,name:"",shop:"",business:"",town:"",note:"",no_messages:false,saved:false,orders:[],total:0,balance:0,open:0});return people.get(k);};
+  live(orders).forEach(o=>{const p=get(waNumber(o.customer_mobile)),c=costOf(o),s=sums(o,c);p.orders.push(o);p.total+=s.total;p.balance+=s.balance;p.open+=unrated(o,c)?1:0;p.name=p.name||o.customer_name;});
+  customers.forEach(c=>{const p=get(c.mobile),name=c.name||p.name;Object.assign(p,c,{name,saved:true});});
+  people.forEach(p=>{
+   p.last=p.orders[0]; // newest first
+   const days=p.last?(Date.now()-new Date(p.last.created_at))/DAY:0;
+   p.group=!p.last?"No order yet":days>QUIET?"Quiet":p.orders.length>1?"Regular":"New";
+   p.remind=p.group==="Quiet"&&!p.no_messages&&!(p.reminded_at&&Date.now()-new Date(p.reminded_at)<30*DAY);
+  });
+  return [...people.values()].sort((a,b)=>new Date(b.last?.created_at||b.created_at)-new Date(a.last?.created_at||a.created_at));
  }
+ const showMobile=k=>k.length===12&&k.startsWith("91")?k.slice(2,7)+" "+k.slice(7):"+"+k;
+ const GROUPS=["All","New","Regular","Quiet","No order yet","Balance due"];
+ let group="All",openPeople=new Set();
+ const inGroup=(p,g)=>g==="All"||(g==="Balance due"?p.balance>0:p.group===g);
+ function shownPeople(){
+  const q=$("people-find").value.trim().toLowerCase(),digits=q.replace(/\D/g,""),biz=$("people-business").value;
+  return allPeople().filter(p=>inGroup(p,group)&&(!biz||p.business===biz)&&(!q||[p.name,p.shop,p.town,p.note,p.business].join(" ").toLowerCase().includes(q)||(digits.length>3&&p.key.includes(digits))));
+ }
+ const bizOptions=now=>'<option value="">Choose</option>'+BUSINESS_TYPES.map(b=>'<option value="'+esc(b)+'"'+(b===now?" selected":"")+'>'+esc(b)+'</option>').join("");
+ const personFields=p=>'<label>Customer name<input name="name" maxlength="100" value="'+esc(p.name)+'"></label><label>Shop name<input name="shop" maxlength="100" value="'+esc(p.shop)+'"></label><label>Business<select name="business">'+bizOptions(p.business)+'</select></label><label>Town / village<input name="town" maxlength="100" value="'+esc(p.town)+'"></label><label class="wide">Your note<textarea name="note" rows="2" maxlength="1000">'+esc(p.note)+'</textarea></label><label class="wide keep"><input name="no_messages" type="checkbox"'+(p.no_messages?" checked":"")+'>Does not want offers or reminders</label>';
+ function reminderLink(p){
+  const i=p.last.items[0],what=i?" ("+i.product_name+", "+i.size+", "+i.quantity+" नग)":"";
+  const text="नमस्कार "+p.name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.\nतुमची मागची ऑर्डर "+new Date(p.last.created_at).toLocaleDateString("mr-IN-u-nu-latn",{day:"numeric",month:"long",year:"numeric"})+" ची होती"+what+".\nपुन्हा बॅग हव्या असतील तर कळवा.\nअसे मेसेज नको असतील तर \"नको\" असे कळवा.";
+  return "https://wa.me/"+p.key+"?text="+encodeURIComponent(text);
+ }
+ function personCard(p){
+  const facts=[p.shop&&p.name?p.name:"",p.business,p.town].filter(Boolean).map(esc).join(" · ");
+  const value=p.open?(p.total>0?money(p.total)+" + rate to decide":"Rate to decide"):money(p.total);
+  return '<article class="order-card person" data-key="'+esc(p.key)+'"><div class="order-meta"><div><h3>'+esc(p.shop||p.name||"Customer")+'</h3>'+(facts?"<p>"+facts+"</p>":"")+'<p><a class="call" href="tel:+'+esc(p.key)+'">'+esc(showMobile(p.key))+'</a></p></div><div><span class="badge" data-g="'+esc(p.group)+'">'+esc(p.group)+'</span></div></div>'
+   +(p.note?'<p class="person-note">'+esc(p.note)+'</p>':"")+(p.no_messages?'<p><b>No offers or reminders</b></p>':"")
+   +(p.last?'<dl class="facts"><div><dt>Orders</dt><dd>'+p.orders.length+'</dd></div><div><dt>Order value</dt><dd>'+value+'</dd></div><div><dt>Balance</dt><dd>'+(p.open&&!p.balance?"—":money(p.balance))+'</dd></div><div><dt>Last order</dt><dd>'+esc(day(p.last))+'</dd></div></dl>':"")
+   +'<div class="status-row"><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/'+esc(p.key)+'">WhatsApp</a>'+(p.remind?'<a class="btn" data-remind target="_blank" rel="noopener" href="'+esc(reminderLink(p))+'">Send reminder</a>':"")+'<button class="btn ghost" type="button" data-order>New order</button></div>'
+   +(p.reminded_at?'<p><small>Last reminder: '+esc(day({created_at:p.reminded_at}))+'</small></p>':"")
+   +'<details'+(openPeople.has(p.key)?" open":"")+'><summary>Details and orders</summary>'
+   +(p.orders.length?'<h4>Orders</h4><ul class="person-orders">'+p.orders.map(o=>'<li><b>'+esc(day(o))+'</b> · '+esc(o.order_number)+' · '+esc(o.status)+' · '+totalText(o,costOf(o))+'<ul class="order-items">'+o.items.map(i=>"<li>"+itemLine(i)+"</li>").join("")+'</ul></li>').join("")+'</ul>':"")
+   +'<form class="person-form"><h4>Edit details</h4><div class="fields">'+personFields(p)+'</div><div class="status-row"><button class="btn">Save details</button>'+(p.saved&&!p.orders.length?'<button class="btn ghost" type="button" data-remove>Remove</button>':"")+'</div><p class="admin-feedback" role="status"></p></form></details></article>';
+ }
+ function drawPeople(){
+  const all=allPeople(),shown=shownPeople();
+  $("people-groups").innerHTML=GROUPS.map(g=>'<button type="button" data-group="'+g+'" aria-pressed="'+(g===group)+'">'+g+" ("+all.filter(p=>inGroup(p,g)).length+")</button>").join("");
+  $("people").innerHTML=shown.length?shown.map(personCard).join(""):"<p>"+(all.length?"No customers here.":"No customers yet. Add one above, or they appear with their first order.")+"</p>";
+ }
+ const keepCustomer=c=>{customers=[c,...customers.filter(x=>x.mobile!==c.mobile)];};
+ const formData=f=>({...Object.fromEntries(new FormData(f)),no_messages:f.elements.no_messages.checked});
+ $("people-business").insertAdjacentHTML("beforeend",BUSINESS_TYPES.map(b=>"<option>"+esc(b)+"</option>").join(""));
+ $("add-person").querySelector(".fields").insertAdjacentHTML("beforeend",personFields({name:"",shop:"",business:"",town:"",note:""}));
+ $("people-find").addEventListener("input",drawPeople);$("people-business").addEventListener("change",drawPeople);
+ $("people-groups").addEventListener("click",e=>{const b=e.target.closest("[data-group]");if(b){group=b.dataset.group;drawPeople();$("people-groups").querySelector('[aria-pressed="true"]').focus();}});
+ $("people-csv").addEventListener("click",()=>saveCsv("jay-shankar-customers.csv",[["Name","Shop","Mobile","Business","Town","Group","Orders","Order value","Balance","Last order","Note","No messages"],...shownPeople().map(p=>[p.name,p.shop,p.key,p.business,p.town,p.group,p.orders.length,p.total,p.balance,p.last?day(p.last):"",p.note,p.no_messages?"Yes":""])]));
+ $("add-person").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,b=f.querySelector("button"),note=$("add-status"),d=formData(f);
+  const known=allPeople().find(p=>p.key===waNumber(d.mobile));
+  if(known){group="All";$("people-business").value="";$("people-find").value=waNumber(d.mobile);drawPeople();note.textContent="This number is already in your list. It is shown below.";return;}
+  b.disabled=true;note.textContent="Saving…";
+  try{const {customer}=await api("/api/admin/customers",{method:"POST",body:JSON.stringify({...d,create:true})});keepCustomer(customer);f.reset();group="All";$("people-find").value="";$("people-business").value="";drawPeople();note.textContent="Customer saved.";}
+  catch(error){note.textContent="Not saved: "+error.message;}
+  finally{b.disabled=false;}
+ });
+ $("people").addEventListener("toggle",e=>{const c=e.target.closest(".person");if(c)openPeople[e.target.open?"add":"delete"](c.dataset.key);},true);
+ $("people").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,key=f.closest(".person").dataset.key,b=f.querySelector("button"),note=f.querySelector(".admin-feedback");b.disabled=true;note.textContent="Saving…";
+  try{const {customer}=await api("/api/admin/customers",{method:"POST",body:JSON.stringify({...formData(f),mobile:key})});keepCustomer(customer);drawPeople();const again=$("people").querySelector('[data-key="'+key+'"] .admin-feedback');if(again)again.textContent="Details saved.";}
+  catch(error){note.textContent="Not saved: "+error.message;b.disabled=false;}
+ });
+ $("people").addEventListener("click",async e=>{
+  const card=e.target.closest(".person");if(!card)return;const p=allPeople().find(x=>x.key===card.dataset.key);
+  if(e.target.closest("[data-remind]")){ // the link opens WhatsApp; only the date is kept here
+   try{const {customer}=await api("/api/admin/customers/reminded",{method:"POST",body:JSON.stringify({mobile:p.key,name:p.name})});keepCustomer(customer);drawPeople();drawHome();}catch(error){$("people-note").textContent="Reminder date was not saved: "+error.message;}
+  }else if(e.target.closest("[data-order]")){
+   const f=$("new-order");f.reset();f.elements.customer_name.value=p.name||p.shop;f.elements.customer_mobile.value=p.key.length===12&&p.key.startsWith("91")?p.key.slice(2):p.key;f.elements.delivery_address.value=p.last?.delivery_address||p.town;draftId="";$("new-status").textContent="";$("tab-new").click();scrollTo(0,0);
+  }else if(e.target.closest("[data-remove]")){
+   if(!confirm("Remove "+(p.shop||p.name)+" from your customer list?"))return;
+   try{await api("/api/admin/customers/remove",{method:"POST",body:JSON.stringify({mobile:p.key})});customers=customers.filter(c=>c.mobile!==p.key);drawPeople();$("people-note").textContent="Customer removed.";}
+   catch(error){card.querySelector(".admin-feedback").textContent="Not removed: "+error.message;}
+  }
+ });
+ $("todo").addEventListener("click",e=>{if(e.target.closest("[data-quiet]")){group="Quiet";$("people-find").value="";$("people-business").value="";drawPeople();$("tab-people").click();}});
  function downloadCsv(){
-  // a leading quote stops spreadsheet apps from running customer text as a formula
-  const cell=v=>{let s=String(v??"");if(typeof v!=="number"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
   const rows=[["Order","Date","Status","Customer","Mobile","Address","Bags","Print text","Order value","Received","Balance","Your cost"],...orders.map(o=>{const c=costOf(o),s=sums(o,c);return [o.order_number,day(o),o.status,o.customer_name,o.customer_mobile,o.delivery_address,o.items.map(i=>[i.product_name,i.colour,i.size,i.quantity].join(" ")).join("; "),o.print_text,s.total,c.advance,s.balance,c.expense];})];
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));a.download="jay-shankar-orders.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  saveCsv("jay-shankar-orders.csv",rows);
  }
  function printBill(o){
   const c=costOf(o),s=sums(o,c),w=window.open("","_blank");if(!w)return false;

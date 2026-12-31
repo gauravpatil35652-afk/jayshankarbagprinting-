@@ -45,6 +45,20 @@ function ensureSchema() {
       updated_at timestamptz not null default now()
     )
   `.then(() => database()`alter table public.orders add column if not exists cost jsonb`)
+    .then(() => database()`
+      create table if not exists public.customers (
+        mobile text primary key check (mobile ~ '^[0-9]{10,15}$'),
+        name varchar(100) not null default '',
+        shop varchar(100) not null default '',
+        business varchar(40) not null default '',
+        town varchar(100) not null default '',
+        note text not null default '',
+        no_messages boolean not null default false,
+        reminded_at timestamptz,
+        created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now()
+      )
+    `)
     .catch(error => { schemaReady = undefined; throw error; });
   return schemaReady;
 }
@@ -242,6 +256,85 @@ app.patch("/api/admin/orders/:id/cost", requireAdmin, async (req, res) => {
   } catch (error) {
     console.error("Order cost update failed:", error.message);
     res.status(500).json({ error: "Order cost could not be saved." });
+  }
+});
+
+// Private customer list. Orders are the source for order history; this table keeps what the owner adds.
+const mobileKey = value => {
+  const digits = String(value ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  const key = digits.length === 10 ? "91" + digits : digits;
+  return key.length >= 11 && key.length <= 15 ? key : "";
+};
+app.get("/api/admin/customers", requireAdmin, async (_req, res) => {
+  try {
+    await ensureSchema();
+    const rows = await database()`
+      select mobile, name, shop, business, town, note, no_messages, reminded_at, created_at
+      from customers order by created_at desc limit 5000
+    `;
+    res.json({ customers: rows });
+  } catch (error) {
+    console.error("Customer list failed:", error.message);
+    res.status(500).json({ error: "Customers could not be loaded." });
+  }
+});
+
+app.post("/api/admin/customers", requireAdmin, async (req, res) => {
+  try {
+    const b = req.body || {}, mobile = mobileKey(b.mobile);
+    const name = clean(b.name, 100), shop = clean(b.shop, 100), business = clean(b.business, 40);
+    const town = clean(b.town, 100), note = clean(b.note, 1000), quiet = b.no_messages === true;
+    if (!mobile || !(name || shop)) return res.status(400).json({ error: "Please enter a name or shop name and a correct mobile number." });
+    await ensureSchema();
+    // A new customer must never overwrite the details of one who is already saved.
+    const rows = b.create === true
+      ? await database()`
+          insert into customers (mobile, name, shop, business, town, note, no_messages)
+          values (${mobile}, ${name}, ${shop}, ${business}, ${town}, ${note}, ${quiet})
+          on conflict (mobile) do nothing
+          returning mobile, name, shop, business, town, note, no_messages, reminded_at, created_at`
+      : await database()`
+          insert into customers (mobile, name, shop, business, town, note, no_messages)
+          values (${mobile}, ${name}, ${shop}, ${business}, ${town}, ${note}, ${quiet})
+          on conflict (mobile) do update set name = excluded.name, shop = excluded.shop, business = excluded.business,
+            town = excluded.town, note = excluded.note, no_messages = excluded.no_messages, updated_at = now()
+          returning mobile, name, shop, business, town, note, no_messages, reminded_at, created_at`;
+    if (!rows.length) return res.status(409).json({ error: "This mobile number is already in your list." });
+    res.json({ ok: true, customer: rows[0] });
+  } catch (error) {
+    console.error("Customer save failed:", error.message);
+    res.status(500).json({ error: "Customer could not be saved." });
+  }
+});
+
+// Remembers the day a reminder was opened, so nobody is messaged too often.
+app.post("/api/admin/customers/reminded", requireAdmin, async (req, res) => {
+  try {
+    const mobile = mobileKey(req.body?.mobile), name = clean(req.body?.name, 100);
+    if (!mobile) return res.status(400).json({ error: "Invalid mobile number." });
+    await ensureSchema();
+    const rows = await database()`
+      insert into customers (mobile, name, reminded_at) values (${mobile}, ${name}, now())
+      on conflict (mobile) do update set reminded_at = now()
+      returning mobile, name, shop, business, town, note, no_messages, reminded_at, created_at`;
+    res.json({ ok: true, customer: rows[0] });
+  } catch (error) {
+    console.error("Customer reminder failed:", error.message);
+    res.status(500).json({ error: "Reminder date could not be saved." });
+  }
+});
+
+app.post("/api/admin/customers/remove", requireAdmin, async (req, res) => {
+  try {
+    const mobile = mobileKey(req.body?.mobile);
+    if (!mobile) return res.status(400).json({ error: "Invalid mobile number." });
+    await ensureSchema();
+    const rows = await database()`delete from customers where mobile = ${mobile} returning mobile`;
+    if (!rows.length) return res.status(404).json({ error: "Customer not found." });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Customer removal failed:", error.message);
+    res.status(500).json({ error: "Customer could not be removed." });
   }
 });
 

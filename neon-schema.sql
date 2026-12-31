@@ -21,3 +21,17 @@ alter table public.orders add column if not exists cost jsonb;
 
 create index if not exists orders_created_at_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);
+
+-- Private customer list for admin.html. mobile = digits with country code.
+create table if not exists public.customers (
+  mobile text primary key check (mobile ~ '^[0-9]{10,15}$'),
+  name varchar(100) not null default '',
+  shop varchar(100) not null default '',
+  business varchar(40) not null default '',
+  town varchar(100) not null default '',
+  note text not null default '',
+  no_messages boolean not null default false,
+  reminded_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
