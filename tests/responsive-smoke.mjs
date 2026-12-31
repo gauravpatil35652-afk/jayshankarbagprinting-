@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.SITE_URL || "https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/";
-const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html"];
+const pages = ["", "products.html", "catalogue.html", "product.html", "cart.html", "contact.html", "printing.html", "about.html", "calculator.html", "track.html", "bag-viewer.html"];
 const viewports = [
   { name: "desktop", width: 1440, height: 900, isMobile: false, hasTouch: false },
   { name: "mobile", width: 384, height: 854, isMobile: true, hasTouch: true }
@@ -125,6 +125,8 @@ try {
   await studio.goto(url("product.html?id=d-cut"), { waitUntil: "networkidle" });
   await studio.waitForTimeout(700);
   check(await studio.locator("#stage canvas, #stage svg").count() > 0, "Bag Studio: neither 3D canvas nor SVG fallback rendered");
+  const customizer = studio.locator(".pd-customizer-open");
+  if (await customizer.isVisible()) await customizer.click();
   await studio.locator("#brand-text").fill("TEST BRAND");
   check(await studio.locator("#front-count").innerText() === "10", "Bag Studio: front character counter did not update");
   await studio.locator("#reset-design").click();
@@ -156,6 +158,10 @@ try {
   }
   await shop.locator("#shop-search").fill("no-such-bag");
   check(await shop.locator("#none").isVisible(), "Shop: empty search state did not appear");
+  await shop.goto(url("index.html"), { waitUntil: "networkidle" });
+  await shop.locator("select.lang").selectOption("mr");
+  check(/[\u0900-\u097F]/.test(await shop.locator(".faq-section h2").innerText()), "Language: FAQ is not shown in Marathi");
+  await shop.locator("select.lang").selectOption("en");
   await shop.goto(url("contact.html"), { waitUntil: "networkidle" });
   await shop.locator('#quote input[name="name"]').fill("Browser Test");
   await shop.locator('#quote input[name="qty"]').fill("100");

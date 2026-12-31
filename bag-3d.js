@@ -18,7 +18,7 @@ if(stage){try{
  const update=()=>{
   const src=$("brand-logo")?.dataset.preview||"";
   if(src!==logoSrc){logoSrc=src;logo=null;if(src){const img=new Image();img.onload=()=>{logo=img;update();};img.src=src;}}
-  const colour=COLOURS[$("colour-name")?.textContent]||"#a61b1b";
+  const colour=COLOURS[$("colour-name")?.dataset.colour]||"#a61b1b";
   let art=null;
   if(logo){art=document.createElement("canvas");art.width=512;art.height=640;const k=Math.min(220/logo.width,180/logo.height);art.getContext("2d").drawImage(logo,256-logo.width*k/2,230-logo.height*k/2,logo.width*k,logo.height*k);}
   disposeBag(holder);

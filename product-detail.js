@@ -42,7 +42,7 @@ function bagSvg(type,name,text,logo,side){
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="'+(document.getElementById("print-font")?.value||"Arial")+',sans-serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
- $("colour-name").textContent=colour;
+ $("colour-name").textContent=colour;$("colour-name").dataset.colour=colour;
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
  if(window.updateBag3D){window.updateBag3D();return;}
@@ -196,3 +196,7 @@ function stopBagDrag(){isDragging=false;const svg=$("stage").querySelector("svg"
 $("stage").addEventListener("pointerup",stopBagDrag);
 $("stage").addEventListener("pointercancel",stopBagDrag);
 $("stage").addEventListener("lostpointercapture",stopBagDrag);
+
+// on phones the name and logo tools open from a button, so the rate and size come first
+{const open=document.querySelector(".pd-customizer-open");
+ open.addEventListener("click",()=>{const on=open.getAttribute("aria-expanded")!=="true";open.setAttribute("aria-expanded",on);$("customizer").classList.toggle("open",on);});}

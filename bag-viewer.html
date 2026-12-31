@@ -6,43 +6,42 @@
 <meta name="description" content="Turn a printed non-woven bag in 3D, change its style and colour, and see your shop name on it.">
 <meta name="claude:search" content="A rotating 3D viewer for printed non-woven carry bags. Pick a bag style, colour and brand name, then drag to turn it.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Anton&family=Mukta:wght@500;700&family=Outfit:wght@400;600&family=Playfair+Display:wght@600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Outfit:wght@300;400;500;600;700&amp;family=Tiro+Devanagari+Marathi&amp;family=Yatra+One&amp;family=Anton&amp;family=Mukta:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css?v=33">
+ <link rel="stylesheet" href="interface-refresh.css?v=7">
+<link rel="stylesheet" href="royal.css?v=17">
 <style>
-/* layout: site header, turning bag on a lit stage, controls below (beside it on wide screens) */
-:root{--bg:#fffdf8;--fg:#24352b;--green:#173b28;--gold:#7d5f22;--line:#e6dfc9;color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px Outfit,Mukta,system-ui,sans-serif}
-header{border-bottom:1px solid var(--line)}
-header div,main{max-width:1040px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
-header div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}
-.brand{font:600 1.2rem 'Playfair Display',serif;color:var(--green);text-decoration:none}
-nav{display:flex;gap:18px;overflow-x:auto;max-width:100%}nav a{flex:none;color:var(--gold);font-weight:600;padding:12px 0;text-decoration:none}
-@media(max-width:799px){header div{flex-wrap:wrap;gap:0;padding-top:10px}}
-main{padding-block:20px 32px;display:grid;gap:16px}
-h1{margin:0;font:600 1.8rem 'Playfair Display',serif;color:var(--green)}
-#stage{background:radial-gradient(circle at 50% 40%,#fff,#f6f1e4 70%,#e9e1cf);border:1px solid var(--line);border-radius:20px;overflow:hidden;color:var(--fg);min-height:340px}
-canvas{display:block;width:100%;height:auto;aspect-ratio:6/7;touch-action:pan-y;cursor:grab}
+.viewer{display:grid;gap:16px;padding:24px 0 40px}
+.viewer h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem)}
+#stage{background:radial-gradient(circle at 50% 40%,#fff,#f6f1e4 70%,#e9e1cf);border-radius:20px;overflow:hidden;min-height:340px;color:#24352b}
+#stage canvas{display:block;width:100%;height:auto;aspect-ratio:6/7;touch-action:pan-y;cursor:grab}
 .controls{display:grid;gap:14px;align-content:start}
-label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:.9rem}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-select,input,button,.order{min-height:48px;border-radius:12px;border:1px solid #cfc6ab;background:#fff;color:var(--fg);padding:0 12px;font:inherit;width:100%;box-sizing:border-box}
-button{cursor:pointer;font-weight:600}button[aria-pressed="true"]{background:#e4eddf;border-color:#a9c39c}
-.order{display:grid;place-items:center;background:linear-gradient(135deg,#e6c983,#b98d3f);border:0;border-radius:999px;color:#17231b;font-weight:600;text-decoration:none}
-@media(min-width:800px){main{grid-template-columns:minmax(0,520px) 1fr;column-gap:40px}h1{grid-column:1/-1}}
+.controls label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:.9rem}
+.controls .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls .btn{margin:0;text-align:center}
+.controls select,.controls input,#spin{min-height:48px;border-radius:12px;border:1px solid #cfc6ab;background:#fff;color:#24352b;padding:0 12px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}
+#spin{cursor:pointer;font-weight:600}#spin[aria-pressed="true"]{background:#e4eddf}
+:root[data-theme="dark"] .controls :is(select,input),:root[data-theme="dark"] #spin{background:#1b2a20;color:#f2f6f1;border-color:#4a6250}
+:root[data-theme="dark"] #spin[aria-pressed="true"]{background:#2b4a36}
+@media(min-width:800px){.viewer{grid-template-columns:minmax(0,520px) 1fr;column-gap:40px}.viewer h1{grid-column:1/-1}}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="site.webmanifest">
 </head>
 <body>
-<header><div><a class="brand" href="index.html">Jay Shankar Bag Printing</a><nav aria-label="Main menu"><a href="index.html">Home</a><a href="products.html">Shop</a><a href="catalogue.html">Catalogue</a><a href="calculator.html">Rates</a><a href="printing.html">Printing</a><a href="track.html">Track order</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="cart.html">Cart</a></nav></div></header>
-<main>
+<header><div class="wrap bar"><a class="brand" href="index.html">Jay Shankar <span>Bag Printing</span></a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav"><a href="index.html">Home</a><a href="products.html">Shop</a><a href="catalogue.html">Catalogue</a><a href="calculator.html">Rates</a><a href="printing.html">Printing</a><a href="track.html">Track order</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="cart.html">Cart (<span class="count">0</span>)</a></nav></div></header>
+<main><div class="wrap viewer">
 <h1>See your bag in 3D</h1>
 <div id="stage"></div>
 <div class="controls"><button id="spin" type="button" aria-pressed="true">Auto rotate</button>
-<div class="row"><label>Bag<select id="type"></select></label><label>Colour<select id="colour">
+<div class="two"><label>Bag<select id="type"></select></label><label>Colour<select id="colour">
 <option value="#b91c1c">Red</option><option value="#f4f0e5">Milky White</option><option value="#15803d">Green</option><option value="#1d4ed8">Blue</option><option value="#8b5a2b">Brown</option><option value="#20252b">Black</option><option value="#c6a45b">Gold</option><option value="#7c3aed">Purple</option></select></label></div>
 <label>Brand name<input id="name" maxlength="20" placeholder="Your shop name"></label>
-<a class="order" href="products.html">See sizes and rates</a>
+<a class="btn" href="products.html">See sizes and rates</a>
 </div>
-</main>
+</div></main>
+<footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Non-woven bag printing</p>
+<p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
+<script src="script.js?v=23"></script><script src="shop.js?v=22"></script><script src="extras.js?v=20"></script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {BAG_TYPES,makeBag,disposeBag,addLights} from "./bag-models.js?v=7";

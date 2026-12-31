@@ -24,7 +24,7 @@ function refresh(){
  buildBag();
  const sizeScale={"8 × 10 inch":[.74,.72],"9 × 12 inch":[.80,.82],"10 × 14 inch":[.88,.91],"12 × 16 inch":[1,1],"12 × 18 inch":[1,1.08],"14 × 19 inch":[1.08,1.10],"16 × 21 inch":[1.14,1.18]};
  const scale=sizeScale[$("bagSize").value]||[1,1];bag.scale.set(scale[0],scale[1],1);draw();
- $("configSummary").textContent=$("bagStyle").selectedOptions[0].text+" · "+$("bagSize").value+" · "+$("bagGsm").value;
+ $("configSummary").textContent=english("bagStyle")+" · "+$("bagSize").value+" · "+$("bagGsm").value;
 }
 function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
 function updateRotation(deg){rotation=THREE.MathUtils.degToRad(Number(deg)||0);bag.rotation.y=rotation+(showBack?Math.PI:0);$("rotateValue").textContent=Math.round(Number(deg)||0)+"°";draw();}
@@ -48,8 +48,10 @@ $("brandText").addEventListener("input",refresh);
 $("rotateSlider").addEventListener("input",e=>updateRotation(e.target.value));
 $("turnBack").addEventListener("click",()=>{showBack=!showBack;bag.rotation.y=rotation+(showBack?Math.PI:0);draw();$("viewLabel").textContent=showBack?"BACK VIEW":"FRONT VIEW";$("turnBack").textContent=showBack?"Front view":"Back view"});
 $("resetView").addEventListener("click",()=>{$("rotateSlider").value=0;showBack=false;$("viewLabel").textContent="FRONT VIEW";$("turnBack").textContent="Back view";updateRotation(0)});
+// English option name, also when the page shows Marathi or Hindi
+function english(id){const o=$(id).selectedOptions[0];return (o.firstChild.english||o.text).trim();}
 function quote(){
- const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+$("bagStyle").selectedOptions[0].text,"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+$("bagColour").selectedOptions[0].text,"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: "+($("bagQty").value||"Please advise")].join("\n");
+ const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+english("bagStyle"),"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+english("bagColour"),"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: "+($("bagQty").value||"Please advise")].join("\n");
  window.open("https://wa.me/918010096795?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 $("quoteNow").addEventListener("click",quote);$("finalQuote").addEventListener("click",quote);

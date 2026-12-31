@@ -218,3 +218,13 @@ body:has(.banner) .designs figcaption{padding:0;margin:10px 0 0;font:600 1rem/1.
  body:has(.banner) .steps li{padding:14px;margin:0}
  body:has(.banner) .steps p{display:none}
 }
+
+/* product page on phones: rate and size first, name and logo tools on request */
+.pd-customizer-open{display:none}
+@media(max-width:860px){
+ .pd-customizer-open{display:block;width:100%;min-height:48px;margin:4px 0 12px;border:1px solid #c9a35b;border-radius:14px;background:none;color:#7d5f22;font:600 1rem Outfit,Mukta,sans-serif;cursor:pointer;box-shadow:none}
+ .pd-customizer-open::before{content:"+ "}.pd-customizer-open[aria-expanded="true"]::before{content:"− "}
+ :root[data-theme="dark"] .pd-customizer-open{color:#e0c07c}
+ .pd-customizer:not(.open){display:none}
+}
+:root:lang(mr) .pd-stage:after{content:"बोटाने फिरवा • 360°"}:root:lang(hi) .pd-stage:after{content:"उंगली से घुमाएं • 360°"}
