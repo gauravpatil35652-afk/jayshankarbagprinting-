@@ -20,6 +20,16 @@ create table if not exists public.orders (
 alter table public.orders add column if not exists cost jsonb;
 -- When the owner last sent a payment reminder
 alter table public.orders add column if not exists reminded_at timestamptz;
+-- Optional email for the quotation, and when it was sent
+alter table public.orders add column if not exists customer_email varchar(120) not null default '';
+alter table public.orders add column if not exists emailed_at timestamptz;
+
+-- Private settings of the owner: "standard" (saved rates and costs) and "mail" (address of the Gmail script)
+create table if not exists public.private_settings (
+  key text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
 
 create index if not exists orders_created_at_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);

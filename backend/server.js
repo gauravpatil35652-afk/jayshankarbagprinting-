@@ -3,6 +3,8 @@ import express from "express";
 import { neon } from "@neondatabase/serverless";
 import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
 import { CHECKS, isPhotoId, photoType } from "./content.js";
+import { DEFAULT_PRODUCTS, NO_STANDARD, checkStandard, standardCost, quoteFor } from "./quote.js";
+import { isMailUrl, isEmail, sendMail, ownerMail, customerMail } from "./mail.js";
 import { isPushAddress, pushPublicKey, addDevice, removeDevice, sendAlert } from "./push.js";
 
 const app = express();
@@ -52,6 +54,16 @@ function ensureSchema() {
   `.then(() => database()`alter table public.orders add column if not exists cost jsonb`)
     .then(() => database()`alter table public.orders add column if not exists deliver_by date`)
     .then(() => database()`alter table public.orders add column if not exists reminded_at timestamptz`)
+    .then(() => database()`alter table public.orders add column if not exists customer_email varchar(120) not null default ''`)
+    .then(() => database()`alter table public.orders add column if not exists emailed_at timestamptz`)
+    // private settings: "standard" = the owner's saved rates and costs, "mail" = the address of the Gmail script
+    .then(() => database()`
+      create table if not exists public.private_settings (
+        key text primary key,
+        data jsonb not null,
+        updated_at timestamptz not null default now()
+      )
+    `)
     .then(() => database()`
       create table if not exists public.customers (
         mobile text primary key check (mobile ~ '^[0-9]{10,15}$'),
@@ -173,6 +185,31 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
+const SITE_PATH = "/jayshankarbagprinting-/";
+// everything a quotation needs: saved rates, bags, shop details and the mail address
+async function quoteSettings() {
+  const rows = await database()`
+    select key, data from private_settings where key in ('standard','mail')
+    union all select key, data from site_content where key in ('products','shop')`;
+  const all = Object.fromEntries(rows.map(r => [r.key, r.data]));
+  return { standard: { ...NO_STANDARD, ...all.standard }, products: all.products || DEFAULT_PRODUCTS, shop: all.shop || {}, mail: all.mail?.url || "" };
+}
+async function mailCustomer(order, { mail, shop, products }) {
+  await sendMail(mail, { to: order.customer_email, ...customerMail({ number: order.order_number, ...order }, shop, products, `${allowedOrigin}${SITE_PATH}track.html?order=${order.order_number}`) });
+}
+// Gmail allows 100 mails a day. A visitor can type any address, so each address gets at most 3 a day, and 50 together.
+// The time is written before sending, so orders that come at the same moment also count.
+async function mailNewOrder(order, settings) {
+  const rows = await database()`
+    update orders set emailed_at = now() where order_number = ${order.order_number}
+      and (select count(*) from orders where emailed_at > now() - interval '1 day') < 50
+      and (select count(*) from orders where emailed_at > now() - interval '1 day' and lower(customer_email) = lower(${order.customer_email})) < 3
+    returning id`;
+  if (!rows.length) return console.error("Quotation email skipped: daily limit.");
+  try { await mailCustomer(order, settings); }
+  catch (error) { await database()`update orders set emailed_at = null where id = ${rows[0].id}`; throw error; }
+}
+
 app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
   try {
     const body = req.body || {};
@@ -180,6 +217,8 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
     const mobile = clean(body.customer_mobile, 20);
     const address = clean(body.delivery_address, 1000);
     const printText = clean(body.print_text, 1000);
+    const email = clean(body.customer_email, 200);
+    if (email && !isEmail(email)) return res.status(400).json({ error: "Please check the email address." });
     const digits = mobile.replace(/\D/g, "");
     if (name.length < 2 || !/^\+?[0-9 ()-]{10,18}$/.test(mobile) ||
         digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(body.items)) {
@@ -192,24 +231,35 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
     const sent = clean(body.order_number, 30);
     const orderNumber = /^JSBP-[A-Z0-9]{8,20}$/.test(sent) ? sent
       : "JSBP-" + crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    // A problem with the rates must never stop an order. Then the owner sets the rate, as before.
+    let settings = null, cost = null;
+    try { settings = await quoteSettings(); cost = standardCost(body.items, settings.products, settings.standard, isAdmin(req)); }
+    catch (error) { console.error("Automatic quotation failed:", error.message); }
     const rows = await database()`
-      insert into orders (order_number, customer_name, customer_mobile, delivery_address, print_text, items, status)
-      values (${orderNumber}, ${name}, ${mobile}, ${address}, ${printText}, ${JSON.stringify(body.items)}::jsonb, 'Pending')
+      insert into orders (order_number, customer_name, customer_mobile, customer_email, delivery_address, print_text, items, cost, status)
+      values (${orderNumber}, ${name}, ${mobile}, ${email}, ${address}, ${printText}, ${JSON.stringify(body.items)}::jsonb, ${cost && JSON.stringify(cost)}::jsonb, 'Pending')
       on conflict (order_number) do nothing
       returning order_number, status, created_at
     `;
     if (!rows.length) {
       // A retry of an order that is already saved.
       const saved = await database()`
-        select order_number, status, created_at from orders
+        select order_number, status, created_at, items, cost from orders
         where order_number = ${orderNumber} and customer_mobile = ${mobile}
       `;
       if (!saved.length) return res.status(409).json({ error: "Order number already used." });
-      return res.status(200).json({ ok: true, order: saved[0] });
+      const { items, cost, ...order } = saved[0];
+      return res.status(200).json({ ok: true, order, quote: quoteFor(saved[0]) });
     }
-    res.status(201).json({ ok: true, order: rows[0] });
+    const quote = quoteFor({ status: "Pending", items: body.items, cost });
+    res.status(201).json({ ok: true, order: rows[0], quote });
     // After the answer, so a slow alert never delays the customer. Orders the owner types in need no alert.
     if (!isAdmin(req)) sendAlert(database(), allowedOrigin).catch(error => console.error("Order alert failed:", error.message));
+    if (!settings?.mail) return;
+    if (!isAdmin(req)) sendMail(settings.mail, ownerMail({ number: orderNumber, name, mobile, email, address, printText, items: body.items, quote }, `${allowedOrigin}${SITE_PATH}admin.html#pending`))
+      .catch(error => console.error("Order email failed:", error.message));
+    if (email) mailNewOrder({ order_number: orderNumber, customer_email: email, status: "Pending", items: body.items, cost }, settings)
+      .catch(error => console.error("Quotation email failed:", error.message));
   } catch (error) {
     console.error("Order creation failed:", error.message);
     res.status(500).json({ error: "The order could not be saved. Please try again." });
@@ -385,7 +435,7 @@ app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
     `;
     if (!rows.length) return res.status(404).json({ error: "Order not found." });
     const { items, cost, shop, proof, ...order } = rows[0];
-    res.json({ order: { ...order, proof: order.status === "Cancelled" ? null : proof, pay: paymentFor(rows[0], shop), items: items.map(i => ({
+    res.json({ order: { ...order, quote: quoteFor(rows[0]), proof: order.status === "Cancelled" ? null : proof, pay: paymentFor(rows[0], shop), items: items.map(i => ({
       product_name: i.product_name, colour: i.colour, size: i.size, quantity: i.quantity })) } });
   } catch (error) {
     console.error("Order tracking failed:", error.message);
@@ -443,7 +493,7 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
-             print_text, items, status, cost, created_at, reminded_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
+             customer_email, emailed_at, print_text, items, status, cost, created_at, reminded_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
              (select coalesce(json_agg(json_build_object('id', f.id, 'item_key', f.item_key, 'kind', f.kind, 'type', f.type) order by f.kind desc), '[]'::json)
               from order_files f where f.order_id = orders.id) as files,
              (select json_build_object('state', p.state, 'note', p.note, 'answered_at', p.answered_at) from order_proofs p where p.order_id = orders.id) as proof
@@ -502,14 +552,15 @@ app.patch("/api/admin/orders/:id/details", requireAdmin, async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
     const b = req.body || {}, name = clean(b.customer_name, 100), mobile = clean(b.customer_mobile, 20);
     const address = clean(b.delivery_address, 1000), printText = clean(b.print_text, 1000), digits = mobile.replace(/\D/g, "");
-    const rates = b.rates;
+    const rates = b.rates, email = clean(b.customer_email, 200);
+    if (email && !isEmail(email)) return res.status(400).json({ error: "Please check the email address." });
     if (name.length < 2 || !/^\+?[0-9 ()-]{10,18}$/.test(mobile) || digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(b.items) ||
         !Array.isArray(rates) || rates.length !== b.items.length || !rates.every(r => typeof r === "number" && r >= 0 && r <= 1e8)) {
       return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
     }
     await ensureSchema();
     const rows = await database()`
-      update orders set customer_name = ${name}, customer_mobile = ${mobile}, delivery_address = ${address}, print_text = ${printText},
+      update orders set customer_name = ${name}, customer_mobile = ${mobile}, emailed_at = case when lower(customer_email) = lower(${email}) then emailed_at end, customer_email = ${email}, delivery_address = ${address}, print_text = ${printText},
         items = ${JSON.stringify(b.items)}::jsonb,
         cost = case when cost is null then null else jsonb_set(cost, '{rates}', ${JSON.stringify(rates)}::jsonb) end,
         updated_at = now()
@@ -563,6 +614,52 @@ app.patch("/api/admin/orders/:id/cost", requireAdmin, async (req, res) => {
     console.error("Order cost update failed:", error.message);
     res.status(500).json({ error: "Order cost could not be saved." });
   }
+});
+
+// Saved once by the owner and put on every new order. Orders that are already saved keep their own figures.
+app.get("/api/admin/standard", requireAdmin, async (_req, res) => {
+  try { await ensureSchema(); const { standard, mail } = await quoteSettings(); res.json({ standard, mail: Boolean(mail) }); }
+  catch (error) { console.error("Standard rates failed:", error.message); res.status(500).json({ error: "The saved rates could not be loaded." }); }
+});
+const savePrivate = (key, data) => database()`
+  insert into private_settings (key, data) values (${key}, ${JSON.stringify(data)}::jsonb)
+  on conflict (key) do update set data = excluded.data, updated_at = now()`;
+app.post("/api/admin/standard", requireAdmin, async (req, res) => {
+  let standard;
+  try { standard = checkStandard(req.body); } catch (error) { return res.status(400).json({ error: error.message }); }
+  try { await ensureSchema(); await savePrivate("standard", standard); res.json({ standard }); }
+  catch (error) { console.error("Standard rates not saved:", error.message); res.status(500).json({ error: "The rates could not be saved." }); }
+});
+
+// Email through the shop's own Gmail. The page learns only whether the address is saved, never the address itself.
+app.post("/api/admin/mail", requireAdmin, async (req, res) => {
+  const url = clean(req.body?.url, 400);
+  if (url && !isMailUrl(url)) return res.status(400).json({ error: "Paste the Web app URL. It starts with https://script.google.com/macros/s/ and ends with /exec" });
+  try {
+    await ensureSchema();
+    // a wrong address is not saved: a test email must go out first
+    if (url) {
+      try { await sendMail(url, { subject: "Test: order emails are working", text: "ऑर्डरचे मेल सुरू झाले आहेत. / Order emails are working." }); }
+      catch (error) { return res.status(502).json({ error: error.message }); }
+    }
+    await savePrivate("mail", { url });
+    res.json({ mail: Boolean(url) });
+  } catch (error) { console.error("Mail address not saved:", error.message); res.status(500).json({ error: "The email setting could not be saved." }); }
+});
+app.post("/api/admin/orders/:id/email", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    await ensureSchema();
+    const settings = await quoteSettings();
+    const [order] = await database()`select order_number, customer_email, status, items, cost from orders where id = ${req.params.id}`;
+    if (!order) return res.status(404).json({ error: "Order not found." });
+    if (!settings.mail) return res.status(409).json({ error: "Turn on email on the Overview tab first." });
+    if (!order.customer_email) return res.status(400).json({ error: "This order has no email address. Add it with Edit order." });
+    if (!order.cost || order.cost.rates.length !== order.items.length || !order.cost.rates.every(rate => rate > 0)) return res.status(400).json({ error: "Save every rate in Order cost first." });
+    try { await mailCustomer(order, settings); } catch (error) { return res.status(502).json({ error: error.message }); }
+    const [row] = await database()`update orders set emailed_at = now() where id = ${req.params.id} returning emailed_at`;
+    res.json({ emailed_at: row?.emailed_at });
+  } catch (error) { console.error("Bill email failed:", error.message); res.status(500).json({ error: "The email could not be sent." }); }
 });
 
 // Private customer list. Orders are the source for order history; this table keeps what the owner adds.

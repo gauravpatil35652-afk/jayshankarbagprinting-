@@ -94,7 +94,7 @@
   // ---- what this device remembers: orders, designs and details
   const orders = read("jsbp-my-orders", []), me = read("jsbp-me", {});
   const checkout = $("checkout");
-  if (checkout) for (const k of ["name", "mobile", "address"]) if (me[k] && !checkout.elements[k].value) checkout.elements[k].value = me[k];
+  if (checkout) for (const k of ["name", "mobile", "email", "address"]) if (me[k] && !checkout.elements[k].value) checkout.elements[k].value = me[k];
 
   const track = $("track");
   if (track) {
@@ -147,10 +147,10 @@
   drawDesigns();
 
   const details = $("acc-form"), note = $("acc-status");
-  for (const k of ["name", "mobile", "address"]) details.elements[k].value = me[k] || "";
+  for (const k of ["name", "mobile", "email", "address"]) details.elements[k].value = me[k] || "";
   details.addEventListener("submit", e => {
     e.preventDefault();
-    const ok = write("jsbp-me", Object.fromEntries(["name", "mobile", "address"].map(k => [k, details.elements[k].value.trim()])));
+    const ok = write("jsbp-me", Object.fromEntries(["name", "mobile", "email", "address"].map(k => [k, details.elements[k].value.trim()])));
     note.textContent = ok ? "Saved on this device." : "Could not save on this device.";
   });
   $("acc-forget").addEventListener("click", () => {

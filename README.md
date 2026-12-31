@@ -42,3 +42,7 @@ DATABASE_URL="your-neon-connection-string" ADMIN_API_TOKEN="your-long-random-tok
 ```
 
 The API listens on the Render-provided `PORT`, or port 10000 locally.
+
+### Quotation and order emails
+
+A new order gets its quotation from the rates in **Products** and, for other bags and sizes, from **Order cost → Standard rates** in the admin page. Emails go through the shop's own Gmail with the script in `mail-script.txt`; the steps are on the Overview tab. The script's web address is kept in the database (`private_settings`). Never put it in this repository.

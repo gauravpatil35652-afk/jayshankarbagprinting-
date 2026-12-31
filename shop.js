@@ -117,7 +117,7 @@ if (list) {
         notes: i.notes || "", print_ink: i.printInk || "", print_font: i.printFont || "",
         ...(i.logoUploaded ? { logo: true } : {}), ...(i.files ? { files: i.files } : {})
       }));
-      const customer = { name: String(d.get("name") || "").trim(), mobile: String(d.get("mobile") || "").trim(),
+      const customer = { name: String(d.get("name") || "").trim(), mobile: String(d.get("mobile") || "").trim(), email: String(d.get("email") || "").trim(),
         address: String(d.get("address") || "").trim(), print_text: String(d.get("print") || "").trim() };
       const key = JSON.stringify([customer, items]);
       let last = {};
@@ -125,10 +125,10 @@ if (list) {
       orderId = last.key === key ? last.id
         : "JSBP-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
       localStorage.setItem("jsbp-pending-order", JSON.stringify({ key, id: orderId }));
-      const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile,
+      const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile, customer_email: customer.email,
         delivery_address: customer.address, print_text: customer.print_text, items, status: "Pending" };
       const cfg = window.JSBP_CONFIG || {};
-      let savedOnline = false, logos = new Set();
+      let savedOnline = false, quote = null, logos = new Set();
       if (cfg.apiBase) {
         let response = null, result = {};
         const abort = new AbortController();
@@ -150,7 +150,7 @@ if (list) {
         if (response && response.ok && result.order) {
           orderId = result.order.order_number;
           payload.order_number = orderId;
-          savedOnline = true;
+          savedOnline = true; quote = result.quote || null;
           // before WhatsApp opens, because phones may stop this page when it does
           if (items.some(i => i.files) && window.OrderFiles) {
             document.getElementById("sent").textContent = "Order saved. Sending your logo and design…";
@@ -169,11 +169,12 @@ if (list) {
           const mine = JSON.parse(localStorage.getItem("jsbp-my-orders") || "[]").filter(o => o.id !== orderId);
           mine.unshift({ id: orderId, mobile: customer.mobile, date: new Date().toISOString(), saved: savedOnline, items: getCart() });
           localStorage.setItem("jsbp-my-orders", JSON.stringify(mine.slice(0, 20)));
-          localStorage.setItem("jsbp-me", JSON.stringify({ name: customer.name, mobile: customer.mobile, address: customer.address }));
+          localStorage.setItem("jsbp-me", JSON.stringify({ name: customer.name, mobile: customer.mobile, email: customer.email, address: customer.address }));
         }
       } catch (e) {}
       const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}${i.logo ? "\n   Logo: "+(logos.has(i.files) ? "Saved with the order" : "Please attach your logo here") : ""}`).join("\n");
-      const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`
+      const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}${customer.email ? "\nEmail: " + customer.email : ""}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`
+        + (quote ? "\n\n" + Quote.text(items, quote) : "")
         + (savedOnline ? `\nTrack: ${new URL("track.html?order=" + orderId, location.href).href}` : "");
       document.getElementById("sent").textContent = savedOnline
         ? items.some(i => i.logo && !logos.has(i.files)) ? "Order saved, but your logo was not sent. Please attach it in WhatsApp."
@@ -185,6 +186,7 @@ if (list) {
         link.textContent = "Track your order";
         document.getElementById("sent").append(" ", orderId, " ", link);
       }
+      document.getElementById("cart-quote").replaceChildren(...(quote ? [Quote.box({ number: orderId, date: Date.now(), items, quote }, [customer.name, customer.mobile, customer.address])] : []));
       const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
       // Keep the cart if the order was not saved, so the customer can send it again.
       if (savedOnline) { localStorage.removeItem("jsbp-pending-order"); setCart([]); draw(); }

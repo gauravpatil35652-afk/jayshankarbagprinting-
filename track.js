@@ -104,6 +104,7 @@
         out.append(list);
       }
       if (o.proof) out.append(proofBox(o, String(d.get("mobile")).trim()));
+      if (o.quote) out.append(Quote.box({ number: o.order_number, date: o.created_at, items: o.items, quote: o.quote }, [String(d.get("mobile")).trim()]));
       if (o.pay) out.append(payBox(o));
       const items = document.createElement("ul");
       (o.items || []).forEach(i => items.append(el("li", i.product_name + " · " + i.colour + " · " + i.size + " · " + i.quantity)));
