@@ -29,6 +29,30 @@ SITE.onChange(() => {
       if (!over()) break;
     }
   };
+  // bag colours: the tile, the bag and the print follow the chosen one
+  const tile = document.querySelector(".t-try"), box = document.getElementById("try-colours");
+  let colour = "";
+  const paint = () => {
+    const hex = SITE.colours.find(c => c.name === colour)?.hex || "#f3eee4", n = parseInt(hex.slice(1), 16);
+    const light = (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150;
+    tile.style.setProperty("--cloth", hex);
+    tile.style.setProperty("--print", light ? "#8a1216" : "#fffaf0");
+    tile.style.setProperty("--wall", SITE.light(hex) ? "#0d5c3a" : "color-mix(in srgb," + hex + " 52%,#10140f)");
+  };
+  SITE.onChange(() => {
+    const likes = ["Milky White", "Red", "Yellow", "Blue", "Green", "Purple"], known = SITE.colours.filter(c => likes.includes(c.name)).sort((a, b) => likes.indexOf(a.name) - likes.indexOf(b.name));
+    const list = known.length > 2 ? known : SITE.colours.slice(0, 6);
+    if (!list.some(c => c.name === colour)) colour = list[0]?.name || "";
+    box.hidden = list.length < 2;
+    box.replaceChildren(box.firstElementChild, ...list.map(c => {
+      const pick = document.createElement("input");
+      Object.assign(pick, { type: "radio", name: "try-colour", value: c.name, checked: c.name === colour });
+      pick.setAttribute("aria-label", c.name); pick.style.setProperty("--c", c.hex);
+      return pick;
+    }));
+    paint();
+  });
+  box.addEventListener("change", event => { colour = event.target.value; paint(); });
   text.addEventListener("input", draw);
   new ResizeObserver(draw).observe(print);
   new MutationObserver(draw).observe(print.querySelector(".try-sample"), { childList: true, characterData: true, subtree: true });
@@ -36,6 +60,6 @@ SITE.onChange(() => {
   document.getElementById("try-name").addEventListener("submit", event => {
     event.preventDefault();
     try { sessionStorage.setItem("jsbp-try-name", text.value.trim()); } catch (error) {}
-    location.href = "product.html?id=d-cut#customizer";
+    location.href = "product.html?id=d-cut" + (colour ? "&colour=" + encodeURIComponent(colour) : "") + "#customizer";
   });
 }

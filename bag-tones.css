@@ -1,0 +1,11 @@
+/* The background behind every bag is a pale shade of that bag. --bag is set by content.js, or by the page that draws the bag.
+   Old browsers keep the plain background from shop-look.css. Keep this file above shop-look.css: its layer must come first. */
+@layer homehide,home,tones;
+@supports (background:color-mix(in srgb,red 10%,blue)) and selector(:has(a)){
+@layer tones{
+:root{--tone:16%}:root[data-theme="dark"]{--tone:26%}
+body .items .bag-item-card .bag-pic,body .designs figure .spin-bag,body .pd-stage,.menu-page .menu-grid a:has(img[data-colour]) img,.home #types .menu-grid a,body #cart .row>img,:root[data-theme] body.lux-cat .lc-gallery-grid .lc-3d-card canvas,:root[data-theme] body.lux-cat .lc-stage{background:color-mix(in srgb,var(--bag,#0d5c3a) var(--tone),var(--bg))!important}
+body .pd-stage,body .pd-stage canvas,:root[data-theme] body.lux-cat .lc-stage{transition:background-color .3s!important}
+}
+}
+@media(prefers-reduced-motion:reduce){.pd-stage,.lc-stage{transition:none!important}}

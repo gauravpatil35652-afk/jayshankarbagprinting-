@@ -117,6 +117,11 @@ const SITE = window.SITE = (function () {
   site.money = n => "₹" + (n % 1 ? n.toFixed(2) : n);
   // only a colour the owner added or changed; the 3D bags have their own shade for the first ones
   site.hex = name => { const c = site.colours.find(c => c.name === name); return c && !SITE_DEFAULTS.colours.some(d => d.name === name && d.hex === c.hex) ? c.hex : ""; };
+  // The colour behind a bag comes from the bag itself. White and cream bags get gold, like the stand under them.
+  site.light = hex => { const n = parseInt(String(hex).slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 215; };
+  site.tone = hex => /^#[0-9a-f]{6}$/i.test(hex) ? site.light(hex) ? "#c79a3f" : hex : "";
+  const tones = document.head.appendChild(document.createElement("style"));
+  const drawTones = () => { tones.textContent = site.colours.filter(c => site.tone(c.hex)).map(c => ':is(.bag-pic,.spin-bag,.menu-grid a,#cart .row):has(img[data-colour="' + CSS.escape(c.name) + '"]){--bag:' + site.tone(c.hex) + "}").join("\n"); };
   site.photo = p => /^[0-9a-f-]{36}$/.test(p) ? api + "/api/photos/" + p : p;
 
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -138,6 +143,7 @@ const SITE = window.SITE = (function () {
 
   // Fixed parts of the pages are only rebuilt when the owner has changed them.
   function paint() {
+    drawTones();
     for (const part in PARTS) {
       const box = document.querySelector('[data-list="' + part + '"]');
       if (!box || !(site.saved[part] || box.dataset.drawn)) continue;

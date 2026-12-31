@@ -18,7 +18,7 @@ sample.then(image=>{
  const camera=new THREE.PerspectiveCamera(34,480/520,.1,100);
  const cards=items.map(item=>{
   const card=document.createElement("article");card.className="lc-3d-card";
-  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=520;canvas.tabIndex=0;
+  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=520;canvas.tabIndex=0;canvas.style.setProperty("--bag",SITE.tone(item.colour));
   canvas.setAttribute("role","img");canvas.setAttribute("aria-label",item.name+" bag in 3D. Drag or use arrow keys to rotate.");
   const title=document.createElement("h3");title.textContent=item.name;
   const button=document.createElement("button");button.type="button";button.className="lc-card-link";button.textContent="Customise";

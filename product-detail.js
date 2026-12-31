@@ -47,7 +47,7 @@ function bagSvg(type,name,text,logo,side){
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+SITE.esc(name)+' '+SITE.esc(item.name)+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="'+(document.getElementById("print-font")?.value||"Arial")+',sans-serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
- $("colour-name").textContent=colour;$("colour-name").dataset.colour=colour;
+ $("colour-name").textContent=colour;$("stage").style.setProperty("--bag",SITE.tone(COLOURS[colour]));$("colour-name").dataset.colour=colour;
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
  if(window.updateBag3D){window.updateBag3D();return;}
@@ -56,11 +56,13 @@ function drawStage(){
  $("stage").innerHTML=bagSvg(item.shape,colour,text,logoData,previewSide);
  applyBagRotation();
 }
-const drawSwatches=()=>{$("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+SITE.esc(n)+'" aria-label="'+SITE.esc(n)+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");};drawSwatches();
+const drawSwatches=()=>{$("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+SITE.esc(n)+'" aria-label="'+SITE.esc(n)+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");$("quick-swatches").innerHTML=$("swatches").innerHTML;};drawSwatches();
+// the same colours next to the name box, so phones need no long scroll
+$("quick-swatches").addEventListener("click",e=>{const b=e.target.closest("button");if(b)$("swatches").querySelector('[data-colour="'+CSS.escape(b.dataset.colour)+'"]').click();});
 $("swatches").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  colour=b.dataset.colour;
- $("swatches").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelectorAll("#swatches button,#quick-swatches button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.colour===colour));
  drawStage();
 });
 $("brand-text").addEventListener("input",drawStage);

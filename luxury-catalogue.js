@@ -20,7 +20,7 @@ function printData(){
 }
 function buildBag(){
  disposeBag(bag);
- bag.add(makeBag(THREE,$("bagStyle").value,$("bagColour").value,printData()));
+ bag.add(makeBag(THREE,$("bagStyle").value,$("bagColour").value,printData()));$("lc-stage").style.setProperty("--bag",SITE.tone($("bagColour").value));
  bag.rotation.y=rotation+(showBack?Math.PI:0);
 }
 function refresh(){
