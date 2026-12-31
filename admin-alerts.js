@@ -14,8 +14,12 @@
     test.hidden = !on;
   }
   async function turnOn() {
-    say("Turning on…");
-    if (await Notification.requestPermission() !== "granted") throw new Error("Notifications are blocked. Allow them for this site in the browser settings, then try again.");
+    const inApp = " If this page opened inside another app, open it in Chrome first (⋮ menu, Open in Chrome).";
+    if (Notification.permission !== "granted") say("Your phone will ask for permission. Press Allow." + inApp);
+    const answer = await Notification.requestPermission();
+    if (answer === "denied") throw new Error("Step 1: phone Settings → Apps → Chrome → Notifications → turn on. Step 2: Chrome ⋮ → Settings → Site settings → Notifications → allow this site. Then press Turn on alerts again.");
+    if (answer !== "granted") throw new Error("Permission was not given. Press Turn on alerts again and choose Allow." + inApp);
+    say("Turning on… this can take a minute.");
     const { key } = await api("/api/admin/alerts"), applicationServerKey = bytes(key);
     await navigator.serviceWorker.register("admin-sw.js", { scope: "admin.html" });
     const reg = await navigator.serviceWorker.getRegistration("admin.html");
