@@ -194,3 +194,7 @@ $("stage").addEventListener("lostpointercapture",stopBagDrag);
  // the Design tab comes straight here
  const fromTab=()=>{if(location.hash==="#customizer"){show(true);$("customizer").scrollIntoView();}};
  window.addEventListener("hashchange",fromTab);fromTab();}
+// the shop name typed on the home page
+try{const name=sessionStorage.getItem("jsbp-try-name");sessionStorage.removeItem("jsbp-try-name");
+ if(name&&!$("brand-text").value){$("brand-text").value=name.slice(0,30);$("brand-text").dispatchEvent(new Event("input",{bubbles:true}));}
+}catch(error){}
