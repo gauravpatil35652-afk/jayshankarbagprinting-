@@ -22,7 +22,7 @@
  }};
  const bagOptions=(now,name)=>{const bags=site.bags();return (now&&!bags.some(p=>p.id===now)?'<option value="'+esc(now)+'" selected>'+esc(name||now)+'</option>':"")+bags.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===now?" selected":"")+'>'+esc(p.name)+'</option>').join("");};
  const siteRate=(id,size,qty)=>SITE.tierRate(site.bags().find(p=>p.id===id)?.sizes.find(s=>s.size===SITE.sizeKey(size)),qty);
- const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();if(orders.length&&!list.querySelector(".order-edit"))drawOrders();};
+ const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();if(orders.length){drawDues();drawHome();}if(orders.length&&!list.querySelector(".order-edit"))drawOrders();};
  const TITLE=document.title;
  // Looks for new orders while the page is open. It only shows a notice, so typing is never interrupted.
  async function lookForNew(){
@@ -43,7 +43,7 @@
    try{({customers}=await api("/api/admin/customers"));}catch(error){$("people-note").textContent="Saved details could not be loaded. Press Refresh in a minute.";}
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
    $("pending-count").textContent=orders.filter(o=>o.status==="Pending").length;
-   drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;
+   drawHome();drawOrders();drawCost();drawPeople();drawDues();$("new-alert").hidden=true;document.title=TITLE;
   }catch(error){$("summary").textContent="Orders could not be loaded: "+error.message;}
  }
  const day=o=>new Date(o.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
@@ -206,9 +206,9 @@
   bars("by-status",all.length?states.map(s=>[s,all.filter(o=>o.status===s).length]):[]);
   // promised for today, tomorrow or already late come first; then, oldest first: new orders to confirm, then delivered orders with money due
   const urgent=orders.filter(dueNote).sort((a,b)=>a.deliver_by<b.deliver_by?-1:1).map(o=>[o,dueNote(o),0]);
-  const todo=urgent.concat([...orders].reverse().flatMap(o=>{const b=sums(o,costOf(o)).balance;return canProof(o)&&o.proof?.state==="change"?[[o,"Design change: "+o.proof.note,0]]:o.status==="Confirmed"&&approved(o)?[[o,"Design approved, start the work",0]]:o.status==="Pending"?[[o,"New order, confirm it",0]]:o.status==="Delivered"&&b>0?[[o,"Delivered, "+money(b)+" due",b]]:[];}));
+  const todo=urgent.concat([...orders].reverse().flatMap(o=>{const b=sums(o,costOf(o)).balance;return canProof(o)&&o.proof?.state==="change"?[[o,"Design change: "+o.proof.note,0]]:o.status==="Confirmed"&&approved(o)?[[o,"Design approved, start the work",0]]:o.status==="Pending"?[[o,"New order, confirm it",0]]:o.status==="Delivered"&&o.cost&&dueNow(o)>0?[[o,"Delivered, "+money(b)+" due",b]]:[];}));
   const quiet=allPeople().filter(p=>p.remind).length;
-  $("todo").innerHTML=(quiet?'<li><div><b>'+quiet+(quiet===1?" customer has":" customers have")+' not ordered for 3 months</b><small>Send a reminder</small></div><button class="btn ghost" type="button" data-quiet>Show</button></li>':"")+(todo.length?todo.slice(0,6).map(([o,why,due])=>{const text=due?"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. Order "+o.order_number+": balance "+money(due)+" is due. Thank you.":"Namaskar "+o.customer_name+", Jay Shankar Bag Printing. We have received your order "+o.order_number+".";return '<li><div><b>'+esc(o.customer_name)+'</b><small>'+esc(why)+' · '+esc(day(o))+'</small></div><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(working(o)?statusLink(o):"https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text))+'">WhatsApp</a></li>';}).join("")+(todo.length>6?"<li><small>And "+(todo.length-6)+" more in Orders</small></li>":""):quiet?"":"<li>Nothing is waiting. All clear.</li>");
+  $("todo").innerHTML=(quiet?'<li><div><b>'+quiet+(quiet===1?" customer has":" customers have")+' not ordered for 3 months</b><small>Send a reminder</small></div><button class="btn ghost" type="button" data-quiet>Show</button></li>':"")+(todo.length?todo.slice(0,6).map(([o,why,due])=>{const text="Namaskar "+o.customer_name+", Jay Shankar Bag Printing. We have received your order "+o.order_number+".";return '<li><div><b>'+esc(o.customer_name)+'</b><small>'+esc(why)+' · '+esc(day(o))+'</small></div><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(due?payLink(o):working(o)?statusLink(o):"https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text))+'">WhatsApp</a></li>';}).join("")+(todo.length>6?"<li><small>And "+(todo.length-6)+" more in Orders</small></li>":""):quiet?"":"<li>Nothing is waiting. All clear.</li>");
  }
  function drawMonths(){
   const now=new Date(),rows=[5,4,3,2,1,0].map(n=>{const d=new Date(now.getFullYear(),now.getMonth()-n,1),mine=live(orders).filter(o=>{const x=new Date(o.created_at);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();});return {name:d.toLocaleDateString("en-IN",{month:"short"}),year:d.getFullYear(),count:mine.length,value:mine.reduce((t,o)=>t+sums(o,costOf(o)).total,0)};});
@@ -310,6 +310,42 @@
   const rows=[["Order","Date","Status","Customer","Mobile","Address","Bags","Print text","Order value","Received","Balance","Your cost","Deliver by"],...orders.map(o=>{const c=costOf(o),s=sums(o,c);return [o.order_number,day(o),o.status,o.customer_name,o.customer_mobile,o.delivery_address,o.items.map(i=>[i.product_name,i.colour,i.size,i.quantity].join(" ")).join("; "),o.print_text,s.total,c.advance,s.balance,c.expense,o.deliver_by||""];})];
   saveCsv("jay-shankar-orders.csv",rows);
  }
+ // ---- payments: who still has to pay, oldest order first
+ const sentOut=o=>o.status==="Dispatched"||o.status==="Delivered";
+ const dueNow=o=>!o.cost||unrated(o,costOf(o))?0:sentOut(o)?Math.max(0,Math.round(sums(o,costOf(o)).balance*100)/100):advanceDue(o);
+ function payLink(o){
+  const upi=site.shop().upi,text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+(sentOut(o)?"बाकी रक्कम ":"अ‍ॅडव्हान्स ")+money(dueNow(o))+" भरायची आठवण.",upi?"खालील लिंकवर QR कोड आणि UPI ID आहे:\n"+trackUrl(o):"कृपया सोयीनुसार लवकर भरा.","पैसे आधीच भरले असतील तर कृपया कळवा. धन्यवाद."].join("\n");
+  return "https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text);
+ }
+ function drawDues(){
+  // a payment that is being typed in is not wiped
+  if($("dues-list").contains(document.activeElement)&&document.activeElement.value)return;
+  const due=orders.filter(o=>dueNow(o)>0).sort((a,b)=>sentOut(b)-sentOut(a)||new Date(a.created_at)-new Date(b.created_at)),open=orders.filter(o=>sentOut(o)&&(!o.cost||unrated(o,costOf(o))));
+  const box=(name,list)=>"<div><span>"+name+"</span><b>"+money(list.reduce((t,o)=>t+dueNow(o),0))+"</b><small>"+list.length+(list.length===1?" order":" orders")+"</small></div>";
+  $("dues-count").textContent=due.length;$("dues-sums").innerHTML=box("Balance to collect now",due.filter(sentOut))+box("Advance to collect",due.filter(o=>!sentOut(o)));
+  $("dues-list").innerHTML=(open.length?'<p class="due-note">Save the rates in Order cost to know the balance: '+open.map(o=>esc(o.customer_name+" ("+o.order_number+")")).join(", ")+'</p>':"")
+   +(due.map(o=>{const c=costOf(o),s=sums(o,c),fresh=o.reminded_at&&Date.now()-new Date(o.reminded_at)<3*864e5;
+    return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.customer_name)+'</h3><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p><p>'+esc(o.order_number)+' · '+esc(day(o))+'</p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p><b>'+(sentOut(o)?"Balance ":"Advance ")+money(dueNow(o))+'</b></p></div></div><p>Total '+money(s.total)+' · Received '+money(c.advance)+'</p>'
+     +'<div class="status-row"><a class="btn'+(fresh?" ghost":"")+'" data-due-remind target="_blank" rel="noopener" href="'+esc(payLink(o))+'">'+(fresh?"Remind again":"Remind on WhatsApp")+'</a><button class="btn ghost" type="button" data-send-bill>Send bill on WhatsApp</button></div><form class="status-row due-pay"><label>Money received ₹<input name="amount" type="number" inputmode="decimal" min="0.01" max="'+Math.max(0,Math.round(s.balance*100)/100)+'" step="0.01" placeholder="'+dueNow(o)+'" required></label><button class="btn ghost">Save payment</button></form>'
+     +(o.reminded_at?'<p><small>Last reminder: '+esc(day({created_at:o.reminded_at}))+'</small></p>':"")+'<p class="admin-feedback" role="status"></p></article>';}).join("")||(open.length?"":"<p>No payments to collect now.</p>"));
+ }
+ $("dues-list").addEventListener("click",async e=>{
+  const card=e.target.closest(".order-card");if(!card)return;const o=orders.find(x=>x.id===card.dataset.id);
+  if(e.target.closest("[data-send-bill]"))sendBill(o,card.querySelector(".admin-feedback"));
+  else if(e.target.closest("[data-due-remind]")){ // the link opens WhatsApp; only the date is kept here
+   try{o.reminded_at=(await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/reminded",{method:"POST",body:"{}"})).order.reminded_at;drawDues();}
+   catch(error){$("dues-note").textContent="Reminder date was not saved: "+error.message;}
+  }
+ });
+ $("dues-list").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,card=f.closest(".order-card"),o=orders.find(x=>x.id===card.dataset.id),c=costOf(o),amount=Number(f.elements.amount.value),b=f.querySelector("button"),note=card.querySelector(".admin-feedback");
+  if(!(amount>0)||!confirm("Save "+money(amount)+" received from "+o.customer_name+"? Check your bank or cash first."))return;
+  b.disabled=true;note.textContent="Saving…";
+  try{
+   await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/cost",{method:"PATCH",body:JSON.stringify({...c,advance:Math.round((c.advance+amount)*100)/100})});
+   f.reset();await load();$("dues-note").textContent=o.order_number+": "+money(amount)+" received.";
+  }catch(error){b.disabled=false;note.textContent="Not saved: "+error.message;}
+ });
  // ---- papers to print: quotation (order not confirmed yet), bill, and a job sheet for the workers
  const PAPER='body{font:15px/1.5 system-ui,sans-serif;max-width:740px;margin:28px auto;padding:0 18px;color:#14231b;-webkit-print-color-adjust:exact;print-color-adjust:exact}header{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #0f5e3b;padding-bottom:14px}h1{margin:0;font-size:1.5rem;color:#0f5e3b}h2{margin:0;font-size:1.3rem}header p,.two p{margin:4px 0 0}header>div:last-child{text-align:right;flex:none}.two{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:18px 0}.two>div{flex:1 1 240px}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{padding:9px 8px;border-bottom:1px solid #cfd8d2;text-align:left;vertical-align:top}th{background:#eaf3ee}.n{text-align:right;white-space:nowrap}.t td{font-weight:700}.sign{display:flex;justify-content:space-between;gap:20px;margin-top:56px}.job{border:1px solid #9fb0a6;border-radius:8px;padding:12px 16px;margin:14px 0;break-inside:avoid}.job h2 span{float:right}.print-info i{display:inline-block;width:14px;height:14px;border:1px solid #555;border-radius:50%;margin:0 5px;vertical-align:-2px}.steps span{display:inline-block;margin:6px 20px 0 0}@media print{body{margin:0 auto}}';
  function paper(title,o,info,body){
@@ -386,11 +422,11 @@
  });
  $("cost-list").addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector("button"),feedback=f.querySelector(".admin-feedback");b.disabled=true;feedback.textContent="Saving…";
-  try{const {order}=await api("/api/admin/orders/"+encodeURIComponent(f.dataset.id)+"/cost",{method:"PATCH",body:JSON.stringify(read(f))});orders.find(o=>o.id===order.id).cost=order.cost;drawHome();drawOrders();drawPeople();f.querySelector(".order-meta p").textContent="Cost saved";feedback.textContent="Cost saved.";}
+  try{const {order}=await api("/api/admin/orders/"+encodeURIComponent(f.dataset.id)+"/cost",{method:"PATCH",body:JSON.stringify(read(f))});orders.find(o=>o.id===order.id).cost=order.cost;drawHome();drawOrders();drawPeople();drawDues();f.querySelector(".order-meta p").textContent="Cost saved";feedback.textContent="Cost saved.";}
   catch(error){feedback.textContent="Save failed: "+error.message;}
   finally{b.disabled=false;}
  });
- const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-people":"people-panel","tab-new":"new-panel","tab-products":"products-panel","tab-site":"site-panel"};
+ const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-dues":"dues-panel","tab-people":"people-panel","tab-new":"new-panel","tab-products":"products-panel","tab-site":"site-panel"};
  for(const id in TABS)$(id).addEventListener("click",()=>{for(const t in TABS){$(t).setAttribute("aria-selected",String(t===id));$(TABS[t]).hidden=TABS[t]!==TABS[id];}
   // both order tabs share one list: Pending only sets the status filter
   if(TABS[id]==="orders-panel"){$("orders-panel").setAttribute("aria-labelledby",id);$("only").value=id==="tab-pending"?"Pending":"";$("find").value="";drawOrders();}});

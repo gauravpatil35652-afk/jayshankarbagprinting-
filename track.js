@@ -15,9 +15,10 @@
   function payBox(order) {
     const p = order.pay, box = el("section", ""), list = document.createElement("dl");
     box.className = "pay-box";
-    if (!p.due) { box.append(el("p", "Advance received. Thank you!")); return box; }
+    const last = p.kind === "balance";
+    if (!p.due) { box.append(el("p", last ? "Paid in full. Thank you!" : "Advance received. Thank you!")); return box; }
     const row = (name, amount) => { const line = document.createElement("div"); line.append(el("dt", name), el("dd", rupees(amount))); list.append(line); };
-    row("Order total", p.total); row("Advance (" + p.percent + "%)", p.advance);
+    row("Order total", p.total); if (!last) row("Advance (" + p.percent + "%)", p.advance);
     if (p.received) row("Already received", p.received);
     row("Pay now", p.due); list.lastChild.className = "due";
     const link = "upi://pay?pa=" + p.upi + "&pn=" + encodeURIComponent("Jay Shankar Bag Printing") + "&am=" + p.due.toFixed(2) + "&cu=INR&tn=" + order.order_number;
@@ -34,8 +35,8 @@
     const actions = el("p", ""); actions.className = "pay-actions";
     if (matchMedia("(pointer:coarse)").matches) actions.append(Object.assign(el("a", "Pay with UPI app"), { href: link, className: "btn" }));
     actions.append(Object.assign(el("a", "I have paid, send screenshot"), { className: "btn ghost", target: "_blank", rel: "noopener",
-      href: "https://wa.me/" + BUSINESS.whatsapp + "?text=" + encodeURIComponent("Order " + order.order_number + ": I have paid the advance " + rupees(p.due) + " by UPI. Screenshot:") }));
-    box.append(el("h3", "Pay the advance"), list, el("p", "Scan with any UPI app, or pay to the UPI ID."), qr, id, actions,
+      href: "https://wa.me/" + BUSINESS.whatsapp + "?text=" + encodeURIComponent("Order " + order.order_number + ": I have paid the " + (last ? "balance " : "advance ") + rupees(p.due) + " by UPI. Screenshot:") }));
+    box.append(el("h3", last ? "Pay the balance" : "Pay the advance"), list, el("p", "Scan with any UPI app, or pay to the UPI ID."), qr, id, actions,
       el("p", "After you pay, send the screenshot on WhatsApp. We check the payment and then show it here."));
     return box;
   }

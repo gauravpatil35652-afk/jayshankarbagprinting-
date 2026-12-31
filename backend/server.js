@@ -51,6 +51,7 @@ function ensureSchema() {
     )
   `.then(() => database()`alter table public.orders add column if not exists cost jsonb`)
     .then(() => database()`alter table public.orders add column if not exists deliver_by date`)
+    .then(() => database()`alter table public.orders add column if not exists reminded_at timestamptz`)
     .then(() => database()`
       create table if not exists public.customers (
         mobile text primary key check (mobile ~ '^[0-9]{10,15}$'),
@@ -345,15 +346,16 @@ app.post("/api/orders/proof/answer", limit("answer", 20, 300), async (req, res) 
   }
 });
 
-// The advance a customer still has to pay. Only for a confirmed order whose cost the owner has saved: before that, the
-// rates come from the customer's own browser and cannot be trusted. The owner's expense is never sent.
-function advanceFor({ status, items, cost }, shop) {
-  if (!["Confirmed", "Processing"].includes(status) || !cost || !shop?.upi) return null;
+// What a customer still has to pay: the advance before the work, the balance once the bags are sent.
+// Only for an order whose cost the owner has saved: before that, the rates come from the customer's own browser and cannot be trusted. The owner's expense is never sent.
+function paymentFor({ status, items, cost }, shop) {
+  const sent = ["Dispatched", "Delivered"].includes(status);
+  if (!(sent || ["Confirmed", "Processing"].includes(status)) || !cost || !shop?.upi) return null;
   if (cost.rates.length !== items.length || !cost.rates.every(rate => rate > 0)) return null;
   const rupees = n => Math.round(n * 100) / 100, percent = shop.advance ?? 50;
   const total = rupees(items.reduce((sum, item, n) => sum + cost.rates[n] * Number(item.quantity), 0) + cost.other - cost.discount);
-  const advance = Math.round(total * percent / 100);
-  return total > 0 ? { upi: shop.upi, percent, total, advance, received: cost.advance, due: Math.max(0, rupees(advance - cost.advance)) } : null;
+  const advance = sent ? total : Math.round(total * percent / 100);
+  return total > 0 ? { kind: sent ? "balance" : "advance", upi: shop.upi, percent, total, advance, received: cost.advance, due: Math.max(0, rupees(advance - cost.advance)) } : null;
 }
 
 // Order tracking for customers. Both the order number and the mobile number must match.
@@ -373,7 +375,7 @@ app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
     `;
     if (!rows.length) return res.status(404).json({ error: "Order not found." });
     const { items, cost, shop, proof, ...order } = rows[0];
-    res.json({ order: { ...order, proof: order.status === "Cancelled" ? null : proof, pay: advanceFor(rows[0], shop), items: items.map(i => ({
+    res.json({ order: { ...order, proof: order.status === "Cancelled" ? null : proof, pay: paymentFor(rows[0], shop), items: items.map(i => ({
       product_name: i.product_name, colour: i.colour, size: i.size, quantity: i.quantity })) } });
   } catch (error) {
     console.error("Order tracking failed:", error.message);
@@ -431,7 +433,7 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
-             print_text, items, status, cost, created_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
+             print_text, items, status, cost, created_at, reminded_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
              (select coalesce(json_agg(json_build_object('id', f.id, 'item_key', f.item_key, 'kind', f.kind, 'type', f.type) order by f.kind desc), '[]'::json)
               from order_files f where f.order_id = orders.id) as files,
              (select json_build_object('state', p.state, 'note', p.note, 'answered_at', p.answered_at) from order_proofs p where p.order_id = orders.id) as proof
@@ -559,6 +561,20 @@ const mobileKey = value => {
   const key = digits.length === 10 ? "91" + digits : digits;
   return key.length >= 11 && key.length <= 15 ? key : "";
 };
+// The owner opened a payment reminder for this order in WhatsApp. Only the date is kept.
+app.post("/api/admin/orders/:id/reminded", requireAdmin, async (req, res) => {
+  try {
+    if (!isPhotoId(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    await ensureSchema();
+    const rows = await database()`update orders set reminded_at = now() where id = ${req.params.id} returning id, reminded_at`;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Payment reminder date failed:", error.message);
+    res.status(500).json({ error: "Reminder date could not be saved." });
+  }
+});
+
 app.get("/api/admin/customers", requireAdmin, async (_req, res) => {
   try {
     await ensureSchema();

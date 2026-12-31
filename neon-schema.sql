@@ -18,6 +18,8 @@ create table if not exists public.orders (
 
 -- Private rates, charges and payments entered in admin.html
 alter table public.orders add column if not exists cost jsonb;
+-- When the owner last sent a payment reminder
+alter table public.orders add column if not exists reminded_at timestamptz;
 
 create index if not exists orders_created_at_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);
