@@ -16,3 +16,7 @@ services:
         sync: false
       - key: ADMIN_API_TOKEN
         generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ORDER_EMAIL
+        sync: false

@@ -17,6 +17,10 @@ https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/
 4. Render generates `ADMIN_API_TOKEN` from the blueprint. Keep it private; use it to sign in to `admin.html`.
 5. Wait for the deploy and check `https://YOUR-RENDER-SERVICE.onrender.com/api/health`.
 
+### Order emails (optional)
+
+Set `RESEND_API_KEY` (a sending-only key from resend.com) and `ORDER_EMAIL` in the Render environment settings. Without an own domain, `ORDER_EMAIL` must be the email of the Resend account. Then press **Send a test email** on the Overview tab of the admin page.
+
 ## Neon database setup
 
 Run `neon-schema.sql` once in the Neon SQL Editor. Use the Neon connection string with SSL enabled as the Render `DATABASE_URL` environment variable.

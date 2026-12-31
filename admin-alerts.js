@@ -50,6 +50,23 @@
     say(/iPhone|iPad/.test(navigator.userAgent) ? "On iPhone: press Share, then Add to Home Screen. Open this page from the new icon and turn alerts on there."
       : "This browser cannot show alerts. Open this page in Chrome.");
   } else current().then(sub => draw(Boolean(sub) && Notification.permission === "granted")).catch(() => draw(false));
+  // emails for new orders: set up in Render, only tested here
+  const mail = $("email-test"), mailNote = $("email-note");
+  const showMail = async () => {
+    try {
+      const { ready } = await api("/api/admin/email");
+      mail.hidden = !ready;
+      mailNote.textContent = ready ? "Order emails are on." : "Order emails are off. They need two settings in Render: RESEND_API_KEY and ORDER_EMAIL.";
+    } catch { mailNote.textContent = ""; }
+  };
+  // the token is known to be right once the orders are here
+  if (document.body.dataset.ready) showMail(); else document.addEventListener("orders-loaded", showMail, { once: true });
+  mail.addEventListener("click", async () => {
+    mail.disabled = true; mailNote.textContent = "Sending…";
+    try { await api("/api/admin/email/test", { method: "POST", body: "{}" }); mailNote.textContent = "Test email sent. Look in your inbox, and in Spam too."; }
+    catch (error) { mailNote.textContent = error.message; }
+    finally { mail.disabled = false; }
+  });
   // opened from an alert
   const showPending = () => { $("tab-pending").click(); };
   if (location.hash === "#pending") showPending();

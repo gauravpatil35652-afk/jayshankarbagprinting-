@@ -1339,6 +1339,7 @@ const WORDS = {
 "This picture is too large. Please send it on WhatsApp.": ["हे चित्र खूप मोठे आहे. कृपया ते WhatsApp वर पाठवा.", "यह तस्वीर बहुत बड़ी है. कृपया इसे WhatsApp पर भेजें."],
 "Could not add this logo. Please send it on WhatsApp.": ["हा लोगो जोडता आला नाही. कृपया तो WhatsApp वर पाठवा.", "यह लोगो नहीं जुड़ सका. कृपया इसे WhatsApp पर भेजें."],
 "The cart was changed. Please add the logo again.": ["कार्ट बदलले आहे. कृपया लोगो पुन्हा जोडा.", "कार्ट बदल गया है. कृपया लोगो फिर जोड़ें."],
+"A copy of a new order can come to us by email, through the email service Resend.": ["नवीन ऑर्डरची प्रत Resend या ईमेल सेवेतून आम्हाला ईमेलने येऊ शकते.", "नए ऑर्डर की कॉपी Resend ईमेल सेवा से हमें ईमेल पर आ सकती है."],
 "Pay the advance": ["अ‍ॅडव्हान्स भरा", "एडवांस भरें"],
 "Order total": ["ऑर्डरची एकूण रक्कम", "ऑर्डर की कुल रकम"],
 "Already received": ["मिळालेली रक्कम", "मिली हुई रकम"],

@@ -4,6 +4,7 @@ import { neon } from "@neondatabase/serverless";
 import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
 import { CHECKS, isPhotoId, photoType } from "./content.js";
 import { isPushAddress, pushPublicKey, addDevice, removeDevice, sendAlert } from "./push.js";
+import { emailReady, sendOrderEmail, sendTestEmail } from "./email.js";
 
 const app = express();
 const port = Number(process.env.PORT || 10000);
@@ -184,7 +185,11 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
     }
     res.status(201).json({ ok: true, order: rows[0] });
     // After the answer, so a slow alert never delays the customer. Orders the owner types in need no alert.
-    if (!isAdmin(req)) sendAlert(database(), allowedOrigin).catch(error => console.error("Order alert failed:", error.message));
+    if (!isAdmin(req)) {
+      sendAlert(database(), allowedOrigin).catch(error => console.error("Order alert failed:", error.message));
+      if (emailReady()) sendOrderEmail({ number: orderNumber, name, mobile, address, printText, items: body.items }, allowedOrigin)
+        .catch(error => console.error("Order email failed:", error.message));
+    }
   } catch (error) {
     console.error("Order creation failed:", error.message);
     res.status(500).json({ error: "The order could not be saved. Please try again." });
@@ -295,6 +300,19 @@ app.get("/api/admin/alerts", requireAdmin, alertRoute(async sql => ({ key: await
 app.post("/api/admin/alerts", requireAdmin, alertRoute(async (sql, address) => { await addDevice(sql, address); return { ok: true }; }));
 app.post("/api/admin/alerts/off", requireAdmin, alertRoute(async (sql, address) => { await removeDevice(sql, address); return { ok: true }; }));
 app.post("/api/admin/alerts/test", requireAdmin, alertRoute(async (sql, address) => ({ sent: await sendAlert(sql, allowedOrigin, address) })));
+
+// New order emails. The key and the address stay in Render; the admin page learns only whether they are set.
+app.get("/api/admin/email", requireAdmin, (_req, res) => res.json({ ready: emailReady() }));
+app.post("/api/admin/email/test", requireAdmin, async (_req, res) => {
+  if (!emailReady()) return res.status(409).json({ error: "Order emails are not set up in Render yet." });
+  try { await sendTestEmail(allowedOrigin); res.json({ sent: true }); }
+  catch (error) {
+    console.error("Test email failed:", error.message);
+    res.status(502).json({ error: error.status === 401 ? "The Resend key is wrong. Check RESEND_API_KEY in Render."
+      : error.status === 403 ? "Resend refused. Check RESEND_API_KEY, and use the email of your Resend account as ORDER_EMAIL in Render."
+      : error.status === 429 ? "Today's email limit is used up. Try again tomorrow." : "The email could not be sent. Please try again." });
+  }
+});
 
 // Flipkart credentials are read only from Render environment variables.
 // Never return the Application Secret or access token to the browser.

@@ -43,7 +43,7 @@
    try{({customers}=await api("/api/admin/customers"));}catch(error){$("people-note").textContent="Saved details could not be loaded. Press Refresh in a minute.";}
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
    $("pending-count").textContent=orders.filter(o=>o.status==="Pending").length;
-   drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;
+   drawHome();drawOrders();drawCost();drawPeople();$("new-alert").hidden=true;document.title=TITLE;document.body.dataset.ready="1";document.dispatchEvent(new Event("orders-loaded"));
   }catch(error){$("summary").textContent="Orders could not be loaded: "+error.message;}
  }
  const day=o=>new Date(o.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
