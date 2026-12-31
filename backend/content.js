@@ -87,9 +87,12 @@ export const CHECKS = {
     if (!/^\d{11,15}$/.test(whatsapp)) fail("Write the WhatsApp number with 91 in front, like 91XXXXXXXXXX.");
     const phone = text(s.phone, 20, "Phone number", 10);
     if (!/^\+?[0-9 ()-]+$/.test(phone)) fail("Phone number can have only digits.");
+    const upi = String(s.upi ?? "").replace(/\s/g, ""), advance = Number(s.advance ?? 50);
+    if (upi && !/^[a-z0-9._-]{2,100}@[a-z0-9]{2,64}$/i.test(upi)) fail("Write the UPI ID like name@bank.");
+    if (!Number.isInteger(advance) || advance < 1 || advance > 100) fail("Advance must be a whole number from 1 to 100.");
     return {
       whatsapp, phone, address: text(s.address, 200, "Address", 5), short: text(s.short, 40, "Short address", 1),
-      hours: text(s.hours, 100, "Opening hours", 1), gst: text(s.gst, 20, "GST number"),
+      hours: text(s.hours, 100, "Opening hours", 1), gst: text(s.gst, 20, "GST number"), upi, advance,
       ...Object.fromEntries([["instagram", "Instagram"], ["facebook", "Facebook"], ["google", "Google Maps"], ["indiamart", "IndiaMART"], ["flipkart", "Flipkart"], ["amazon", "Amazon"]].map(([k, n]) => [k, webLink(s[k], n + " link")]))
     };
   },

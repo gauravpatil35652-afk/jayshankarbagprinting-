@@ -8,6 +8,7 @@
   const designs = Object.fromEntries(Object.entries(SITE_DESIGNS).map(([k, d]) => [k, d.name]));
   // [field, label, type, extra]
   const SHOP = [["phone", "Phone number", "text", "Shown to customers"], ["whatsapp", "WhatsApp number", "text", "With 91 in front, only digits"], ["address", "Full address", "wide"], ["short", "Short address", "text", "Printed on the sample bags"], ["hours", "Opening hours", "text"], ["gst", "GST number", "text", "Printed on the bill. Leave empty if not needed"],
+    ["upi", "UPI ID for advance", "text", "Like name@bank. Customers of confirmed orders pay here, so check it twice. Leave empty to turn this off"], ["advance", "Advance %", "text", "Part of the order total, 1 to 100"],
     ["google", "Google Maps link", "url"], ["instagram", "Instagram link", "url"], ["facebook", "Facebook link", "url"], ["indiamart", "IndiaMART link", "url"], ["flipkart", "Flipkart link", "url"], ["amazon", "Amazon link", "url"]];
   const LISTS = {
     slides: { one: "banner", title: "title", fields: [["title", "Big text", "wide"], ["button", "Button text", "text"], ["link", "Button opens", "select", PAGES], ["design", "Bag shown", "select", designs]], mr: ["title", "button"], fresh: () => ({ title: "", button: "Shop bags", link: "products.html", design: "jayshankar" }) },

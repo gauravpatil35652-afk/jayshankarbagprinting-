@@ -22,7 +22,7 @@
  }};
  const bagOptions=(now,name)=>{const bags=site.bags();return (now&&!bags.some(p=>p.id===now)?'<option value="'+esc(now)+'" selected>'+esc(name||now)+'</option>':"")+bags.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===now?" selected":"")+'>'+esc(p.name)+'</option>').join("");};
  const siteRate=(id,size,qty)=>SITE.tierRate(site.bags().find(p=>p.id===id)?.sizes.find(s=>s.size===SITE.sizeKey(size)),qty);
- const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();};
+ const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();if(orders.length&&!list.querySelector(".order-edit"))drawOrders();};
  const TITLE=document.title;
  // Looks for new orders while the page is open. It only shows a notice, so typing is never interrupted.
  async function lookForNew(){
@@ -63,9 +63,20 @@
  }
  // a ready Marathi message for the order's present status; the owner still presses send
  const STATUS_TEXT={Pending:"तुमची ऑर्डर मिळाली आहे. लवकरच कॉल किंवा मेसेज करून पक्की करतो.",Confirmed:"तुमची ऑर्डर पक्की झाली आहे.",Processing:"तुमच्या बॅगचे काम सुरू झाले आहे.",Dispatched:"तुमच्या बॅग पाठवल्या आहेत.",Delivered:"तुमच्या बॅग पोहोचल्या आहेत. धन्यवाद! काही अडचण असेल तर कळवा.",Cancelled:"तुमची ऑर्डर रद्द केली आहे. काही शंका असेल तर कळवा."};
+ // the part of the total the customer pays before the work starts; the server works it out in the same way for the tracking page
+ function advanceDue(o){
+  const c=costOf(o);if(!working(o)||!o.cost||unrated(o,c))return 0;
+  return Math.max(0,Math.round((Math.round(Math.round(sums(o,c).total*100)/100*site.shop().advance/100)-c.advance)*100)/100);
+ }
+ function advanceLine(o){
+  if(!working(o))return "";
+  if(!o.cost||unrated(o,costOf(o)))return '<p class="due-note">Save the rates in Order cost. Then the customer can see and pay the advance.</p>';
+  const due=advanceDue(o);
+  return due?'<div class="status-row"><p><b>Advance to receive: '+money(due)+'</b>'+(site.shop().upi?"":"<br>Add your UPI ID in Website, Shop details, so customers can pay online.")+'</p><button class="btn ghost" type="button" data-paid>Mark '+money(due)+' received</button></div>':"";
+ }
  function statusLink(o){
   const c=costOf(o),due=o.cost&&!unrated(o,c)&&o.status!=="Cancelled"&&o.status!=="Pending"?sums(o,c).balance:0;
-  const text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+STATUS_TEXT[o.status],o.deliver_by&&working(o)&&o.deliver_by>=localDay(new Date())?"डिलिव्हरीची तारीख: "+o.deliver_by.split("-").reverse().join("/"):"",due>0?"बाकी रक्कम: "+money(due):"",o.status==="Delivered"||o.status==="Cancelled"?"":"ऑर्डर कुठे आहे ते पहा: "+new URL("track.html",location.href).href.split(/[?#]/)[0]].filter(Boolean).join("\n");
+  const text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+STATUS_TEXT[o.status],o.deliver_by&&working(o)&&o.deliver_by>=localDay(new Date())?"डिलिव्हरीची तारीख: "+o.deliver_by.split("-").reverse().join("/"):"",due>0?"बाकी रक्कम: "+money(due):"",site.shop().upi&&advanceDue(o)?"अ‍ॅडव्हान्स ("+site.shop().advance+"%): "+money(advanceDue(o))+". खालील लिंकवर UPI ने भरा.":"",o.status==="Delivered"||o.status==="Cancelled"?"":"ऑर्डर कुठे आहे ते पहा: "+new URL("track.html",location.href).href.split(/[?#]/)[0]+"?order="+o.order_number].filter(Boolean).join("\n");
   return "https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text);
  }
  // the customer's logo and design picture; they load only when asked for, to save mobile data
@@ -90,7 +101,7 @@
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul><div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul>'+advanceLine(o)+'<div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
  // ---- change or delete an order
  const editRow=(i,n)=>'<fieldset class="edit-item" data-was="'+n+'"><legend>Bag</legend><div class="fields"><label>Bag type<select name="product_id">'+bagOptions(i.product_id,i.product_name)+'</select></label><label>Size (inch)<input name="size" maxlength="40" value="'+esc(i.size)+'" required></label><label>Colour<input name="colour" maxlength="40" value="'+esc(i.colour)+'" required></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="'+esc(i.quantity)+'" required></label><label>Front print<input name="front_text" maxlength="200" value="'+esc(i.front_text||"")+'"></label><label>Back print<input name="back_text" maxlength="200" value="'+esc(i.back_text||"")+'"></label><label class="wide">Notes<input name="notes" maxlength="1000" value="'+esc(i.notes||"")+'"></label></div><button class="link-danger" type="button" data-bag-delete>Delete this bag</button></fieldset>';
@@ -117,6 +128,12 @@
  list.addEventListener("click",async e=>{
   const card=e.target.closest(".order-card");if(!card)return;const hit=s=>e.target.closest("["+s+"]");
   if(hit("data-files"))showFiles(orders.find(x=>x.id===card.dataset.id),hit("data-files"));
+  else if(hit("data-paid")){
+   const o=orders.find(x=>x.id===card.dataset.id),c=costOf(o),due=advanceDue(o);
+   if(!confirm("Is "+money(due)+" from "+o.customer_name+" in your bank account? Check your bank or UPI app, not only the screenshot."))return;
+   try{await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/cost",{method:"PATCH",body:JSON.stringify({...c,advance:c.advance+due})});await load();$("summary").textContent=o.order_number+": "+money(due)+" received.";}
+   catch(error){card.querySelector(".admin-feedback").textContent="Not saved: "+error.message;}
+  }
   else if(hit("data-edit"))editOrder(card);
   else if(hit("data-cancel"))drawOrders();
   else if(hit("data-bag-add")){card.querySelector(".edit-items").insertAdjacentHTML("beforeend",editRow({product_id:"d-cut",size:"",colour:"",quantity:""},-1));card.querySelector(".edit-item:last-child select").focus();}

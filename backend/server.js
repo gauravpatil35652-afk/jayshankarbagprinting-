@@ -245,6 +245,17 @@ app.get("/api/admin/files/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// The advance a customer still has to pay. Only for a confirmed order whose cost the owner has saved: before that, the
+// rates come from the customer's own browser and cannot be trusted. The owner's expense is never sent.
+function advanceFor({ status, items, cost }, shop) {
+  if (!["Confirmed", "Processing"].includes(status) || !cost || !shop?.upi) return null;
+  if (cost.rates.length !== items.length || !cost.rates.every(rate => rate > 0)) return null;
+  const rupees = n => Math.round(n * 100) / 100, percent = shop.advance ?? 50;
+  const total = rupees(items.reduce((sum, item, n) => sum + cost.rates[n] * Number(item.quantity), 0) + cost.other - cost.discount);
+  const advance = Math.round(total * percent / 100);
+  return total > 0 ? { upi: shop.upi, percent, total, advance, received: cost.advance, due: Math.max(0, rupees(advance - cost.advance)) } : null;
+}
+
 // Order tracking for customers. Both the order number and the mobile number must match.
 app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
   try {
@@ -255,13 +266,13 @@ app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
     }
     await ensureSchema();
     const rows = await database()`
-      select order_number, status, items, created_at from orders
+      select order_number, status, items, cost, created_at, (select data from site_content where key = 'shop') as shop from orders
       where order_number = ${orderNumber}
         and right(regexp_replace(customer_mobile, '[^0-9]', '', 'g'), 10) = ${digits.slice(-10)}
     `;
     if (!rows.length) return res.status(404).json({ error: "Order not found." });
-    const { items, ...order } = rows[0];
-    res.json({ order: { ...order, items: items.map(i => ({
+    const { items, cost, shop, ...order } = rows[0];
+    res.json({ order: { ...order, pay: advanceFor(rows[0], shop), items: items.map(i => ({
       product_name: i.product_name, colour: i.colour, size: i.size, quantity: i.quantity })) } });
   } catch (error) {
     console.error("Order tracking failed:", error.message);
@@ -415,7 +426,7 @@ app.post("/api/admin/orders/:id/remove", requireAdmin, async (req, res) => {
   }
 });
 
-// Private order cost: rates, charges and payments. Never returned by the public tracking route.
+// Private order cost: rates, charges and payments. The public tracking route returns only the total and the advance.
 app.patch("/api/admin/orders/:id/cost", requireAdmin, async (req, res) => {
   try {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });

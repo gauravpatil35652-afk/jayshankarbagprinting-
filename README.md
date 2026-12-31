@@ -31,7 +31,7 @@ The cart checkout sends orders to `POST /api/orders`, then each bag's logo and d
 - `PATCH /api/admin/orders/:id`
 - `PATCH /api/admin/orders/:id/cost` (private rates, charges and payments)
 
-Admin requests require `Authorization: Bearer <ADMIN_API_TOKEN>`. Customer orders are stored with status `Pending`. The team is notified through WhatsApp after a successful save; online payment is not included.
+Admin requests require `Authorization: Bearer <ADMIN_API_TOKEN>`. Customer orders are stored with status `Pending`. The team is notified through WhatsApp after a successful save; after the owner confirms an order and saves its cost, the tracking page shows the advance with a UPI QR code. The owner checks the payment and marks it received; there is no payment gateway.
 
 ## Local development
 

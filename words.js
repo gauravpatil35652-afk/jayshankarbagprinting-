@@ -1333,6 +1333,18 @@ const WORDS = {
 "Your cart, saved designs and saved details stay on your own device. You can clear them on the You page.": ["तुमचे कार्ट, जतन केलेले डिझाईन आणि माहिती तुमच्याच फोनवर राहते. ती “तुम्ही” पेजवरून पुसता येते.", "आपका कार्ट, सेव किए डिज़ाइन और जानकारी आपके ही फोन पर रहती है. इसे “आप” पेज से मिटा सकते हैं."],
 "If you added a logo or made a bag design, those pictures are sent to us with your order.": ["तुम्ही लोगो जोडला किंवा बॅगचे डिझाईन बनवले असेल, तर ती चित्रे ऑर्डरसोबत आमच्याकडे येतात.", "अगर आपने लोगो जोड़ा या बैग का डिज़ाइन बनाया है, तो वे तस्वीरें ऑर्डर के साथ हमारे पास आती हैं."],
 "A logo you only try on a bag stays on your device. It is sent to us only when you place an order with it.": ["बॅगवर फक्त लावून पाहिलेला लोगो तुमच्याच फोनवर राहतो. त्या लोगोसह ऑर्डर दिल्यावरच तो आमच्याकडे येतो.", "बैग पर सिर्फ लगाकर देखा गया लोगो आपके फोन पर ही रहता है. उस लोगो के साथ ऑर्डर देने पर ही वह हमारे पास आता है."],
+"Pay the advance": ["अ‍ॅडव्हान्स भरा", "एडवांस भरें"],
+"Order total": ["ऑर्डरची एकूण रक्कम", "ऑर्डर की कुल रकम"],
+"Already received": ["मिळालेली रक्कम", "मिली हुई रकम"],
+"Pay now": ["आता भरायचे", "अभी भरना है"],
+"Scan with any UPI app, or pay to the UPI ID.": ["कोणत्याही UPI अ‍ॅपने स्कॅन करा किंवा UPI ID वर पैसे भरा.", "किसी भी UPI ऐप से स्कैन करें या UPI ID पर भुगतान करें."],
+"Pay with UPI app": ["UPI अ‍ॅपने भरा", "UPI ऐप से भरें"],
+"I have paid, send screenshot": ["पैसे भरले, स्क्रीनशॉट पाठवा", "भुगतान किया, स्क्रीनशॉट भेजें"],
+"After you pay, send the screenshot on WhatsApp. We check the payment and then show it here.": ["पैसे भरल्यावर स्क्रीनशॉट WhatsApp वर पाठवा. आम्ही पैसे आल्याचे तपासून इथे दाखवतो.", "भुगतान के बाद स्क्रीनशॉट WhatsApp पर भेजें. हम भुगतान जाँचकर यहाँ दिखाते हैं."],
+"Advance received. Thank you!": ["अ‍ॅडव्हान्स मिळाला. धन्यवाद!", "एडवांस मिल गया. धन्यवाद!"],
+"Copy": ["कॉपी करा", "कॉपी करें"],
+"Copied": ["कॉपी झाले", "कॉपी हो गया"],
+"If you pay an advance, you pay in your own UPI app. We never see your UPI PIN.": ["अ‍ॅडव्हान्स भरताना तुम्ही तुमच्याच UPI अ‍ॅपमध्ये पैसे भरता. तुमचा UPI PIN आम्हाला कधीच दिसत नाही.", "एडवांस आप अपने ही UPI ऐप में भरते हैं. आपका UPI PIN हमें कभी नहीं दिखता."],
 "Minimum 500 bags for each size and colour.": ["प्रत्येक साइज आणि रंगासाठी कमीत कमी 500 बॅग.", "हर साइज़ और रंग के लिए कम से कम 500 बैग."],
 "Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.": ["कापड, रंग, प्रिंटिंग, साइज आणि पुरवठादारानुसार दर बदलतात. GST आणि वाहतूक वेगळी असू शकते.", "कपड़ा, रंग, प्रिंटिंग, साइज़ और सप्लायर के अनुसार रेट बदलते हैं. GST और भाड़ा अलग हो सकता है."],
 "Order saved. Sending your logo and design…": ["ऑर्डर जतन झाली. तुमचा लोगो आणि डिझाईन पाठवत आहोत…", "ऑर्डर सेव हो गया. आपका लोगो और डिज़ाइन भेज रहे हैं…"],
@@ -1345,6 +1357,7 @@ const WORDS = {
 };
 // text that contains numbers: [pattern, Marathi, Hindi]
 const PATTERNS = [
+  [/^Advance \((\d+)%\)$/, "अ‍ॅडव्हान्स ($1%)", "एडवांस ($1%)"],
   [/^([\d,]+) bags$/, "$1 बॅग", "$1 बैग"],
   [/^Approx\. (₹[\d.–]+) \/ bag(\*?)$/, "अंदाजे $1 / नग$2", "लगभग $1 / नग$2"],
   [/^(₹[\d.]+) \/ bag$/, "$1 / नग", "$1 / नग"],
