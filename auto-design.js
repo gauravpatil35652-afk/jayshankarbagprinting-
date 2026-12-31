@@ -28,6 +28,7 @@ window.bagDesignNote=()=>{
  const d=design(current());
  return ["Design: "+LAYOUTS[d.layout],d.line&&"Line: "+d.line,d.phone&&"Phone: "+d.phone,d.address&&"Address: "+d.address,"Print colours: "+[...new Set([d.ink,d.accent])].join(", ")].filter(Boolean).join(" | ");
 };
+window.bagThumb=()=>filled()?faceCanvas(style,cloth(),{design:design(current()),res:256}).toDataURL("image/webp",.8):undefined;
 window.bagArtwork=(res=1536)=>filled()?faceCanvas(style,cloth(),{design:design(current()),res,plain:true}):null;
 
 function variants(){
@@ -137,7 +138,7 @@ $("save-design").addEventListener("click",()=>{
  const l=state.logo;
  saved.unshift({key:Date.now().toString(36),id,colour:$("colour-name").dataset.colour,fields:Object.fromEntries(FIELDS.map(i=>[i,value(i)])),layout:state.layout,ink:state.ink,accent:state.accent,
   inkChoice:$("print-ink").value,font:$("print-font").value,size:$("logo-size").value,logo:l&&{src:l.toDataURL("image/png"),back:l.back,main:l.main},
-  thumb:faceCanvas(style,cloth(),{design:design(current()),res:256}).toDataURL("image/webp",.8)});
+  thumb:window.bagThumb()});
  try{localStorage.setItem("jsbp-designs",JSON.stringify(saved.slice(0,8)));status.innerHTML='<span>Design saved.</span> <a href="account.html#designs">Your designs</a>';}
  catch(e){status.textContent="Could not save on this device.";}
 });

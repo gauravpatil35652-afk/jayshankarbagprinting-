@@ -100,3 +100,22 @@
 .remember{display:flex!important;align-items:center;gap:10px}
 .remember input{width:22px!important;height:22px;min-height:0!important;margin:0;flex:none;accent-color:#0b6b36}
 .app #theme-toggle{box-shadow:none}
+
+/* phone polish */
+body{font-variant-numeric:lining-nums}
+.app body footer{padding-bottom:24px!important}
+.app .brand span{font-size:.75rem}
+.app .cats a{background:none!important;border:0!important}
+.app .cats a:before{background:var(--app-bg)}
+.app .lc-hero-art{height:auto}
+.app body:has(.banner) .trust-band{border-color:var(--app-line)}
+.app body:has(.banner) .trust-grid>div{align-items:center}
+.pd-live-tag,.pd-char-count,.pd-upload-note,.pd-field small,.pd-kicker,.pd-stage:after,.lc-float-tag{font-size:12px!important}
+:root body .pd .pd-btn.pd-primary{background:#0b7a3b;color:#fff!important}
+:root[data-theme="light"] body.lux-cat :is(.lc-viewer-top,.lc-viewer-controls label,.lc-viewer-controls output,.lc-quote-summary span,.lc-quote-summary small,.lc-model-note,.lc-final small){color:#5e5436!important}
+:root[data-theme="light"] body.lux-cat .lc-size-grid article:not(.lc-size-featured) p{color:#5a655c!important}
+#account form .btn{width:100%;margin:0}
+.cart-print{display:block;margin:4px 0;line-height:1.5}
+.cart-print>span{display:block}
+#cart .row img.my-design{width:84px;height:106px;object-fit:contain;background:#eee7d8}
+@media(max-width:400px){.pd table :is(th,td){padding-left:6px!important;padding-right:6px!important;font-size:.82rem}}

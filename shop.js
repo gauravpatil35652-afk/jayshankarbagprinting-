@@ -59,7 +59,8 @@ function badge() {
   document.querySelectorAll(".count").forEach(el => el.textContent = getCart().length);
 }
 const product = id => PRODUCTS.find(p => p.id === id);
-const range = (a, b) => "\u20B9" + a + (a === b ? "" : "\u2013" + b);
+const money = n => n % 1 ? n.toFixed(2) : n.toLocaleString("en-IN");
+const range = (a, b) => "\u20B9" + money(a) + (a === b ? "" : "\u2013" + money(b));
 const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Price on request";
 const options = list => list.map(c => `<option>${c}</option>`).join("");
 
@@ -119,14 +120,22 @@ if (list) {
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
     }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high))}</p>`;
-    list.querySelectorAll(".row span").forEach((s, n) => s.textContent = cart[n].colour + ", size " + cart[n].size);
+    list.querySelectorAll(".row strong + br + span").forEach((s, n) => s.textContent = cart[n].colour + ", size " + cart[n].size);
     list.querySelectorAll(".cart-print").forEach((s, n) => {
       const item = cart[n], details = [];
-      if (item.frontText) details.push("Front: " + item.frontText);
-      if (item.backText) details.push("Back: " + item.backText);
-      if (item.logoUploaded) details.push("Logo uploaded");
-      if (item.notes) details.push("Notes: " + item.notes);
-      s.textContent = details.join(" · "); s.hidden = !details.length;
+      if (item.frontText) details.push(["Front side", item.frontText]);
+      if (item.backText) details.push(["Back side", item.backText]);
+      if (item.logoUploaded) details.push(["Logo uploaded"]);
+      if (item.notes) details.push(...item.notes.split(" | ").filter(t => !t.startsWith("Print colours: ")).map(t => /^(Design|Line|Phone|Address|Print colours): /.test(t) ? t.split(/: (.*)/s).slice(0, 2) : ["Notes", t]));
+      s.replaceChildren(...details.map(([label, value]) => {
+        const line = document.createElement("span"), name = document.createElement("span");
+        name.textContent = label; line.append(name, value ? ": " + value : "");
+        return line;
+      }));
+      s.hidden = !details.length;
+      // the customer's own design instead of the sample bag
+      const pic = s.closest(".row").querySelector("img");
+      if (/^data:image\//.test(item.thumb || "")) { pic.removeAttribute("data-bag"); pic.src = item.thumb; pic.className = "my-design"; }
     });
   };
   list.addEventListener("change", e => {

@@ -99,7 +99,7 @@
   const account = $("account");
   if (!account) return;
   const named = item => PRODUCTS.find(p => p.id === item.id)?.name || item.id;
-  const picture = item => { const i = make("img", { src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", alt: "" }); i.dataset.bag = item.id; i.dataset.colour = item.colour; return i; };
+  const picture = item => { if (/^data:image\//.test(item.thumb || "")) return make("img", { src: item.thumb, alt: "" }); const i = make("img", { src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", alt: "" }); i.dataset.bag = item.id; i.dataset.colour = item.colour; return i; };
   const empty = (text, label, href) => [make("p", { className: "dim", textContent: text }), make("a", { className: "acc-wide", href, textContent: label })];
   const again = items => {
     // today's rate, not the rate of the old order

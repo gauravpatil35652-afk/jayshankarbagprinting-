@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="premium-product-font.css?v=2">
 <link rel="stylesheet" href="product.css?v=23">
  <link rel="stylesheet" href="interface-refresh.css?v=7">
-<link rel="stylesheet" href="royal.css?v=18"><link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="royal.css?v=18"><link rel="stylesheet" href="app.css?v=3">
 <meta property="og:title" content="Printed Non-Woven Bag: Sizes, Rates &amp; 3D Preview | Jay Shankar Bag Printing">
 <meta property="og:type" content="website">
 <meta property="og:description" content="See size-wise rates, preview your shop name on the bag in 3D and order printed non-woven bags from Ahilyanagar.">
@@ -42,7 +42,7 @@
 <div class="pd-design-tools">
  <label class="pd-field">Print text colour<select id="print-ink"><option value="auto">Auto</option><option value="#ffffff">White</option><option value="#171717">Black</option><option value="#d4af37">Gold</option><option value="#c62828">Red</option><option value="#174ea6">Blue</option></select></label>
  <label class="pd-field">Font style<select id="print-font"><option value="Sign">Sign board</option><option value="Arial">Modern</option><option value="Georgia">Classic</option><option value="Verdana">Clean</option><option value="Impact">Bold</option></select></label>
- <label class="pd-field">Logo size <output id="logo-size-value">100%</output><input id="logo-size" type="range" min="50" max="150" value="100"></label>
+ <label class="pd-field">Logo size <output id="logo-size-value">100%</output><input id="logo-size" aria-label="Logo size" type="range" min="50" max="150" value="100"></label>
  <button type="button" class="pd-btn pd-secondary pd-download" id="download-artwork">Download print artwork (PNG)</button>
  <button type="button" class="pd-btn pd-secondary pd-download" id="save-design">Save this design</button>
  <button type="button" class="pd-btn pd-primary pd-download" id="send-design">Send design on WhatsApp</button>
@@ -59,7 +59,7 @@
 <p class="pd-rate"><strong id="pd-rate">Price on request</strong><span id="pd-rate-note"></span></p>
 <p class="pd-fine" id="pd-rate-fine" hidden>Approximate rate. GST @18% and freight extra. For a larger quantity, ask for the rate on WhatsApp.</p></fieldset>
 <form id="detail-form">
-<div class="pd-two"><label class="pd-field">Size (inch)<select id="size-preset"><option value="">Choose a popular size</option><option>8 x 10</option><option>9 x 12</option><option>10 x 14</option><option>10 x 16</option><option>12 x 16</option><option>12 x 18</option><option>14 x 18</option><option>14 x 19</option><option>16 x 20</option><option>16 x 21</option><option>Custom size</option></select><input name="size" placeholder="e.g. 12 x 16" required></label>
+<div class="pd-two"><label class="pd-field">Size (inch)<select id="size-preset"><option value="">Choose a popular size</option><option>8 x 10</option><option>9 x 12</option><option>10 x 14</option><option>10 x 16</option><option>12 x 16</option><option>12 x 18</option><option>14 x 18</option><option>14 x 19</option><option>16 x 20</option><option>16 x 21</option><option>Custom size</option></select><input name="size" aria-label="Size in inches" placeholder="e.g. 12 x 16" required></label>
 <label class="pd-field">Quantity (bags)<input name="qty" type="number" min="1" value="1000" required></label></div>
 <label class="pd-field">Printing notes<textarea name="notes" rows="2" placeholder="Logo, printing colours or special requirements"></textarea></label>
 <div class="pd-actions"><button class="pd-btn pd-primary" type="submit">Add to cart</button><button class="pd-btn pd-secondary" type="button" id="whatsapp-action">Enquire on WhatsApp</button></div>
@@ -77,7 +77,7 @@
 </div>
 </main>
 <footer><div class="wrap"><strong>Jay Shankar Bag Printing</strong><p>Custom printed non-woven bags for shops, brands and businesses.</p><p><span data-info="address"></span><br><span data-info="phone"></span></p></div></footer>
-<script src="script.js?v=24"></script><script src="product-detail.js?v=29"></script><script type="module" src="auto-design.js?v=2"></script><script type="module" src="bag-3d.js?v=9"></script>
-<script src="designer-studio.js?v=3"></script><script src="extras.js?v=22"></script><script src="app.js?v=2"></script>
+<script src="script.js?v=24"></script><script src="product-detail.js?v=30"></script><script type="module" src="auto-design.js?v=3"></script><script type="module" src="bag-3d.js?v=9"></script>
+<script src="designer-studio.js?v=3"></script><script src="extras.js?v=23"></script><script src="app.js?v=3"></script>
 <script type="module" src="photo-studio.js?v=7"></script>
 </body></html>
