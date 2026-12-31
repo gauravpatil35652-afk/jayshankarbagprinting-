@@ -50,3 +50,16 @@ create table if not exists public.photos (
   data bytea not null,
   created_at timestamptz not null default now()
 );
+
+-- The customer's logo and design picture. item_key is the "files" value of the bag in orders.items
+create table if not exists public.order_files (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders (id) on delete cascade,
+  item_key text not null,
+  kind text not null check (kind in ('logo','design')),
+  type text not null,
+  size integer not null,
+  data bytea not null,
+  created_at timestamptz not null default now(),
+  unique (order_id, item_key, kind)
+);

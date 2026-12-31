@@ -68,10 +68,29 @@
   const text=["नमस्कार "+o.customer_name+", जय शंकर बॅग प्रिंटिंग, अहिल्यानगर.","ऑर्डर "+o.order_number+": "+STATUS_TEXT[o.status],o.deliver_by&&working(o)&&o.deliver_by>=localDay(new Date())?"डिलिव्हरीची तारीख: "+o.deliver_by.split("-").reverse().join("/"):"",due>0?"बाकी रक्कम: "+money(due):"",o.status==="Delivered"||o.status==="Cancelled"?"":"ऑर्डर कुठे आहे ते पहा: "+new URL("track.html",location.href).href.split(/[?#]/)[0]].filter(Boolean).join("\n");
   return "https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text);
  }
+ // the customer's logo and design picture; they load only when asked for, to save mobile data
+ const FILE_NAMES={logo:"Logo",design:"Design"};
+ function fileLine(o,i){
+  const files=(o.files||[]).filter(f=>f.item_key===i.files);
+  return (files.length?'<div class="order-files"><button class="btn ghost" type="button" data-files="'+esc(i.files)+'">Show '+files.map(f=>FILE_NAMES[f.kind].toLowerCase()).join(" and ")+'</button></div>':"")
+   +(i.logo&&!files.some(f=>f.kind==="logo")?'<p class="due-note">Logo was not received. Ask the customer on WhatsApp.</p>':"");
+ }
+ async function showFiles(o,button){
+  const box=button.parentElement;button.disabled=true;button.textContent="Loading…";
+  try{
+   const shown=await Promise.all(o.files.filter(f=>f.item_key===button.dataset.files).map(async f=>{
+    const response=await fetch(base()+"/api/admin/files/"+encodeURIComponent(f.id),{headers:{"Authorization":"Bearer "+token}});
+    if(!response.ok)throw new Error("Picture could not be loaded.");
+    const url=URL.createObjectURL(await response.blob()),name=o.order_number+"-"+(o.items.findIndex(i=>i.files===f.item_key)+1)+"-"+f.kind+"."+f.type.split("/")[1].replace("jpeg","jpg");
+    return '<figure><img src="'+url+'" alt="'+FILE_NAMES[f.kind]+'"><figcaption><a class="btn ghost" href="'+url+'" download="'+esc(name)+'">Download '+FILE_NAMES[f.kind].toLowerCase()+'</a></figcaption></figure>';
+   }));
+   box.innerHTML=shown.join("");
+  }catch(error){button.disabled=false;button.textContent="Try again";button.closest(".order-card").querySelector(".admin-feedback").textContent=error.message;}
+ }
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+'</li>').join("")+'</ul><div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul><div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
  // ---- change or delete an order
  const editRow=(i,n)=>'<fieldset class="edit-item" data-was="'+n+'"><legend>Bag</legend><div class="fields"><label>Bag type<select name="product_id">'+bagOptions(i.product_id,i.product_name)+'</select></label><label>Size (inch)<input name="size" maxlength="40" value="'+esc(i.size)+'" required></label><label>Colour<input name="colour" maxlength="40" value="'+esc(i.colour)+'" required></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="'+esc(i.quantity)+'" required></label><label>Front print<input name="front_text" maxlength="200" value="'+esc(i.front_text||"")+'"></label><label>Back print<input name="back_text" maxlength="200" value="'+esc(i.back_text||"")+'"></label><label class="wide">Notes<input name="notes" maxlength="1000" value="'+esc(i.notes||"")+'"></label></div><button class="link-danger" type="button" data-bag-delete>Delete this bag</button></fieldset>';
@@ -97,7 +116,8 @@
  });
  list.addEventListener("click",async e=>{
   const card=e.target.closest(".order-card");if(!card)return;const hit=s=>e.target.closest("["+s+"]");
-  if(hit("data-edit"))editOrder(card);
+  if(hit("data-files"))showFiles(orders.find(x=>x.id===card.dataset.id),hit("data-files"));
+  else if(hit("data-edit"))editOrder(card);
   else if(hit("data-cancel"))drawOrders();
   else if(hit("data-bag-add")){card.querySelector(".edit-items").insertAdjacentHTML("beforeend",editRow({product_id:"d-cut",size:"",colour:"",quantity:""},-1));card.querySelector(".edit-item:last-child select").focus();}
   else if(hit("data-bag-delete"))e.target.closest(".edit-item").remove();

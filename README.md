@@ -25,8 +25,9 @@ Run `neon-schema.sql` once in the Neon SQL Editor. Use the Neon connection strin
 
 After Render creates the service, copy its public `onrender.com` URL into `backend-config.js` as `apiBase`. This public setting is only the API URL; never put database credentials or the admin token there.
 
-The cart checkout sends orders to `POST /api/orders`. The admin page uses:
+The cart checkout sends orders to `POST /api/orders`, then each bag's logo and design picture to `POST /api/orders/files`. The admin page uses:
 - `GET /api/admin/orders`
+- `GET /api/admin/files/:id` (a customer's logo or design picture)
 - `PATCH /api/admin/orders/:id`
 - `PATCH /api/admin/orders/:id/cost` (private rates, charges and payments)
 

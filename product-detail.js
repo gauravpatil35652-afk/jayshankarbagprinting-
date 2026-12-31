@@ -132,10 +132,18 @@ SITE.onChange(()=>{
 function readCart(){try{const c=JSON.parse(localStorage.getItem("jsbp-cart"));if(Array.isArray(c))return c;}catch(err){}return [];}
 function count(n){document.querySelectorAll(".count").forEach(el=>el.textContent=n);}
 count(readCart().length);
-detailForm.addEventListener("submit",e=>{
- e.preventDefault();
- const d=new FormData(detailForm),cart=readCart();
- cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,thumb:window.bagThumb?.(),printInk:window.bagDesign?.()?.ink||$("print-ink")?.value||"auto",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:[window.bagDesignNote?.(),d.get("notes").trim()].filter(Boolean).join(" | "),...(rateFor(d.get("size"))?{rate:rateFor(d.get("size"))}:{})});
+let adding=false;
+detailForm.addEventListener("submit",async e=>{
+ e.preventDefault();if(adding)return;adding=true;
+ const d=new FormData(detailForm);
+ // the file the customer chose, or the logo of a saved design that was opened again
+ const logo=logoData?$("brand-logo").files[0]||window.bagLogo?.():window.bagLogo?.();
+ const line={id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!(logoData||logo),thumb:window.bagThumb?.(),printInk:window.bagDesign?.()?.ink||$("print-ink")?.value||"auto",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:[window.bagDesignNote?.(),d.get("notes").trim()].filter(Boolean).join(" | "),...(rateFor(d.get("size"))?{rate:rateFor(d.get("size"))}:{})};
+ const files=await window.OrderFiles?.save({logo,design:window.bagArtwork?.(1024)});
+ if(files)line.files=files;
+ adding=false;
+ const cart=readCart();
+ cart.push(line);
  try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Ask on WhatsApp.";return;}
  count(cart.length);
  $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';

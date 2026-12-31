@@ -23,9 +23,10 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
-// Only the owner's website content and photos may be large; those routes check the token before reading the body.
+// Only the owner's website content and photos, and the pictures of an order, may be large. Those routes read the body
+// themselves, after checking the token or the visitor's limit.
 const smallBody = express.json({ limit: "100kb" });
-app.use((req, res, next) => /^\/api\/admin\/(content|photos)(\/|$)/.test(req.path) ? next() : smallBody(req, res, next));
+app.use((req, res, next) => /^\/api\/(admin\/(content|photos)|orders\/files)(\/|$)/.test(req.path) ? next() : smallBody(req, res, next));
 
 function database() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
@@ -78,6 +79,20 @@ function ensureSchema() {
         type text not null,
         data bytea not null,
         created_at timestamptz not null default now()
+      )
+    `)
+    // the customer's logo and design picture. item_key is the "files" value of the bag in orders.items
+    .then(() => database()`
+      create table if not exists public.order_files (
+        id uuid primary key default gen_random_uuid(),
+        order_id uuid not null references public.orders (id) on delete cascade,
+        item_key text not null,
+        kind text not null check (kind in ('logo','design')),
+        type text not null,
+        size integer not null,
+        data bytea not null,
+        created_at timestamptz not null default now(),
+        unique (order_id, item_key, kind)
       )
     `)
     .catch(error => { schemaReady = undefined; throw error; });
@@ -171,6 +186,60 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
   }
 });
 
+// The customer's logo and design picture, sent right after the order. Only for a new order, only for its own bags,
+// and a saved picture is never replaced. The totals keep one visitor from filling the database.
+const FILE_MAX = 3 * 1024 * 1024, ORDER_FILES_MAX = 20 * 1024 * 1024, ALL_FILES_MAX = 300 * 1024 * 1024;
+app.post("/api/orders/files", limit("file", 60, 300), express.json({ limit: "4200kb" }), async (req, res) => {
+  try {
+    const b = req.body || {}, orderNumber = clean(b.order_number, 30), key = clean(b.item_key, 40), kind = clean(b.kind, 10);
+    const digits = clean(b.customer_mobile, 20).replace(/\D/g, "");
+    if (!/^JSBP-[A-Z0-9]{8,20}$/.test(orderNumber) || digits.length < 10 || !/^[0-9a-f]{32}$/.test(key) || !["logo", "design"].includes(kind)) {
+      return res.status(400).json({ error: "This picture does not belong to an order." });
+    }
+    const bytes = Buffer.from(String(b.data ?? ""), "base64"), type = photoType(bytes);
+    if (!type) return res.status(400).json({ error: "Please choose a JPG, PNG or WEBP picture." });
+    if (bytes.length > FILE_MAX) return res.status(413).json({ error: "This picture is too large." });
+    await ensureSchema();
+    const orders = await database()`
+      select id from orders
+      where order_number = ${orderNumber} and right(regexp_replace(customer_mobile, '[^0-9]', '', 'g'), 10) = ${digits.slice(-10)}
+        and created_at > now() - interval '1 day' and items @> ${JSON.stringify([{ files: key }])}::jsonb
+    `;
+    if (!orders.length) return res.status(404).json({ error: "Order not found." });
+    const [used] = await database()`
+      select coalesce(sum(size), 0)::float8 as all_files, coalesce(sum(size) filter (where order_id = ${orders[0].id}), 0)::float8 as this_order from order_files
+    `;
+    if (used.all_files + bytes.length > ALL_FILES_MAX || used.this_order + bytes.length > ORDER_FILES_MAX) {
+      console.error("Order picture refused: the picture store is full.");
+      return res.status(409).json({ error: "The picture store is full." });
+    }
+    await database()`
+      insert into order_files (order_id, item_key, kind, type, size, data)
+      values (${orders[0].id}, ${key}, ${kind}, ${type}, ${bytes.length}, decode(${bytes.toString("base64")}, 'base64'))
+      on conflict (order_id, item_key, kind) do nothing
+    `;
+    res.status(201).json({ ok: true });
+  } catch (error) {
+    console.error("Order picture failed:", error.message);
+    res.status(500).json({ error: "The picture could not be saved." });
+  }
+});
+
+app.get("/api/admin/files/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!isPhotoId(req.params.id)) return res.status(404).json({ error: "Picture not found." });
+    await ensureSchema();
+    const rows = await database()`select type, encode(data, 'base64') as data from order_files where id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: "Picture not found." });
+    res.setHeader("Content-Type", rows[0].type);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end(Buffer.from(rows[0].data, "base64"));
+  } catch (error) {
+    console.error("Order picture load failed:", error.message);
+    res.status(500).json({ error: "Picture could not be loaded." });
+  }
+});
+
 // Order tracking for customers. Both the order number and the mobile number must match.
 app.post("/api/orders/track", limit("track", 20, 400), async (req, res) => {
   try {
@@ -245,7 +314,9 @@ app.get("/api/admin/orders", requireAdmin, async (_req, res) => {
     await ensureSchema();
     const rows = await database()`
       select id, order_number, customer_name, customer_mobile, delivery_address,
-             print_text, items, status, cost, created_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by
+             print_text, items, status, cost, created_at, to_char(deliver_by, 'YYYY-MM-DD') as deliver_by,
+             (select coalesce(json_agg(json_build_object('id', f.id, 'item_key', f.item_key, 'kind', f.kind, 'type', f.type) order by f.kind desc), '[]'::json)
+              from order_files f where f.order_id = orders.id) as files
       from orders order by created_at desc limit 2000
     `;
     res.json({ orders: rows });

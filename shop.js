@@ -89,7 +89,8 @@ if (list) {
         product_id: i.id, product_name: product(i.id).name, colour: i.colour,
         size: i.size, quantity: Number(i.qty), rate: i.rate || null,
         front_text: i.frontText || "", back_text: i.backText || "",
-        notes: i.notes || "", print_ink: i.printInk || "", print_font: i.printFont || ""
+        notes: i.notes || "", print_ink: i.printInk || "", print_font: i.printFont || "",
+        ...(i.logoUploaded ? { logo: true } : {}), ...(i.files ? { files: i.files } : {})
       }));
       const customer = { name: String(d.get("name") || "").trim(), mobile: String(d.get("mobile") || "").trim(),
         address: String(d.get("address") || "").trim(), print_text: String(d.get("print") || "").trim() };
@@ -102,7 +103,7 @@ if (list) {
       const payload = { order_number: orderId, customer_name: customer.name, customer_mobile: customer.mobile,
         delivery_address: customer.address, print_text: customer.print_text, items, status: "Pending" };
       const cfg = window.JSBP_CONFIG || {};
-      let savedOnline = false;
+      let savedOnline = false, logos = new Set();
       if (cfg.apiBase) {
         let response = null, result = {};
         const abort = new AbortController();
@@ -125,6 +126,11 @@ if (list) {
           orderId = result.order.order_number;
           payload.order_number = orderId;
           savedOnline = true;
+          // before WhatsApp opens, because phones may stop this page when it does
+          if (items.some(i => i.files) && window.OrderFiles) {
+            document.getElementById("sent").textContent = "Order saved. Sending your logo and design…";
+            logos = await OrderFiles.send(cfg.apiBase.replace(/\/$/, ""), orderId, customer.mobile, items.map(i => i.files));
+          }
         }
       }
       if (!savedOnline) {
@@ -141,11 +147,12 @@ if (list) {
           localStorage.setItem("jsbp-me", JSON.stringify({ name: customer.name, mobile: customer.mobile, address: customer.address }));
         }
       } catch (e) {}
-      const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}`).join("\n");
+      const lines = items.map((i,n) => `${n+1}. ${i.product_name} - ${i.colour}, ${i.size}, qty ${i.quantity}${i.front_text ? "\n   Front: "+i.front_text : ""}${i.back_text ? "\n   Back: "+i.back_text : ""}${i.notes ? "\n   Notes: "+i.notes : ""}${i.logo ? "\n   Logo: "+(logos.has(i.files) ? "Saved with the order" : "Please attach your logo here") : ""}`).join("\n");
       const message = `New order: ${orderId}\n${lines}\n\nName: ${customer.name}\nMobile: ${customer.mobile}\nAddress: ${customer.address}\nText to print: ${customer.print_text}\n\nOnline order record: ${savedOnline ? "Saved" : "Not saved"}`
         + (savedOnline ? `\nTrack: ${new URL("track.html?order=" + orderId, location.href).href}` : "");
       document.getElementById("sent").textContent = savedOnline
-        ? "Order saved successfully. WhatsApp will open to notify our team."
+        ? items.some(i => i.logo && !logos.has(i.files)) ? "Order saved, but your logo was not sent. Please attach it in WhatsApp."
+          : "Order saved successfully. WhatsApp will open to notify our team."
         : "WhatsApp will open. Please press Send to place your order.";
       if (savedOnline) {
         const link = document.createElement("a");
@@ -165,6 +172,7 @@ if (list) {
     }
   });
   SITE.onChange(draw);
+  window.OrderFiles?.tidy();
   const api = (window.JSBP_CONFIG || {}).apiBase;
   if (api && getCart().length) fetch(api.replace(/\/$/, "") + "/api/health").catch(() => {});
 }

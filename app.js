@@ -156,7 +156,7 @@
   $("acc-forget").addEventListener("click", () => {
     if (!confirm(translate("Remove your orders, designs and details from this device?"))) return;
     for (const k of ["jsbp-me", "jsbp-my-orders", "jsbp-local-orders", "jsbp-designs", "jsbp-pending-order"]) try { localStorage.removeItem(k); } catch (e) {}
-    location.reload();
+    (window.OrderFiles?.tidy() || Promise.resolve()).then(() => location.reload());
   });
   $("acc-wa").href = "https://wa.me/" + BUSINESS.whatsapp;
   $("acc-call").href = "tel:" + BUSINESS.phone.replace(/\s/g, "");

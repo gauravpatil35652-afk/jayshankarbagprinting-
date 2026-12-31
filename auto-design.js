@@ -31,6 +31,7 @@ window.bagDesignNote=()=>{
  return ["Design: "+LAYOUTS[d.layout],d.line&&"Line: "+d.line,d.phone&&"Phone: "+d.phone,d.address&&"Address: "+d.address,"Print colours: "+[...new Set([d.ink,d.accent])].join(", ")].filter(Boolean).join(" | ");
 };
 window.bagThumb=()=>filled()?faceCanvas(style,cloth(),{design:design(current()),res:256}).toDataURL("image/webp",.8):undefined;
+window.bagLogo=()=>state.logo;
 window.bagArtwork=(res=1536)=>filled()?faceCanvas(style,cloth(),{design:design(current()),res,plain:true}):null;
 
 function variants(){
