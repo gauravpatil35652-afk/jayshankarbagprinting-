@@ -18,7 +18,8 @@ const WEDDING={top:"॥ श्री गणेशाय नमः ॥",title:"�
 // Free Google Fonts in the style of painted shop boards
 const SIGN='"Yatra One","Tiro Devanagari Marathi",serif',BOLD='Anton,Impact,sans-serif',BODY='Mukta,"Noto Sans Devanagari",sans-serif';
 // Canvas text needs the web fonts first; a slow network must not block the 3D view.
-await Promise.race([new Promise(r=>setTimeout(r,2500)),
+// Each page script waits for this itself. Waiting here instead makes Safari run the page script too early.
+export const fontsReady=Promise.race([new Promise(r=>setTimeout(r,2500)),
  Promise.all([["40px "+SIGN,SHOP.name+WEDDING.title+WEDDING.names],["40px "+BOLD,"ABC 0123"],["700 40px "+BODY,WEDDING.top+WEDDING.foot],["700 40px "+BODY,SHOP.address]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
 
 // iPhone Safari can measure Marathi and Hindi text on a canvas as zero wide, which pushes it off the bag.
