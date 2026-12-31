@@ -176,15 +176,17 @@ try {
   const shopContext = await browser.newContext();
   const shop = await shopContext.newPage();
   await shop.goto(url("products.html"), { waitUntil: "networkidle" });
-  await shop.locator("#shop-search").fill("D-Cut");
+  await shop.locator(".app-search input").fill("D-Cut");
   check(await shop.locator("#store .item").count() > 0, "Shop: D-Cut search returned no products");
   for (const target of ["h3 a", ".bag-pic"]) {
     await shop.locator("#store .item").first().locator(target).click({ timeout: 8000 });
     await shop.waitForURL(/product\.html\?id=d-cut.*size=8x10/, { timeout: 8000 });
     await shop.goto(url("products.html"), { waitUntil: "networkidle" });
   }
-  await shop.locator("#shop-search").fill("no-such-bag");
+  await shop.locator(".app-search input").fill("no-such-bag");
   check(await shop.locator("#none").isVisible(), "Shop: empty search state did not appear");
+  await shop.locator(".app-search input").fill("लाल");
+  check(await shop.locator('#store a[href*="colour=Red"]').count() > 0, "Shop: colour search in Marathi found nothing");
   await shop.goto(url("index.html"), { waitUntil: "networkidle" });
   await shop.locator("select.lang").selectOption("mr");
   check(/[\u0900-\u097F]/.test(await shop.locator(".faq-section h2").innerText()), "Language: FAQ is not shown in Marathi");

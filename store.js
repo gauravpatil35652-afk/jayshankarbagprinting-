@@ -14,9 +14,9 @@ function bagPreview(type, colour, size) {
   return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+colour+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="'+colour+' non-woven '+type+' bag, size '+(size||"custom")+'">';
 }
 const SHELF = ["Red","Blue","Green","Black","Orange","Purple","Brown","Pink","Yellow","Milky White","White"];
-function itemCard(item) {
+function itemCard(item, chosen) {
   const i = ITEMS.indexOf(item);
-  const shade = SHELF[i % SHELF.length];
+  const shade = typeof chosen === "string" ? chosen : SHELF[i % SHELF.length];
   const defaultSize = item.size || "12x16";
   const sizeText = item.size ? item.size.replace("x"," × ")+" inch" : "Any size";
   const link = `product.html?id=${item.id}&colour=${encodeURIComponent(shade)}` + (item.size ? "&size=" + item.size : "");
@@ -27,7 +27,7 @@ function itemCard(item) {
     <p class="dim">${sizeText}</p>
     <p class="price">${item.price ? "₹" + (item.price[0] % 1 ? item.price[0].toFixed(2) : item.price[0]) + " / bag" : "Ask for rate"}</p>
     <details class="buy"><summary>Add to cart</summary><form data-i="${i}">${item.size ? "" : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>'}
-      <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"]).replace("<option>"+shade+"</option>","<option selected>"+shade+"</option>")}</select></label>
+      <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Maroon","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"]).replace("<option>"+shade+"</option>","<option selected>"+shade+"</option>")}</select></label>
       <label>Quantity<input name="qty" type="number" min="1" value="1000" required></label>
       <button class="btn">Add</button>
       <p class="added" role="status"></p>
@@ -97,6 +97,9 @@ if (store) {
   const plain = s => s.toLowerCase().replace(/\b([du])[\s-]?cut/g, "$1cut").replace(/डी[\s-]?कट/g, "dcut").replace(/यू[\s-]?कट/g, "ucut").replace(/(\d+)\s*(?:x|×|\*|by)\s*(\d+)/g, "$1x$2");
   const WORDS_FOR = { textile: "cloth clothes garment textile saree कपडे कपडा कापड कपड़े कपड़ा साडी साड़ी", sweets: "sweets bakery mithai मिठाई बेकरी", grocery: "grocery kirana vegetable किराणा किराना भाजी सब्जी", medical: "medical medicine pharmacy मेडिकल औषध दवा", food: "hotel restaurant food parcel हॉटेल होटल जेवण खाना", events: "wedding marriage event gift lagna shaadi लग्न शादी गिफ्ट" };
   const TYPE_WORDS = { "loop-handle": "लूप हँडल हैंडल", box: "बॉक्स", "side-gusset": "गसेट", drawstring: "दोरी डोरी" };
+  // every bag comes in every colour, so a colour word paints the results instead of hiding bags
+  const COLOUR_WORDS = { Red: "red lal लाल", Maroon: "maroon मरून मरुन", Blue: "blue nila neela निळा निळी निळे नीला नीली", Green: "green hirva hara हिरवा हिरवी हिरवे हरा हरी", Black: "black kala kali काळा काळी काळे काला काली", White: "white pandhra safed पांढरा पांढरी पांढरे सफेद सफ़ेद", Yellow: "yellow pivla pila पिवळा पिवळी पिवळे पीला पीली", Orange: "orange narangi केशरी नारंगी", Purple: "purple jambhla जांभळा जांभळी जांभळे बैंगनी", Pink: "pink gulabi गुलाबी", Brown: "brown तपकिरी भूरा भूरी" };
+  const colourOf = w => Object.keys(COLOUR_WORDS).find(c => COLOUR_WORDS[c].split(" ").includes(w));
   const textOf = i => plain([i.name, i.desc, i.size, TYPE_WORDS[i.id] || "", "bag bags inch non woven printed पिशवी पिशव्या बॅग बैग थैली इंच", ...USES[i.id].map(b => WORDS_FOR[b])].join(" "));
   ["type", "biz"].forEach(name => {
     const el = filters.querySelector(`[name="${name}"][value="${CSS.escape(params.get(name) || "")}"]`);
@@ -105,7 +108,8 @@ if (store) {
   const draw = () => {
     const d = new FormData(filters);
     const type = d.getAll("type"), biz = d.getAll("biz"), size = d.getAll("size");
-    const q = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), max = Number(d.get("max")), sort = d.get("sort");
+    const words = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), shade = words.map(colourOf).find(Boolean);
+    const q = words.filter(w => !colourOf(w)), max = Number(d.get("max")), sort = d.get("sort");
     const list = ITEMS.filter(i =>
       (!type.length || type.includes(i.id)) &&
       (!biz.length || biz.some(b => USES[i.id].includes(b))) &&
@@ -115,7 +119,7 @@ if (store) {
     const low = i => i.price ? i.price[0] : Infinity;
     if (sort === "low") list.sort((a, b) => low(a) - low(b));
     if (sort === "high") list.sort((a, b) => (b.price ? b.price[0] : -1) - (a.price ? a.price[0] : -1));
-    store.innerHTML = list.map(itemCard).join("");
+    store.innerHTML = list.map(i => itemCard(i, shade)).join("");
     document.getElementById("found").textContent = list.length;
     document.getElementById("none").hidden = list.length > 0;
   };

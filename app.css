@@ -1,7 +1,7 @@
 /* App layout on phones (html.app is set by app.js) plus the Menu and You pages */
 :root{--app-bg:#fff;--app-soft:#f6f4ec;--app-line:#e4dfd0;--app-ink:#1d2c23;--app-dim:#5b6a60;--app-on:#0b6b36;--tabs-h:0px}
 :root[data-theme="dark"]{--app-bg:#142119;--app-soft:#1b2a20;--app-line:#33483a;--app-ink:#e7eee8;--app-dim:#b3c2b7;--app-on:#e2c27c}
-.tabs,.app-search{display:none}
+.tabs{display:none}
 .app{--tabs-h:calc(60px + env(safe-area-inset-bottom,0px))}
 .app body{padding-bottom:var(--tabs-h)}
 
@@ -10,14 +10,14 @@
 .app header .bar{min-height:60px;height:60px;flex-wrap:nowrap;padding:0}
 .app header .bar .brand{margin-right:auto}
 .app body #menu,.app body #nav{display:none!important}
-.app .app-search{display:flex;align-items:center;gap:8px;position:relative;margin:0 auto;padding:0 0 8px;max-width:none;background:none;border:0;box-shadow:none}
+body .app-search{display:flex;align-items:center;gap:8px;position:relative;margin:0 auto;padding:0 0 8px;max-width:none;background:none;border:0;box-shadow:none}
 .app-search svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app-search>svg{position:absolute;left:14px;top:11px;color:var(--app-dim);pointer-events:none}
-.app .app-search input{flex:1;min-width:0;width:auto;height:44px;min-height:0;margin:0;padding:0 14px 0 44px;border:1.5px solid var(--app-line);border-radius:999px;background:var(--app-bg);color:var(--app-ink);font-size:1rem;box-shadow:none}
-.app .app-search input:focus{outline:2px solid var(--app-on);outline-offset:0}
-.app .app-search input::placeholder{color:var(--app-dim);opacity:1}
-.app .app-mic{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--app-ink);box-shadow:none}
-.app .app-mic.on{background:#b3261e;color:#fff}
+body .app-search input{flex:1;min-width:0;width:auto;height:44px;min-height:0;margin:0;padding:0 14px 0 44px;border:1.5px solid var(--app-line);border-radius:999px;background:var(--app-bg);color:var(--app-ink);font-size:1rem;box-shadow:none}
+body .app-search input:focus{outline:2px solid var(--app-on);outline-offset:0}
+body .app-search input::placeholder{color:var(--app-dim);opacity:1}
+body .app-mic{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--app-ink);box-shadow:none}
+body .app-mic.on{background:#b3261e;color:#fff}
 
 /* tab bar */
 .app .tabs{position:fixed;left:0;right:0;bottom:0;z-index:85;width:auto;height:var(--tabs-h);padding:0 0 env(safe-area-inset-bottom,0px);margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--app-bg);border-top:1px solid var(--app-line)}
@@ -124,3 +124,14 @@ body{font-variant-numeric:lining-nums}
 html.app :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){font-size:16px!important}
 /* spaced letters break the joining line of Marathi and Hindi words */
 :is(html:lang(mr),html:lang(hi)) body :not(.brand,.brand *){letter-spacing:normal!important}
+/* computers: the same search in its own centred row; the Shop page then needs no second or third box */
+:root:not(.app) body .app-search{width:min(720px,calc(100% - 40px));padding:0 0 12px}
+.listing-search,#filters label:has([name="q"]){display:none!important}
+@media(min-width:861px){
+ html:not(.app){scroll-padding-top:150px}
+ :root:not(.app) body header .bar{min-height:64px}
+ :root:not(.app) .shop-categories{top:122px}:root:not(.app) .filter-sidebar{position:sticky!important;top:182px;max-height:calc(100vh - 196px);overflow-y:auto}:root:not(.app) .pd-media{top:136px}
+ :root:not(.app) .shop-categories .wrap{gap:10px;padding-top:8px;padding-bottom:10px}:root:not(.app) .shop-categories a{padding:9px 16px}
+}
+/* two header rows on small laptops: the brand row scrolls away, the links and the search stay */
+@media(min-width:861px) and (max-width:1180px){:root:not(.app) body>header{top:-60px}}
