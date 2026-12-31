@@ -79,3 +79,12 @@ create table if not exists public.order_proofs (
   created_at timestamptz not null default now(),
   answered_at timestamptz
 );
+
+-- Website visits: only daily totals, nothing about a person
+create table if not exists public.site_visits (
+  day date not null,
+  kind text not null check (kind in ('page','bag','from')),
+  name text not null,
+  count integer not null default 0,
+  primary key (day, kind, name)
+);

@@ -110,6 +110,16 @@ function ensureSchema() {
         answered_at timestamptz
       )
     `)
+    // website visits: only daily totals, nothing about a person
+    .then(() => database()`
+      create table if not exists public.site_visits (
+        day date not null,
+        kind text not null check (kind in ('page','bag','from')),
+        name text not null,
+        count integer not null default 0,
+        primary key (day, kind, name)
+      )
+    `)
     .catch(error => { schemaReady = undefined; throw error; });
   return schemaReady;
 }
@@ -649,6 +659,42 @@ app.post("/api/admin/customers/remove", requireAdmin, async (req, res) => {
 });
 
 // ---- website content. Everyone can read it; only the owner can change it.
+// ---- website visits. "from" is sent once a day by each phone or computer, so its total is the number of visitors.
+const VISIT_PAGES = new Set(["index", "products", "product", "catalogue", "printing", "calculator", "cart", "track", "contact", "about", "menu", "account", "privacy", "bag-printing-marathi", "bag-viewer"]);
+const VISIT_FROM = new Set(["direct", "google", "facebook", "instagram", "whatsapp", "other"]);
+app.post("/api/visits", limit("visit", 150, 6000), async (req, res) => {
+  const page = String(req.body?.page ?? ""), bag = String(req.body?.bag ?? ""), from = String(req.body?.from ?? "");
+  if (!VISIT_PAGES.has(page) || /bot|crawl|spider|headless|lighthouse/i.test(req.get("user-agent") || "")) return res.sendStatus(204);
+  const seen = [["page", page]];
+  if (page === "product" && /^[a-z0-9-]{1,40}( [0-9.x]{1,15})?$/.test(bag)) seen.push(["bag", bag]);
+  if (VISIT_FROM.has(from)) seen.push(["from", from]);
+  res.sendStatus(204);
+  try {
+    await ensureSchema();
+    // the limit on different names keeps made-up bags from filling the table
+    await database()`
+      insert into site_visits (day, kind, name, count)
+      select (now() at time zone 'Asia/Kolkata')::date, v.kind, v.name, 1
+      from jsonb_to_recordset(${JSON.stringify(seen.map(([kind, name]) => ({ kind, name })))}::jsonb) as v(kind text, name text)
+      where v.kind <> 'bag' or (select count(*) from site_visits s where s.day = (now() at time zone 'Asia/Kolkata')::date and s.kind = 'bag') < 150
+      on conflict (day, kind, name) do update set count = site_visits.count + 1
+    `;
+  } catch (error) { console.error("Visit count failed:", error.message); }
+});
+app.get("/api/admin/visits", requireAdmin, async (_req, res) => {
+  try {
+    await ensureSchema();
+    const rows = await database()`
+      select ((now() at time zone 'Asia/Kolkata')::date - day)::int as ago, kind, name, count from site_visits
+      where day > (now() at time zone 'Asia/Kolkata')::date - 30 order by day desc
+    `;
+    res.json({ visits: rows });
+  } catch (error) {
+    console.error("Visit list failed:", error.message);
+    res.status(500).json({ error: "Visitors could not be loaded." });
+  }
+});
+
 app.get("/api/content", limit("content", 200, 20000), async (_req, res) => {
   try {
     await ensureSchema();

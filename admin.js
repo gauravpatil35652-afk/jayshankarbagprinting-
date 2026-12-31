@@ -39,6 +39,7 @@
   $("summary").textContent="Loading orders…";
   try{
    ({orders}=await api("/api/admin/orders"));
+   localStorage.setItem("jsbp-owner","1"); // visit.js does not count this device
    $("people-note").textContent="";
    try{({customers}=await api("/api/admin/customers"));}catch(error){$("people-note").textContent="Saved details could not be loaded. Press Refresh in a minute.";}
    $("summary").textContent=orders.length+(orders.length===1?" order":" orders")+" · updated "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
@@ -310,6 +311,22 @@
   const rows=[["Order","Date","Status","Customer","Mobile","Address","Bags","Print text","Order value","Received","Balance","Your cost","Deliver by"],...orders.map(o=>{const c=costOf(o),s=sums(o,c);return [o.order_number,day(o),o.status,o.customer_name,o.customer_mobile,o.delivery_address,o.items.map(i=>[i.product_name,i.colour,i.size,i.quantity].join(" ")).join("; "),o.print_text,s.total,c.advance,s.balance,c.expense,o.deliver_by||""];})];
   saveCsv("jay-shankar-orders.csv",rows);
  }
+ // ---- website visitors: daily totals, loaded when the tab is opened
+ const PAGE_NAMES={index:"Home",products:"Shop",product:"Bag page",catalogue:"Catalogue",printing:"Printing",calculator:"Rate calculator",cart:"Cart",track:"Track order",contact:"Contact",about:"About",menu:"Menu",account:"You",privacy:"Privacy","bag-printing-marathi":"Marathi page","bag-viewer":"3D viewer"};
+ const FROM_NAMES={direct:"Direct or WhatsApp",google:"Google",facebook:"Facebook",instagram:"Instagram",whatsapp:"WhatsApp Web",other:"Other websites"};
+ const bagName=key=>{const [id,size]=key.split(" ");return (site.bags().find(p=>p.id===id)?.name||id)+(size?" "+size:"");};
+ async function drawVisits(){
+  const note=$("visits-note");note.textContent="Loading visitors…";
+  try{
+   const {visits}=await api("/api/admin/visits"),sum=(kind,days)=>visits.filter(v=>v.kind===kind&&v.ago<days).reduce((t,v)=>t+v.count,0);
+   const top=(kind,name,max)=>{const t={};visits.filter(v=>v.kind===kind).forEach(v=>{const k=name(v.name);t[k]=(t[k]||0)+v.count;});return Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,max);};
+   const recent=orders.filter(o=>o.status!=="Cancelled"&&Date.now()-new Date(o.created_at)<30*864e5).length;
+   $("visits-sums").innerHTML=[["Visitors today",sum("from",1),sum("page",1)+" pages viewed"],["Last 7 days",sum("from",7),sum("page",7)+" pages viewed"],["Last 30 days",sum("from",30),sum("page",30)+" pages viewed"],["Cart opened",visits.filter(v=>v.kind==="page"&&v.name==="cart").reduce((t,v)=>t+v.count,0),"Last 30 days"],["Orders",recent,"Last 30 days"]].map(([k,v,n])=>"<div><span>"+k+"</span><b>"+v.toLocaleString("en-IN")+"</b><small>"+n+"</small></div>").join("");
+   bars("visits-days",Array.from({length:14},(_,ago)=>[ago===0?"Today":ago===1?"Yesterday":new Date(Date.now()-ago*864e5).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short"}),visits.filter(v=>v.kind==="from"&&v.ago===ago).reduce((t,v)=>t+v.count,0)]));
+   for(const [id,rows] of [["visits-bags",top("bag",bagName,8)],["visits-from",top("from",n=>FROM_NAMES[n]||n,6)],["visits-pages",top("page",n=>PAGE_NAMES[n]||n,8)]]){if(rows.length)bars(id,rows);else $(id).innerHTML="<li>No visits yet.</li>";}
+   note.textContent="";
+  }catch(error){note.textContent=error.message;}
+ }
  // ---- payments: who still has to pay, oldest order first
  const sentOut=o=>o.status==="Dispatched"||o.status==="Delivered";
  const dueNow=o=>!o.cost||unrated(o,costOf(o))?0:sentOut(o)?Math.max(0,Math.round(sums(o,costOf(o)).balance*100)/100):advanceDue(o);
@@ -426,9 +443,10 @@
   catch(error){feedback.textContent="Save failed: "+error.message;}
   finally{b.disabled=false;}
  });
- const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-dues":"dues-panel","tab-people":"people-panel","tab-new":"new-panel","tab-products":"products-panel","tab-site":"site-panel"};
+ const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-dues":"dues-panel","tab-people":"people-panel","tab-visits":"visits-panel","tab-new":"new-panel","tab-products":"products-panel","tab-site":"site-panel"};
  for(const id in TABS)$(id).addEventListener("click",()=>{for(const t in TABS){$(t).setAttribute("aria-selected",String(t===id));$(TABS[t]).hidden=TABS[t]!==TABS[id];}
   // both order tabs share one list: Pending only sets the status filter
+  if(id==="tab-visits")drawVisits();
   if(TABS[id]==="orders-panel"){$("orders-panel").setAttribute("aria-labelledby",id);$("only").value=id==="tab-pending"?"Pending":"";$("find").value="";drawOrders();}});
  login.addEventListener("submit",async e=>{
   e.preventDefault();token=String(new FormData(login).get("token")||"").trim();
