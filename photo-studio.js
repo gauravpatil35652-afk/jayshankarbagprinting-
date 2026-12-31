@@ -3,7 +3,7 @@
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {LOOKS,contrast,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=14";
+import {LOOKS,contrast,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=15";
 await fontsReady;
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
@@ -21,7 +21,7 @@ function openStudio(){
  if(!studio){
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setSize(480,528,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
-  const scene=new THREE.Scene();addLights(THREE,scene);
+  const scene=new THREE.Scene();addLights(THREE,scene,renderer);
   const camera=new THREE.PerspectiveCamera(30,480/528,.1,100);const place=makeStand(THREE,scene);
   const holder=new THREE.Group();holder.rotation.y=-.5;scene.add(holder);
   studio={renderer,scene,camera,place,holder};

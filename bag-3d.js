@@ -1,6 +1,6 @@
 // Bag Studio 3D preview on the product page. Uses the same realistic models as the catalogue.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=14";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=15";
 await fontsReady;
 
 const stage=document.getElementById("stage");
@@ -8,10 +8,10 @@ const $=id=>document.getElementById(id);
 const COLOURS={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff","Milky White":"#f4f0e5",Brown:"#8b5a2b"};
 if(stage){try{
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ let sharp=Math.min(devicePixelRatio||1,1.75),slow=0;renderer.setPixelRatio(sharp);renderer.outputColorSpace=THREE.SRGBColorSpace;
  const el=renderer.domElement;el.setAttribute("aria-label","Interactive 3D bag. Drag to rotate.");
  el.style.cssText="width:100%;height:390px;display:block;touch-action:pan-y;cursor:grab";
- const scene=new THREE.Scene();addLights(THREE,scene);
+ const scene=new THREE.Scene();addLights(THREE,scene,renderer);
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);const place=makeStand(THREE,scene);
  const holder=new THREE.Group();scene.add(holder);
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,7 +26,10 @@ if(stage){try{
  const typing=()=>/^(text|tel|search)$/.test(document.activeElement?.type)&&!!document.activeElement.closest("#customizer");
  const turn=now=>{
   requestAnimationFrame(turn);if(now-last<30)return;
-  const dt=Math.min(now-last,60);last=now;if(!seen||x!==null)return;
+  const gap=now-last,dt=Math.min(gap,60);last=now;if(!seen||x!==null)return;
+  // a slow phone gets a lighter picture, so that buttons keep answering quickly
+  slow=gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
+  if(slow>2&&sharp>1){slow=0;sharp=sharp>1.3?1.2:1;renderer.setPixelRatio(sharp);}
   if(goal!==null){angle+=(goal-angle)*Math.min(1,dt*.009);if(Math.abs(goal-angle)<.01)goal=null;draw();}
   else if(!calm&&now>hold&&!typing()){angle+=dt*.0007;draw();}
  };
