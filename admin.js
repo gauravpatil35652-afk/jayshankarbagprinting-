@@ -101,7 +101,7 @@
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul>'+advanceLine(o)+'<div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p>'+(dueNote(o)?'<p class="due-note">'+esc(dueNote(o))+'</p>':"")+'</div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+fileLine(o,i)+'</li>').join("")+'</ul>'+advanceLine(o)+'<div class="status-row"><label>Deliver by<input type="date" data-due min="2020-01-01" max="2099-12-31" value="'+esc(o.deliver_by||"")+'"></label><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">'+(o.status==="Pending"?"Print quotation":"Print bill")+'</button><button class="btn ghost" data-send-bill type="button">'+(o.status==="Pending"?"Send quotation on WhatsApp":"Send bill on WhatsApp")+'</button><button class="btn ghost" data-job type="button">Print job sheet</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
  // ---- change or delete an order
  const editRow=(i,n)=>'<fieldset class="edit-item" data-was="'+n+'"><legend>Bag</legend><div class="fields"><label>Bag type<select name="product_id">'+bagOptions(i.product_id,i.product_name)+'</select></label><label>Size (inch)<input name="size" maxlength="40" value="'+esc(i.size)+'" required></label><label>Colour<input name="colour" maxlength="40" value="'+esc(i.colour)+'" required></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="'+esc(i.quantity)+'" required></label><label>Front print<input name="front_text" maxlength="200" value="'+esc(i.front_text||"")+'"></label><label>Back print<input name="back_text" maxlength="200" value="'+esc(i.back_text||"")+'"></label><label class="wide">Notes<input name="notes" maxlength="1000" value="'+esc(i.notes||"")+'"></label></div><button class="link-danger" type="button" data-bag-delete>Delete this bag</button></fieldset>';
@@ -293,6 +293,32 @@
    +(open?'<tr><td colspan="3">Total</td><td class="n">To be confirmed</td></tr>'+(c.advance?line("Received",c.advance):""):line("Total",s.total)+(quote&&!c.advance?"":line("Received",c.advance)+line("Balance",s.balance)))
    +'</tbody></table><p>'+(quote?"Please confirm the size, colour, print and quantity before we start the work.":"Thank you!")+'</p><div class="sign"><span></span><span>For Jay Shankar Bag Printing</span></div>');
  }
+ // the same bill as a picture for WhatsApp, with a UPI code for the advance or, after that, for the balance
+ function billData(o){
+  const c=costOf(o),s=sums(o,c),quote=o.status==="Pending",shop=site.shop(),advance=advanceDue(o),pay=quote||o.status==="Cancelled"||!shop.upi?0:advance||Math.round(s.balance*100)/100;
+  return {title:quote?"Quotation":"Bill",quote,number:o.order_number,shop,
+   info:[o.order_number,"Date: "+(quote?day({created_at:Date.now()}):day(o)),o.deliver_by?"Delivery by: "+dueDay(o):""].filter(Boolean),
+   to:[o.customer_name,o.customer_mobile,o.delivery_address],
+   rows:o.items.map((i,n)=>[i.product_name+", "+i.colour+", "+i.size,Number(i.quantity).toLocaleString("en-IN"),money(c.rates[n]),money(c.rates[n]*Number(i.quantity))]),
+   sums:[c.other&&["Printing / delivery",money(c.other)],c.discount&&["Discount","-"+money(c.discount)],["Total",money(s.total),true],...(quote&&!c.advance?[]:[["Received",money(c.advance)],["Balance",money(s.balance),true]])].filter(Boolean),
+   pay:pay>0?{label:advance?"Pay the advance":"Pay the balance",amount:money(pay),upi:shop.upi,link:"upi://pay?pa="+shop.upi+"&pn="+encodeURIComponent("Jay Shankar Bag Printing")+"&am="+pay.toFixed(2)+"&cu=INR&tn="+o.order_number}:null,
+   note:quote?"Please confirm the size, colour, print and quantity before we start the work.":"Thank you!"};
+ }
+ async function sendBill(o,note){
+  if(!o.cost||unrated(o,costOf(o))){note.textContent="Fill in every rate in Order cost and press Save cost. Then send the bill.";return;}
+  note.textContent="Making the bill…";
+  try{
+   const file=await BillImage.make(billData(o)),text=billData(o).title+" "+o.order_number+", Jay Shankar Bag Printing";
+   if(navigator.canShare?.({files:[file]})){
+    try{await navigator.share({files:[file],text});note.textContent="";return;}
+    catch(error){if(error.name==="AbortError"){note.textContent="The bill was not sent.";return;}}
+   }
+   // no share menu here: keep the picture on this device and open the customer's chat
+   const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(file),download:file.name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   window.open("https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text),"_blank","noopener");
+   note.textContent="The bill picture is saved on this device. Attach it in the customer's WhatsApp chat.";
+  }catch(error){note.textContent="Bill not made: "+error.message;}
+ }
  // no rates, mobile number or address: this paper goes to the workers
  function printJob(o){
   return paper("Job sheet",o,"Order date: "+esc(day(o))+(o.deliver_by?"<br><b>Ready by: "+esc(dueDay(o))+"</b>":""),
@@ -304,7 +330,7 @@
   const field=(name,label,value)=>'<label>'+label+'<input name="'+name+'" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="'+(value||"")+'" placeholder="0"></label>';
   $("cost-list").innerHTML=orders.length?orders.map(o=>{const c=costOf(o);return '<form class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong></div><div><strong>'+esc(o.status)+'</strong><p>'+(o.cost?"Cost saved":"Website estimate, not saved yet")+'</p></div></div>'
    +o.items.map((i,n)=>'<div class="cost-item"><span>'+esc(i.product_name)+' · '+esc(i.colour)+' · '+esc(i.size)+' · '+esc(i.quantity)+' bags</span>'+field("rate","Rate / bag ₹",c.rates[n])+'<output></output></div>').join("")
-   +'<div class="cost-extra">'+field("other","Printing / delivery ₹",c.other)+field("discount","Discount ₹",c.discount)+field("advance","Received ₹",c.advance)+field("expense","Your cost ₹",c.expense)+'</div><p class="cost-sum"></p><div class="status-row"><button class="btn">Save cost</button><a class="btn ghost" data-bill target="_blank" rel="noopener">Send bill on WhatsApp</a></div><p class="admin-feedback" role="status"></p></form>';}).join(""):"<p>No orders yet.</p>";
+   +'<div class="cost-extra">'+field("other","Printing / delivery ₹",c.other)+field("discount","Discount ₹",c.discount)+field("advance","Received ₹",c.advance)+field("expense","Your cost ₹",c.expense)+'</div><p class="cost-sum"></p><div class="status-row"><button class="btn">Save cost</button><button class="btn ghost" type="button" data-send-bill>Send bill on WhatsApp</button><a class="btn ghost" data-bill target="_blank" rel="noopener">Send as text</a></div><p class="admin-feedback" role="status"></p></form>';}).join(""):"<p>No orders yet.</p>";
   $("cost-list").querySelectorAll("form").forEach(calc);
  }
  function read(f){const v=n=>Number(f.elements[n].value)||0;return {rates:[...f.querySelectorAll('[name="rate"]')].map(i=>Number(i.value)||0),other:v("other"),discount:v("discount"),advance:v("advance"),expense:v("expense")};}
@@ -317,6 +343,13 @@
   f.querySelector("[data-bill]").href="https://wa.me/"+waNumber(o.customer_mobile)+"?text="+encodeURIComponent(text);
  }
  $("cost-list").addEventListener("input",e=>{const f=e.target.closest("form");calc(f);f.querySelector(".admin-feedback").textContent="Not saved yet.";});
+ $("cost-list").addEventListener("click",e=>{
+  if(!e.target.closest("[data-send-bill]"))return;
+  const f=e.target.closest("form"),o=orders.find(x=>x.id===f.dataset.id),note=f.querySelector(".admin-feedback"),c=costOf(o),now=read(f);
+  // the customer must get the same figures that are saved here
+  if(!o.cost||["other","discount","advance","expense"].some(k=>now[k]!==c[k])||now.rates.some((r,n)=>r!==c.rates[n])){note.textContent="Press Save cost first. Then send the bill.";return;}
+  sendBill(o,note);
+ });
  $("cost-list").addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector("button"),feedback=f.querySelector(".admin-feedback");b.disabled=true;feedback.textContent="Saving…";
   try{const {order}=await api("/api/admin/orders/"+encodeURIComponent(f.dataset.id)+"/cost",{method:"PATCH",body:JSON.stringify(read(f))});orders.find(o=>o.id===order.id).cost=order.cost;drawHome();drawOrders();drawPeople();f.querySelector(".order-meta p").textContent="Cost saved";feedback.textContent="Cost saved.";}
@@ -358,6 +391,7 @@
  list.addEventListener("click",async e=>{
   const p=e.target.closest("[data-print],[data-job]");
   if(p){const card=p.closest(".order-card");if(!(p.hasAttribute("data-job")?printJob:printBill)(orders.find(o=>o.id===card.dataset.id)))card.querySelector(".admin-feedback").textContent="Allow pop-ups to print.";return;}
+  if(e.target.closest("[data-send-bill]")){const card=e.target.closest(".order-card");sendBill(orders.find(o=>o.id===card.dataset.id),card.querySelector(".admin-feedback"));return;}
   const b=e.target.closest("[data-save]");if(!b)return;
   const card=b.closest(".order-card"),feedback=card.querySelector(".admin-feedback"),next=b.dataset.save||card.querySelector("[data-status]").value;b.disabled=true;
   try{await api("/api/admin/orders/"+encodeURIComponent(card.dataset.id),{method:"PATCH",body:JSON.stringify({status:next})});await load();$("summary").textContent=card.querySelector("h3").textContent+" is now "+next+".";}
