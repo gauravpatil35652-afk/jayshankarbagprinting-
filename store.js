@@ -65,7 +65,7 @@ document.addEventListener("submit", e => {
 // home page rows
 SITE.onChange(() => {
   fillItems();
-  for (const [id, own] of [["row-dcut", true], ["row-cheap", false]]) {
+  for (const [id, own] of [["row-dcut", true]]) {
     const row = document.getElementById(id);
     if (!row) continue;
     const cards = ITEMS.filter(i => (i.id === "d-cut") === own);
@@ -158,7 +158,7 @@ if (store) {
     store.innerHTML = list.map(i => itemCard(i, shade)).join("");
     title.textContent = biz.length === 1 && !type.length ? BUSINESSES[biz[0]] : type.length === 1 && !biz.length ? product(type[0]).name : "Shop all bags";
     const now = biz.length || type.length > 1 ? "" : type[0] || "all";
-    document.querySelectorAll(".shop-categories a").forEach(l => l.search === "?type=" + now ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
+    document.querySelectorAll('.shop-categories a,#nav a[href^="products.html"]').forEach(l => (l.search || "?type=all") === "?type=" + now ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
     document.getElementById("found").textContent = list.length;
     document.getElementById("none").hidden = list.length > 0;
   };

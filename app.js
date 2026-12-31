@@ -22,10 +22,10 @@
   const page = location.pathname.split("/").pop() || "index.html";
   const TABS = [
     ["Home", "index.html", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/>'],
-    ["You", "account.html", '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4.3 3.6-6 7.5-6s6.9 1.7 7.5 6z"/>'],
+    ["Shop", "products.html", '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M5 9.5V20h14V9.5"/><path d="M4 9.5h16"/><path d="M9.5 20v-6h5v6"/>'],
     ["Design", "product.html?id=d-cut#customizer", '<path d="M5 8h14l1 12.500H4z"/><path d="M8.5 8V6.500a3.5 3.5 0 0 1 7 0V8"/><path d="m12 11 .9 2.2 2.3.2-1.8 1.5.6 2.3-2-1.2-2 1.2.6-2.3-1.8-1.5 2.3-.2z"/>'],
     ["Cart", "cart.html", '<path d="M2.5 4H5l2.5 11h11L21 7H5.8"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>'],
-    ["Menu", "menu.html", '<path d="M4 6.500h16M4 12h16M4 17.500h16"/>']
+    ["You", "account.html", '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4.3 3.6-6 7.5-6s6.9 1.7 7.5 6z"/>']
   ];
   const tabs = make("nav", { className: "tabs" });
   tabs.setAttribute("aria-label", "Main tabs");
@@ -66,7 +66,13 @@
       });
       form.append(mic);
     }
-    header.append(form);
+    const go = make("button", { className: "search-go", innerHTML: icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>') });
+    go.setAttribute("aria-label", "Search");
+    form.append(go);
+    header.querySelector(".brand").after(form);
+    // language and dark mode sit in the green strip on computers and beside the logo on phones
+    const place = () => { const extra = [$("theme-toggle"), header.querySelector(".lang")].filter(Boolean); if (small.matches) $("menu").before(...extra); else header.querySelector(".top-strip .wrap").append(...extra); };
+    small.addEventListener("change", place); place();
   }
 
   // ---- Menu page: groups on the left, pictures on the right

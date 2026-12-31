@@ -135,9 +135,12 @@ try {
   check((await studio.evaluate(() => window.bagDesignNote())).startsWith("Design: "), "Auto design: design is not described for the order");
   await studio.locator("#reset-design").click();
   check(await studio.locator("#brand-text").inputValue() === "", "Bag Studio: reset did not clear front text");
-  await studio.locator("#size-preset").selectOption({ label: "12 x 16" });
-  check((await studio.locator('#detail-form input[name="size"]').inputValue()).includes("12"), "Bag Studio: size preset did not populate size");
+  await studio.locator("#size-chips button", { hasText: "12 × 16" }).click();
+  check((await studio.locator('#detail-form input[name="size"]').inputValue()).includes("12"), "Bag Studio: size button did not fill in the size");
   check((await studio.locator("#pd-rate").innerText()).includes("4.60"), "Bag Studio: rate for the chosen size is missing");
+  check((await studio.locator("#pd-total").innerText()).includes("4,600"), "Bag Studio: total for 1000 bags is wrong");
+  await studio.locator('.qty [data-step="100"]').click();
+  check(await studio.locator('#detail-form input[name="qty"]').inputValue() === "1100", "Bag Studio: plus button did not add 100 bags");
   await studio.locator("#pincode").fill("123");
   await studio.locator("#check-pincode").click();
   check((await studio.locator("#delivery-status").innerText()).includes("6-digit"), "PIN check: invalid PIN was not rejected");

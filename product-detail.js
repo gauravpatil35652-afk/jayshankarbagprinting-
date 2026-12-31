@@ -18,6 +18,10 @@ $("related").innerHTML=SITE.visible.filter(p=>p.id!==id).map(p=>'<a href="produc
 const sizes=$("size-preset");
 if(item.sizes.length)sizes.replaceChildren(sizes.options[0],...item.sizes.map(s=>new Option(s.size.replace("x"," x "))),new Option("Custom size"));
 }
+// size buttons under the rate
+const drawChips=()=>{$("size-chips").innerHTML=[...$("size-preset").options].filter(o=>/\d/.test(o.value)).map(o=>'<button type="button" data-size="'+SITE.esc(o.value)+'">'+SITE.esc(o.value.replace("x","×"))+'</button>').join("");};
+const markNav=()=>document.querySelectorAll("#nav [data-type]").forEach(a=>a.dataset.type===id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+document.querySelector('#nav a[href="products.html"]').removeAttribute("aria-current");
 drawNames();
 
 const COLOURS={};const fillColours=()=>{for(const k in COLOURS)delete COLOURS[k];SITE.colours.forEach(c=>{COLOURS[c.name]=c.hex;});};fillColours();
@@ -73,6 +77,9 @@ function drawRate(){
  const all=item.sizes.map(r=>r.bulk),rated=all.length>0;
  $("pd-rate").textContent=rate?"Approx. "+rupees(rate)+" / bag":rated&&!size?"Approx. "+rupees(Math.min(...all))+"–"+Math.max(...all).toFixed(2)+" / bag":"Price on request";
  $("pd-rate-fine").hidden=!rated;
+ const qty=Number(detailForm.elements.qty.value)||0;
+ $("pd-total").textContent=rate&&qty?"Approx. total: ₹"+Math.round(rate*qty).toLocaleString("en-IN"):"";
+ $("size-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",sizeKey(b.dataset.size)===sizeKey(size)));
  $("pd-rate-note").textContent=rated&&!size?"Choose a size to see its rate.":"";
 }
 function drawTable(){
@@ -96,6 +103,14 @@ $("size-preset").addEventListener("change",e=>{
  drawRate();
 });
 detailForm.elements.size.addEventListener("input",drawRate);
+detailForm.elements.qty.addEventListener("input",drawRate);
+$("size-chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){detailForm.elements.size.value=b.dataset.size;drawRate();}});
+detailForm.addEventListener("click",e=>{
+ const b=e.target.closest("[data-step]");if(!b)return;
+ e.preventDefault();
+ const q=detailForm.elements.qty,now=Math.max(0,Number(q.value)||0),step=Number(b.dataset.step);
+ q.value=Math.max(100,(step>0?Math.floor(now/100):Math.ceil(now/100))*100+step);drawRate();
+});
 if(/^\d{1,2}x\d{1,2}$/.test(params.get("size")||"")){ // size chosen on a shop card
  const size=params.get("size").replace("x"," x "),preset=$("size-preset");
  detailForm.elements.size.value=size;
@@ -108,7 +123,7 @@ SITE.onChange(()=>{
  if(started&&(!now||now.shape!==item.shape||(asked!==id&&SITE.product(asked)))){location.reload();return;}
  item=now||item;
  if(started){fillColours();if(!COLOURS[colour])colour=SITE.colours[0].name;drawNames();drawSwatches();drawStage();}
- started=true;drawTable();drawRate();
+ started=true;drawChips();markNav();drawTable();drawRate();
 });
 
 
@@ -119,7 +134,7 @@ detailForm.addEventListener("submit",e=>{
  e.preventDefault();
  const d=new FormData(detailForm),cart=readCart();
  cart.push({id,colour,size:d.get("size").trim(),qty:Math.max(1,Math.floor(Number(d.get("qty")))||1),frontText:$("brand-text").value.trim(),backText:$("back-brand-text").value.trim(),logoUploaded:!!logoData,thumb:window.bagThumb?.(),printInk:window.bagDesign?.()?.ink||$("print-ink")?.value||"auto",printFont:$("print-font")?.value||"Arial",logoSize:Number($("logo-size")?.value)||100,notes:[window.bagDesignNote?.(),d.get("notes").trim()].filter(Boolean).join(" | "),...(rateFor(d.get("size"))?{rate:rateFor(d.get("size"))}:{})});
- try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Enquire on WhatsApp.";return;}
+ try{localStorage.setItem("jsbp-cart",JSON.stringify(cart));}catch(err){$("detail-status").textContent="Could not save the cart. Please use Ask on WhatsApp.";return;}
  count(cart.length);
  $("detail-status").innerHTML='Added to cart. <a href="cart.html">View cart</a>';
 });

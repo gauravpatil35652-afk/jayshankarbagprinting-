@@ -33,7 +33,7 @@ const SITE_DEFAULTS = {
     instagram: "", facebook: "", google: "", indiamart: "", flipkart: "", amazon: ""
   },
   slides: [
-    { title: "Make your brand stand out on every bag.", button: "Shop bags", link: "products.html", design: "jayshankar" },
+    { title: "Your shop name on every bag", button: "Shop bags", link: "products.html", design: "jayshankar" },
     { title: "D-Cut bags in 7 sizes", button: "See catalogue", link: "catalogue.html", design: "suvidha" },
     { title: "Bags for weddings and special events", button: "Shop bags", link: "products.html?biz=events", design: "wedding" }
   ],
@@ -116,7 +116,7 @@ const SITE = window.SITE = (function () {
     slides: (box, list) => {
       const dots = make("div", { className: "dots" }, ...list.map((s, i) => { const b = make("button", { type: "button" }); b.setAttribute("aria-label", "Banner " + (i + 1)); return b; }));
       dots.hidden = list.length < 2;
-      box.replaceChildren(...list.map((s, i) => make("div", { className: "slide", hidden: i > 0 }, make("div", {}, make(i ? "h2" : "h1", { textContent: s.title }), make("a", { className: "btn", href: s.link, textContent: s.button })), spin(s.design, s.title))), dots);
+      box.replaceChildren(...list.map((s, i) => make("div", { className: "slide", hidden: i > 0 }, make("div", {}, make(i ? "h2" : "h1", { textContent: s.title }), ...(i ? [] : [make("p", { textContent: "Printed non-woven bags for shops and events." })]), make("a", { className: "btn", href: s.link, textContent: s.button }), ...(i ? [] : [make("a", { className: "btn ghost", href: "product.html?id=d-cut#customizer", textContent: "Design your bag" })])), spin(s.design, s.title))), dots);
     },
     work: (box, list) => box.replaceChildren(...list.map(w => make("figure", {}, make("img", { src: site.photo(w.photo), loading: "lazy", decoding: "async", alt: "Printed bag: " + w.caption }), make("figcaption", { textContent: w.caption })))),
     styles: (box, list) => box.replaceChildren(...list.map(s => make("figure", {}, spin(s.design, s.caption), make("figcaption", { textContent: s.caption }), make("a", { className: "card-link", target: "_blank", rel: "noopener", textContent: "Ask for rate",
@@ -136,8 +136,14 @@ const SITE = window.SITE = (function () {
     }
     if (site.saved.products) {
       const top = document.querySelector(".shop-categories .wrap"), types = document.querySelector("#types .menu-grid"), sizes = document.querySelector("#sizes .menu-grid"), bags = document.querySelector('#quote select[name="bag"]'), table = document.querySelector("#marathi-rates");
+      const navTypes = [...document.querySelectorAll("#nav [data-type]")];
+      if (navTypes.length) {
+        const open = navTypes.find(a => a.hasAttribute("aria-current"))?.dataset.type;
+        navTypes[0].before(...site.visible.map(p => { const a = make("a", { href: "products.html?type=" + p.id, textContent: p.name }); a.dataset.type = p.id; if (p.id === open) a.setAttribute("aria-current", "page"); return a; }));
+        navTypes.forEach(a => a.remove());
+      }
       if (top) top.replaceChildren(top.firstElementChild, ...site.visible.map(p => make("a", { href: "products.html?type=" + p.id, textContent: p.name })));
-      if (types) types.replaceChildren(...site.visible.map(p => tile("products.html?type=" + p.id, shapeImage(p), p.name)));
+      if (types) types.replaceChildren(...site.visible.map((p, i) => tile("products.html?type=" + p.id, shapeImage(p, ["Red", "Green", "Orange", "Yellow", "Milky White", "Purple"][i % 6]), p.name)));
       if (sizes) sizes.replaceChildren(...site.visible.flatMap(p => site.shopSizes(p).map((s, i) => { const colour = site.colours[(i + 3) % site.colours.length].name; return tile("product.html?id=" + p.id + "&colour=" + encodeURIComponent(colour) + "&size=" + s.size, shapeImage(p, colour), site.niceSize(s.size), site.money(s.bulk) + " / bag"); })));
       if (bags) bags.replaceChildren(...site.visible.map(p => make("option", { textContent: p.name })), bags.lastElementChild);
       if (table) table.replaceChildren(table.rows[0], ...site.shopSizes(site.product("d-cut")).map(s => make("tr", {}, make("td", { textContent: s.size.replace("x", " × ") + " इंच" }), make("td", { textContent: "₹" + s.bulk.toFixed(2) }))));

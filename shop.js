@@ -28,7 +28,7 @@ if (list) {
   const checkout = document.getElementById("checkout");
   const draw = () => {
     const cart = getCart();
-    checkout.hidden = !cart.length;
+    checkout.hidden = document.getElementById("cart-sum").hidden = !cart.length;
     if (!cart.length) {
       list.innerHTML = '<div class="empty-cart"><h2>Your cart is empty.</h2><p><a class="btn" href="products.html">Browse bags</a></p></div>';
       return;
@@ -37,11 +37,18 @@ if (list) {
     list.innerHTML = cart.map((i, n) => {
       const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
-      return `<div class="row"><img data-bag="${p.shape}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+      return `<div class="row"><img data-bag="${p.shape}" data-colour="${SITE.esc(i.colour)}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
         <div><strong>${SITE.esc(p.name)}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
-    }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high))}</p>`;
+    }).join("");
+    document.getElementById("sum-total").textContent = unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high));
+    document.getElementById("sum-lines").replaceChildren(...cart.map(i => {
+      const line = document.createElement("div"), name = document.createElement("dt"), amount = document.createElement("dd");
+      name.textContent = product(i.id).name;
+      amount.textContent = "× " + Number(i.qty).toLocaleString("en-IN");
+      line.append(name, amount); return line;
+    }));
     list.querySelectorAll(".row strong + br + span").forEach((s, n) => s.textContent = cart[n].colour + ", size " + cart[n].size);
     list.querySelectorAll(".cart-print").forEach((s, n) => {
       const item = cart[n], details = [];
@@ -73,7 +80,7 @@ if (list) {
   });
   checkout.addEventListener("submit", async e => {
     e.preventDefault();
-    const submit = checkout.querySelector('button[type="submit"],button:not([type])');
+    const submit = document.getElementById("place-order");
     if (submit) { submit.disabled = true; submit.textContent = "Preparing order…"; }
     try {
       const d = new FormData(checkout);
