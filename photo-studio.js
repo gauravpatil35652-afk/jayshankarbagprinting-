@@ -3,10 +3,10 @@
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {LOOKS,makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=11";
+import {LOOKS,makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=12";
 await fontsReady;
 
-const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
+const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
 const DEFAULTS={"d-cut":"Red","u-cut":"Green","loop-handle":"Blue",loop:"Blue",box:"Brown","side-gusset":"Milky White",drawstring:"Purple"};
 const cache=new Map();let studio;
 function openStudio(){
@@ -28,7 +28,7 @@ function photo(type,colour){
  const key=type+colour;if(cache.has(key))return cache.get(key);
  const {renderer,scene,camera,shadow,holder}=openStudio();
  disposeBag(holder);holder.rotation.y=-.5;
- const bag=makeBag(THREE,type,COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
+ const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
  holder.add(bag);
  shadow.position.y=new THREE.Box3().setFromObject(holder).min.y+.02;
  renderer.render(scene,camera);
@@ -65,7 +65,7 @@ async function spin(img){
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt+". 3D bag, drag to rotate.");
  host.classList.add("spin-host");host.append(canvas);img.style.opacity=0;
  const s={canvas,ctx:canvas.getContext("2d"),angle:-.5,visible:false,dirty:true,drawn:false,hold:0,x:null,key:[img.dataset.bag,img.dataset.colour,file||img.dataset.look||"",print.res].join("|"),
-  build:()=>makeBag(THREE,img.dataset.bag,style?.colour||COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White,print)};
+  build:()=>makeBag(THREE,img.dataset.bag,style?.colour||SITE.hex(img.dataset.colour)||COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White,print)};
  let moved=0;
  canvas.addEventListener("pointerdown",e=>{s.x=e.clientX;moved=0;});
  canvas.addEventListener("pointermove",e=>{

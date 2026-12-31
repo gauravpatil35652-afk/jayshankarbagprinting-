@@ -1,45 +1,5 @@
-// PRODUCTS. price = approximate market range [low, high] in rupees per bag, or null.
-// Change these to your own rates, e.g. price: [4.5, 4.5]
-const PRODUCTS = [
-  {
-    "id": "d-cut",
-    "name": "D-Cut Bags",
-    "desc": "Flat bags with a punched handle. Common for garment, medical and gift shops.",
-    "price": null
-  },
-  {
-    "id": "u-cut",
-    "name": "U-Cut Bags",
-    "desc": "Vest-style bags. Handy for grocery, vegetable and sweet shops.",
-    "price": null
-  },
-  {
-    "id": "loop-handle",
-    "name": "Loop Handle Bags",
-    "desc": "Stitched or sealed handles for showrooms, events and promotions.",
-    "price": null
-  },
-  {
-    "id": "box",
-    "name": "Box Bags",
-    "desc": "Gusseted bags that stand upright. Good for boutiques, sweets and return gifts.",
-    "price": null
-  },
-  {
-    "id": "side-gusset",
-    "name": "Side Gusset Bags",
-    "desc": "Folded sides give extra room for bulky items.",
-    "price": null
-  },
-  {
-    "id": "drawstring",
-    "name": "Drawstring Bags",
-    "desc": "Pull-cord closing. Useful for kits, shoes and gifts.",
-    "price": null
-  }
-];
-const COLOURS = ["White","Milky White","Brown","Custom Colour"];
-const PRINT_COLOURS = ["Single Colour","2 Colour","Multi Colour"];
+// Bags and rates are changed in the admin page (Products). The built-in copy is in content.js.
+const PRODUCTS = SITE.visible;
 
 const KEY = "jsbp-cart";
 let memory = [];
@@ -62,44 +22,6 @@ const product = id => PRODUCTS.find(p => p.id === id);
 const money = n => n % 1 ? n.toFixed(2) : n.toLocaleString("en-IN");
 const range = (a, b) => "\u20B9" + money(a) + (a === b ? "" : "\u2013" + money(b));
 const priceText = p => p.price ? "Approx. " + range(...p.price) + " / bag" : "Price on request";
-const options = list => list.map(c => `<option>${c}</option>`).join("");
-
-function card(p) {
-  return `<article class="card" data-id="${p.id}">
-    <img data-bag="${p.id}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${p.name} bag">
-    <h3>${p.name}</h3><p>${p.desc}</p><p class="price">${priceText(p)}</p><a class="details-link" href="product.html?id=${p.id}">View product details →</a>
-    <form class="add">
-      <label>Colour<select name="colour">${options(p.id === "d-cut" ? COLOURS : ["White","Black","Brown","Red","Blue","Green","Custom Colour"])}</select></label>
-      <label>Size (inch)<input name="size" placeholder="e.g. 12x16" required></label>
-      <label>Quantity<input name="qty" type="number" min="1" value="100" required></label>
-      <button class="btn">Add to cart</button>
-      <p class="added" role="status"></p>
-    </form></article>`;
-}
-
-const shop = document.getElementById("shop");
-if (shop) {
-  const search = document.getElementById("search");
-  shop.innerHTML = PRODUCTS.map(card).join("");
-  if (search) search.addEventListener("input", () => {
-    const q = search.value.trim().toLowerCase();
-    let shown = 0;
-    shop.querySelectorAll(".card").forEach(el => {
-      const p = product(el.dataset.id);
-      el.hidden = !(p.name + " " + p.desc).toLowerCase().includes(q);
-      if (!el.hidden) shown++;
-    });
-    document.getElementById("none").hidden = shown > 0;
-  });
-  shop.addEventListener("submit", e => {
-    e.preventDefault();
-    const f = e.target, id = f.closest(".card").dataset.id;
-    const cart = getCart();
-    cart.push({ id, colour: f.elements.colour.value, size: f.elements.size.value.trim(), qty: Number(f.elements.qty.value) });
-    setCart(cart);
-    f.querySelector(".added").innerHTML = 'Added. <a href="cart.html">View cart</a>';
-  });
-}
 
 const list = document.getElementById("cart");
 if (list) {
@@ -115,8 +37,8 @@ if (list) {
     list.innerHTML = cart.map((i, n) => {
       const p = i.rate ? { ...product(i.id), price: [i.rate, i.rate] } : product(i.id);
       if (!p.price) unpriced = true; else { low += p.price[0] * i.qty; high += p.price[1] * i.qty; }
-      return `<div class="row"><img data-bag="${p.id}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-        <div><strong>${p.name}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
+      return `<div class="row"><img data-bag="${p.shape}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+        <div><strong>${SITE.esc(p.name)}</strong><br><span></span><br><small class="cart-print"></small><br>${priceText(p)}</div>
         <label>Qty<input type="number" min="1" value="${Number(i.qty)}" data-n="${n}"></label>
         <button type="button" class="btn ghost" data-remove="${n}">Remove</button></div>`;
     }).join("") + `<p class="price">${unpriced ? "Total: we will confirm on WhatsApp" : "Approx. total: " + range(Math.round(low), Math.round(high))}</p>`;
@@ -235,7 +157,7 @@ if (list) {
       if (submit) { submit.disabled = false; submit.textContent = "Place order on WhatsApp"; }
     }
   });
-  draw();
+  SITE.onChange(draw);
   const api = (window.JSBP_CONFIG || {}).apiBase;
   if (api && getCart().length) fetch(api.replace(/\/$/, "") + "/api/health").catch(() => {});
 }

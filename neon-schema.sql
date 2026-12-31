@@ -35,3 +35,18 @@ create table if not exists public.customers (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- What the owner changes in admin.html (Products and Website tabs): products, colours, shop, slides, work, styles, faq, texts
+create table if not exists public.site_content (
+  key text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+-- Photos uploaded in admin.html
+create table if not exists public.photos (
+  id uuid primary key default gen_random_uuid(),
+  type text not null,
+  data bytea not null,
+  created_at timestamptz not null default now()
+);

@@ -1,33 +1,35 @@
-// Shop listing: cards, filters and sorting. Uses PRODUCTS, COLOURS, getCart, setCart from shop.js
-const BUSINESSES = { textile: "Cloth & garment", sweets: "Sweets & bakery", grocery: "Grocery", medical: "Medical", food: "Hotel & restaurant", events: "Wedding & events" };
-const USES = { "d-cut": ["textile","medical","events","sweets"], "u-cut": ["grocery","sweets","food"], "loop-handle": ["textile","events"], "box": ["sweets","events","food"], "side-gusset": ["grocery","food","textile"], "drawstring": ["events","textile"] };
-// D-Cut rate per size (same as the catalogue)
-const DCUT = [["8x10",3],["9x12",3.25],["10x14",3.5],["12x16",4.6],["12x18",4.8],["14x19",6.3],["16x21",8.9]];
-
+// Shop listing: cards, filters and sorting. Uses PRODUCTS, getCart, setCart from shop.js and SITE from content.js
+const BUSINESSES = SITE_BUSINESSES;
+// one card for every size with a rate; a bag without rates gets one "Ask for rate" card
 const ITEMS = [];
-PRODUCTS.forEach(p => {
-  if (p.id === "d-cut") DCUT.forEach(([size, rate]) => ITEMS.push({ ...p, size, price: [rate, rate], rate }));
-  else ITEMS.push({ ...p, size: "" });
-});
+function fillItems() {
+  ITEMS.length = 0;
+  PRODUCTS.forEach(p => {
+    const sizes = SITE.shopSizes(p);
+    sizes.forEach(s => ITEMS.push({ ...p, size: s.size, price: [s.bulk, s.bulk], rate: s.bulk }));
+    if (!sizes.length) ITEMS.push({ ...p, size: "", price: null });
+  });
+}
 
 function bagPreview(type, colour, size) {
-  return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+colour+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="'+colour+' non-woven '+type+' bag, size '+(size||"custom")+'">';
+  return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+SITE.esc(colour)+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="'+SITE.esc(colour)+' non-woven '+type+' bag, size '+(size||"custom")+'">';
 }
 const SHELF = ["Red","Blue","Green","Black","Orange","Purple","Brown","Pink","Yellow","Milky White","White"];
+const shelf = () => { const names = SITE.colours.map(c => c.name), first = SHELF.filter(c => names.includes(c)); return first.length ? first : names; };
 function itemCard(item, chosen) {
   const i = ITEMS.indexOf(item);
-  const shade = typeof chosen === "string" ? chosen : SHELF[i % SHELF.length];
+  const shade = typeof chosen === "string" ? chosen : shelf()[i % shelf().length];
   const defaultSize = item.size || "12x16";
-  const sizeText = item.size ? item.size.replace("x"," × ")+" inch" : "Any size";
+  const sizeText = item.size ? SITE.niceSize(item.size) : "Any size";
   const link = `product.html?id=${item.id}&colour=${encodeURIComponent(shade)}` + (item.size ? "&size=" + item.size : "");
   // little text on the card; colour and quantity open only when asked for
   return `<article class="item bag-item-card" data-id="${item.id}">
-    <a class="pic bag-pic" href="${link}" data-size="${defaultSize}">${bagPreview(item.id,shade,defaultSize)}</a>
-    <h3><a href="${link}">${item.name}</a></h3>
+    <a class="pic bag-pic" href="${link}" data-size="${defaultSize}">${bagPreview(item.shape,shade,defaultSize)}</a>
+    <h3><a href="${link}">${SITE.esc(item.name)}</a></h3>
     <p class="dim">${sizeText}</p>
     <p class="price">${item.price ? "₹" + (item.price[0] % 1 ? item.price[0].toFixed(2) : item.price[0]) + " / bag" : "Ask for rate"}</p>
     <details class="buy"><summary>Add to cart</summary><form data-i="${i}">${item.size ? "" : '<label>Size (inch)<input name="size" value="12x16" placeholder="e.g. 12x16" required></label>'}
-      <label>Colour<select name="colour">${options(["Milky White","White","Brown","Black","Red","Maroon","Blue","Green","Yellow","Pink","Orange","Purple","Custom Colour"]).replace("<option>"+shade+"</option>","<option selected>"+shade+"</option>")}</select></label>
+      <label>Colour<select name="colour">${[...SITE.colours.map(c => c.name), "Custom Colour"].map(c => `<option${c === shade ? " selected" : ""}>${SITE.esc(c)}</option>`).join("")}</select></label>
       <label>Quantity<input name="qty" type="number" min="1" value="1000" required></label>
       <button class="btn">Add</button>
       <p class="added" role="status"></p>
@@ -40,14 +42,14 @@ document.addEventListener("change", e => {
   const size=item.size || f.elements.size.value.trim() || "12x16";
   const colour=f.elements.colour.value;
   const pic=card.querySelector(".bag-pic");
-  pic.innerHTML=bagPreview(item.id,colour,size);
+  pic.innerHTML=bagPreview(item.shape,colour,size);
   pic.dataset.size=size;
 });
 document.addEventListener("input", e => {
   if(!e.target.matches(".bag-item-card input[name=size]"))return;
   const card=e.target.closest(".bag-item-card"), f=e.target.form, item=ITEMS[Number(f.dataset.i)];
   const size=e.target.value.trim() || "12x16";
-  card.querySelector(".bag-pic").innerHTML=bagPreview(item.id,f.elements.colour.value,size);
+  card.querySelector(".bag-pic").innerHTML=bagPreview(item.shape,f.elements.colour.value,size);
 });
 
 document.addEventListener("submit", e => {
@@ -61,25 +63,32 @@ document.addEventListener("submit", e => {
 });
 
 // home page rows
-const dcutRow = document.getElementById("row-dcut");
-if (dcutRow) dcutRow.innerHTML = ITEMS.filter(i => i.id === "d-cut").map(itemCard).join("");
-const cheapRow = document.getElementById("row-cheap");
-if (cheapRow) cheapRow.innerHTML = ITEMS.filter(i => i.id !== "d-cut").map(itemCard).join("");
+SITE.onChange(() => {
+  fillItems();
+  for (const [id, own] of [["row-dcut", true], ["row-cheap", false]]) {
+    const row = document.getElementById(id);
+    if (!row) continue;
+    const cards = ITEMS.filter(i => (i.id === "d-cut") === own);
+    row.innerHTML = cards.map(i => itemCard(i)).join("");
+    row.closest("section").hidden = !cards.length;
+  }
+});
 
 // home page banner
-const slides = document.querySelectorAll(".slide");
-if (slides.length) {
-  const dots = document.querySelectorAll(".dots button");
-  let now = 0;
+if (document.querySelector(".slide")) {
+  let now = 0, slides, dots;
   const show = n => {
     now = n;
     slides.forEach((s, i) => s.hidden = i !== n);
     dots.forEach((d, i) => d.setAttribute("aria-pressed", i === n));
   };
-  dots.forEach((d, i) => d.addEventListener("click", () => { show(i); clearInterval(timer); }));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const timer = still ? 0 : setInterval(() => show((now + 1) % slides.length), 5000);
-  show(0);
+  SITE.onChange(() => {
+    slides = document.querySelectorAll(".slide"); dots = document.querySelectorAll(".dots button");
+    dots.forEach((d, i) => d.addEventListener("click", () => { show(i); clearInterval(timer); }));
+    show(0);
+  });
 }
 
 // shop page filters
@@ -87,9 +96,13 @@ const store = document.getElementById("store");
 if (store) {
   const filters = document.getElementById("filters");
   const box = (name, value, label) => `<label class="check"><input type="checkbox" name="${name}" value="${value}"><span>${label}</span></label>`;
-  document.getElementById("f-type").innerHTML = PRODUCTS.map(p => box("type", p.id, p.name)).join("");
+  const sizeList = () => [...new Set(ITEMS.map(i => i.size).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b) || parseFloat(a.split("x")[1]) - parseFloat(b.split("x")[1]));
+  const fillFilters = () => {
+    document.getElementById("f-type").innerHTML = PRODUCTS.map(p => box("type", p.id, SITE.esc(p.name))).join("");
+    document.getElementById("f-size").innerHTML = sizeList().map(s => box("size", s, SITE.niceSize(s))).join("");
+  };
+  fillFilters();
   document.getElementById("f-biz").innerHTML = Object.entries(BUSINESSES).map(([k, v]) => box("biz", k, v)).join("");
-  document.getElementById("f-size").innerHTML = DCUT.map(([s]) => box("size", s, s.replace("x", " × ") + " inch")).join("");
   const params = new URLSearchParams(location.search);
   const search = document.getElementById("shop-search");
   if (params.get("q")) search.value = params.get("q");
@@ -99,12 +112,13 @@ if (store) {
   const TYPE_WORDS = { "loop-handle": "लूप हँडल हैंडल", box: "बॉक्स", "side-gusset": "गसेट", drawstring: "दोरी डोरी" };
   // every bag comes in every colour, so a colour word paints the results instead of hiding bags
   const COLOUR_WORDS = { Red: "red lal लाल", Maroon: "maroon मरून मरुन", Blue: "blue nila neela निळा निळी निळे नीला नीली", Green: "green hirva hara हिरवा हिरवी हिरवे हरा हरी", Black: "black kala kali काळा काळी काळे काला काली", White: "white pandhra safed पांढरा पांढरी पांढरे सफेद सफ़ेद", Yellow: "yellow pivla pila पिवळा पिवळी पिवळे पीला पीली", Orange: "orange narangi केशरी नारंगी", Purple: "purple jambhla जांभळा जांभळी जांभळे बैंगनी", Pink: "pink gulabi गुलाबी", Brown: "brown तपकिरी भूरा भूरी" };
-  const colourOf = w => Object.keys(COLOUR_WORDS).find(c => COLOUR_WORDS[c].split(" ").includes(w));
-  const textOf = i => plain([i.name, i.desc, i.size, TYPE_WORDS[i.id] || "", "bag bags inch non woven printed पिशवी पिशव्या बॅग बैग थैली इंच", ...USES[i.id].map(b => WORDS_FOR[b])].join(" "));
-  ["type", "biz"].forEach(name => {
+  const colourOf = w => SITE.colours.map(c => c.name).find(c => c.toLowerCase() === w || COLOUR_WORDS[c]?.split(" ").includes(w));
+  const textOf = i => plain([i.name, i.desc, i.size, TYPE_WORDS[i.id] || "", "bag bags inch non woven printed पिशवी पिशव्या बॅग बैग थैली इंच", i.mr?.name || "", ...i.biz.map(b => WORDS_FOR[b])].join(" "));
+  const tickFromLink = () => ["type", "biz"].forEach(name => {
     const el = filters.querySelector(`[name="${name}"][value="${CSS.escape(params.get(name) || "")}"]`);
     if (el) el.checked = true;
   });
+  tickFromLink();
   // A category or a search goes straight to the bags: the banner makes way and the title says what is shown
   const main = document.querySelector("main"), title = document.getElementById("shop-title"), help = document.getElementById("search-help"), pin = document.getElementById("shop-pin"), go = document.getElementById("shop-go");
   const focusBags = () => { if (!main.classList.contains("focused")) { main.classList.add("focused"); scrollTo({ top: 0, behavior: "instant" }); } };
@@ -134,7 +148,7 @@ if (store) {
     const q = sideHelp(words).filter(w => !colourOf(w)), max = Number(d.get("max")), sort = d.get("sort");
     const list = ITEMS.filter(i =>
       (!type.length || type.includes(i.id)) &&
-      (!biz.length || biz.some(b => USES[i.id].includes(b))) &&
+      (!biz.length || biz.some(b => i.biz.includes(b))) &&
       (!size.length || size.includes(i.size)) &&
       (!max || (i.price && i.price[0] <= max)) &&
       (!q.length || q.every(w => textOf(i).includes(w))));
@@ -142,7 +156,7 @@ if (store) {
     if (sort === "low") list.sort((a, b) => low(a) - low(b));
     if (sort === "high") list.sort((a, b) => (b.price ? b.price[0] : -1) - (a.price ? a.price[0] : -1));
     store.innerHTML = list.map(i => itemCard(i, shade)).join("");
-    title.textContent = biz.length === 1 && !type.length ? BUSINESSES[biz[0]] : type.length === 1 && !biz.length ? PRODUCTS.find(p => p.id === type[0]).name : "Shop all bags";
+    title.textContent = biz.length === 1 && !type.length ? BUSINESSES[biz[0]] : type.length === 1 && !biz.length ? product(type[0]).name : "Shop all bags";
     const now = biz.length || type.length > 1 ? "" : type[0] || "all";
     document.querySelectorAll(".shop-categories a").forEach(l => l.search === "?type=" + now ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
     document.getElementById("found").textContent = list.length;
@@ -157,5 +171,6 @@ if (store) {
   toggle.addEventListener("click", () => openFilters(!side.classList.contains("open")));
   filters.addEventListener("submit", e => { e.preventDefault(); openFilters(false); });
   filters.addEventListener("reset", () => setTimeout(draw));
-  draw();
+  let first = true;
+  SITE.onChange(() => { if (!first) { fillFilters(); tickFromLink(); } first = false; draw(); });
 }

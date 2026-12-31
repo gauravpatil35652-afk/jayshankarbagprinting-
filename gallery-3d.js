@@ -1,15 +1,16 @@
 // Rotatable 3D card for every bag style. One WebGL renderer is shared, so phones do not run out of contexts.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {BAG_TYPES,LOOKS,makeBag,addLights,fontsReady} from "./bag-models.js?v=11";
+import {BAG_TYPES,LOOKS,makeBag,addLights,fontsReady} from "./bag-models.js?v=12";
 await fontsReady;
 
 const grid=document.getElementById("gallery3d");
+const dcutRange=()=>{const s=SITE.shopSizes(SITE.product("d-cut"));return s.length?{size:s[0].size.replace("x"," × ")+" to "+SITE.niceSize(s.at(-1).size),price:"From "+SITE.money(Math.min(...s.map(r=>r.bulk)))+" / bag"}:{};};
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const art=new Image();
 const sample=new Promise(done=>{art.onload=()=>done(art);art.onerror=()=>done(null);art.src="design-suvidha-front.jpg";});
 
 sample.then(image=>{
- const items=BAG_TYPES.map(t=>({...t,...(t.id==="d-cut"?{size:"8 × 10 to 16 × 21 inch",price:"From ₹3 / bag"}:{}),print:{shop:true,res:768}}));
+ const items=BAG_TYPES.map(t=>({...t,...(t.id==="d-cut"?dcutRange():{}),print:{shop:true,res:768}}));
  for(const [look,l] of Object.entries(LOOKS))items.push({id:l.bag,name:l.name,colour:l.colour,print:{look,res:768}});
  if(image)items.unshift({id:"d-cut-w",name:"Our work: Suvidha Restaurant",colour:"#f7f6f2",print:{art:image,both:true,res:768}});
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});

@@ -16,6 +16,13 @@
   if(!response.ok)throw new Error(result.error||"Request failed");
   return result;
  }
+ // shared with admin-site.js (Products and Website tabs)
+ const site=window.JSBP_ADMIN={api,esc,bags:()=>SITE_DEFAULTS.products,shop:()=>SITE_DEFAULTS.shop,bagsChanged:()=>{
+  const s=$("new-order").elements.product_id,now=s.value;s.innerHTML=bagOptions(now);
+ }};
+ const bagOptions=(now,name)=>{const bags=site.bags();return (now&&!bags.some(p=>p.id===now)?'<option value="'+esc(now)+'" selected>'+esc(name||now)+'</option>':"")+bags.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===now?" selected":"")+'>'+esc(p.name)+'</option>').join("");};
+ const siteRate=(id,size)=>Number(site.bags().find(p=>p.id===id)?.sizes.find(s=>s.size===SITE.sizeKey(size))?.bulk)||null;
+ const loadSite=async()=>{await site.loadSite?.();site.bagsChanged();};
  const TITLE=document.title;
  // Looks for new orders while the page is open. It only shows a notice, so typing is never interrupted.
  async function lookForNew(){
@@ -55,8 +62,44 @@
  function drawOrders(){
   const q=$("find").value.trim().toLowerCase(),only=$("only").value,digits=q.replace(/\D/g,"");
   const shown=orders.filter(o=>(!only||o.status===only)&&(!q||(o.order_number+" "+o.customer_name).toLowerCase().includes(q)||(digits.length>3&&String(o.customer_mobile).replace(/\D/g,"").includes(digits))));
-  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p></div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+'</li>').join("")+'</ul><div class="status-row"><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">Print bill</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
+  list.innerHTML=shown.length?shown.map(o=>{return '<article class="order-card" data-id="'+esc(o.id)+'"><div class="order-meta"><div><h3>'+esc(o.order_number)+'</h3><strong>'+esc(o.customer_name)+'</strong><p><a class="call" href="tel:'+esc(String(o.customer_mobile).replace(/[^0-9+]/g,""))+'">'+esc(o.customer_mobile)+'</a></p></div><div><span class="badge" data-s="'+esc(o.status)+'">'+esc(o.status)+'</span><p>'+esc(day(o))+'</p><p><b>'+totalText(o,costOf(o))+'</b></p></div></div><p><b>Delivery:</b> '+esc(o.delivery_address)+'</p>'+(o.print_text?'<p><b>Print text:</b> '+esc(o.print_text)+'</p>':"")+'<ul class="order-items">'+o.items.map(i=>'<li>'+itemLine(i)+'</li>').join("")+'</ul><div class="status-row"><label>Update status<select data-status>'+states.map(s=>'<option '+(s===o.status?'selected':'')+'>'+s+'</option>').join("")+'</select></label><button class="btn'+(o.status==="Pending"?' ghost':'')+'" data-save type="button">Save status</button>'+(o.status==="Pending"?'<button class="btn" data-save="Confirmed" type="button">Confirm order</button>':'')+'<button class="btn ghost" data-print type="button">Print bill</button><a class="btn ghost" href="'+esc(statusLink(o))+'" target="_blank" rel="noopener">Send status</a><button class="btn ghost" data-edit type="button">Edit order</button><button class="btn danger-btn" data-delete type="button">Delete order</button></div><p class="admin-feedback" role="status"></p></article>';}).join(""):"<p>"+(orders.length?(only==="Pending"&&!q?"No pending orders. All orders are confirmed.":"No orders match your search."):"No orders yet.")+"</p>";
  }
+ // ---- change or delete an order
+ const editRow=(i,n)=>'<fieldset class="edit-item" data-was="'+n+'"><legend>Bag</legend><div class="fields"><label>Bag type<select name="product_id">'+bagOptions(i.product_id,i.product_name)+'</select></label><label>Size (inch)<input name="size" maxlength="40" value="'+esc(i.size)+'" required></label><label>Colour<input name="colour" maxlength="40" value="'+esc(i.colour)+'" required></label><label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" inputmode="numeric" value="'+esc(i.quantity)+'" required></label><label>Front print<input name="front_text" maxlength="200" value="'+esc(i.front_text||"")+'"></label><label>Back print<input name="back_text" maxlength="200" value="'+esc(i.back_text||"")+'"></label><label class="wide">Notes<input name="notes" maxlength="1000" value="'+esc(i.notes||"")+'"></label></div><button class="link-danger" type="button" data-bag-delete>Delete this bag</button></fieldset>';
+ function editOrder(card){
+  const o=orders.find(x=>x.id===card.dataset.id);
+  card.innerHTML='<form class="order-edit"><h3>Edit '+esc(o.order_number)+'</h3><div class="fields"><label>Customer name<input name="customer_name" minlength="2" maxlength="100" value="'+esc(o.customer_name)+'" required></label><label>Mobile number<input name="customer_mobile" type="tel" maxlength="20" value="'+esc(o.customer_mobile)+'" required></label><label class="wide">Address<input name="delivery_address" minlength="5" maxlength="1000" value="'+esc(o.delivery_address)+'" required></label><label class="wide">Text to print<input name="print_text" maxlength="1000" value="'+esc(o.print_text)+'"></label></div><div class="edit-items">'+o.items.map(editRow).join("")+'</div><button class="btn ghost" type="button" data-bag-add>+ Add a bag</button><div class="status-row"><button class="btn">Save order</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div><p class="admin-note">Change rates and payments in Order cost.</p><p class="admin-feedback" role="status"></p></form>';
+  card.querySelector("input").focus({preventScroll:true});card.scrollIntoView({block:"start"});
+ }
+ list.addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,card=f.closest(".order-card"),o=orders.find(x=>x.id===card.dataset.id),old=costOf(o),note=f.querySelector(".admin-feedback"),b=f.querySelector(".status-row .btn"),d=new FormData(f);
+  const items=[],rates=[];
+  f.querySelectorAll(".edit-item").forEach(row=>{
+   const v=n=>row.querySelector('[name="'+n+'"]').value.trim(),was=o.items[row.dataset.was],type=row.querySelector("select");
+   const item={...was,product_id:type.value,product_name:type.selectedOptions[0].text,size:v("size"),colour:v("colour"),quantity:Number(v("quantity")),front_text:v("front_text"),back_text:v("back_text"),notes:v("notes")};
+   // another bag or size gets today's website rate; a rate the owner saved stays until it is changed in Order cost
+   if(!was||was.product_id!==item.product_id||SITE.sizeKey(was.size)!==SITE.sizeKey(item.size))item.rate=siteRate(item.product_id,item.size);
+   items.push(item);rates.push(was&&o.cost?old.rates[row.dataset.was]||0:Number(item.rate)||0);
+  });
+  if(!items.length){note.textContent="Keep at least one bag, or delete the order.";return;}
+  b.disabled=true;note.textContent="Saving…";
+  try{await api("/api/admin/orders/"+encodeURIComponent(o.id)+"/details",{method:"PATCH",body:JSON.stringify({customer_name:d.get("customer_name").trim(),customer_mobile:d.get("customer_mobile").trim(),delivery_address:d.get("delivery_address").trim(),print_text:d.get("print_text").trim(),items,rates})});await load();$("summary").textContent=o.order_number+" is saved.";list.querySelector('[data-id="'+o.id+'"]')?.scrollIntoView({block:"center"});}
+  catch(error){note.textContent="Not saved: "+error.message;b.disabled=false;}
+ });
+ list.addEventListener("click",async e=>{
+  const card=e.target.closest(".order-card");if(!card)return;const hit=s=>e.target.closest("["+s+"]");
+  if(hit("data-edit"))editOrder(card);
+  else if(hit("data-cancel"))drawOrders();
+  else if(hit("data-bag-add")){card.querySelector(".edit-items").insertAdjacentHTML("beforeend",editRow({product_id:"d-cut",size:"",colour:"",quantity:""},-1));card.querySelector(".edit-item:last-child select").focus();}
+  else if(hit("data-bag-delete"))e.target.closest(".edit-item").remove();
+  else if(hit("data-delete")){
+   const o=orders.find(x=>x.id===card.dataset.id);
+   if(!confirm("Delete order "+o.order_number+" of "+o.customer_name+" for ever? It cannot be brought back."))return;
+   try{await removeOrder(o);await load();$("summary").textContent=o.order_number+" is deleted.";}
+   catch(error){card.querySelector(".admin-feedback").textContent="Not deleted: "+error.message;}
+  }
+ });
+ const removeOrder=o=>api("/api/admin/orders/"+encodeURIComponent(o.id)+"/remove",{method:"POST",body:JSON.stringify({order_number:o.order_number})});
  // cost = saved figures; before the first save, rates come from the website price the customer saw
  const costOf=o=>({other:0,discount:0,advance:0,expense:0,rates:(o.items||[]).map(i=>Number(i.rate)||0),...(o.cost||{})});
  function sums(o,c){const total=o.items.reduce((t,i,n)=>t+(c.rates[n]||0)*Number(i.quantity),0)+c.other-c.discount;return {total,balance:total-c.advance,profit:total-c.expense};}
@@ -138,7 +181,7 @@
    +(p.reminded_at?'<p><small>Last reminder: '+esc(day({created_at:p.reminded_at}))+'</small></p>':"")
    +'<details'+(openPeople.has(p.key)?" open":"")+'><summary>Details and orders</summary>'
    +(p.orders.length?'<h4>Orders</h4><ul class="person-orders">'+p.orders.map(o=>'<li><b>'+esc(day(o))+'</b> · '+esc(o.order_number)+' · '+esc(o.status)+' · '+totalText(o,costOf(o))+'<ul class="order-items">'+o.items.map(i=>"<li>"+itemLine(i)+"</li>").join("")+'</ul></li>').join("")+'</ul>':"")
-   +'<form class="person-form"><h4>Edit details</h4><div class="fields">'+personFields(p)+'</div><div class="status-row"><button class="btn">Save details</button>'+(p.saved&&!p.orders.length?'<button class="btn ghost" type="button" data-remove>Remove</button>':"")+'</div><p class="admin-feedback" role="status"></p></form></details></article>';
+   +'<form class="person-form"><h4>Edit details</h4><div class="fields">'+personFields(p)+'</div><div class="status-row"><button class="btn">Save details</button>'+'<button class="btn danger-btn" type="button" data-remove>Delete customer</button>'+'</div><p class="admin-feedback" role="status"></p></form></details></article>';
  }
  function drawPeople(){
   const all=allPeople(),shown=shownPeople();
@@ -174,9 +217,11 @@
   }else if(e.target.closest("[data-order]")){
    const f=$("new-order");f.reset();f.elements.customer_name.value=p.name||p.shop;f.elements.customer_mobile.value=p.key.length===12&&p.key.startsWith("91")?p.key.slice(2):p.key;f.elements.delivery_address.value=p.last?.delivery_address||p.town;draftId="";$("new-status").textContent="";$("tab-new").click();scrollTo(0,0);
   }else if(e.target.closest("[data-remove]")){
-   if(!confirm("Remove "+(p.shop||p.name)+" from your customer list?"))return;
-   try{await api("/api/admin/customers/remove",{method:"POST",body:JSON.stringify({mobile:p.key})});customers=customers.filter(c=>c.mobile!==p.key);drawPeople();$("people-note").textContent="Customer removed.";}
-   catch(error){card.querySelector(".admin-feedback").textContent="Not removed: "+error.message;}
+   // a customer comes back while an order has the same number, so the orders go too
+   const mine=orders.filter(o=>waNumber(o.customer_mobile)===p.key),n=mine.length;
+   if(!confirm("Delete "+(p.shop||p.name)+(n?" and "+(n===1?"their 1 order":"all "+n+" of their orders")+" for ever? This cannot be brought back.":" from your customer list?")))return;
+   try{for(const o of mine)await removeOrder(o);if(p.saved)await api("/api/admin/customers/remove",{method:"POST",body:JSON.stringify({mobile:p.key})});await load();$("people-note").textContent="Customer deleted.";}
+   catch(error){card.querySelector(".admin-feedback").textContent="Not deleted: "+error.message;}
   }
  });
  $("todo").addEventListener("click",e=>{if(e.target.closest("[data-quiet]")){group="Quiet";$("people-find").value="";$("people-business").value="";drawPeople();$("tab-people").click();}});
@@ -185,9 +230,9 @@
   saveCsv("jay-shankar-orders.csv",rows);
  }
  function printBill(o){
-  const c=costOf(o),s=sums(o,c),w=window.open("","_blank");if(!w)return false;
+  const c=costOf(o),s=sums(o,c),shop=site.shop(),w=window.open("","_blank");if(!w)return false;
   const line=(k,v)=>'<tr><td colspan="3">'+k+'</td><td>'+money(v)+'</td></tr>';
-  w.document.write('<!doctype html><meta charset="utf-8"><title>Bill '+esc(o.order_number)+'</title><style>body{font:16px system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;color:#17231b}h1{margin:0;color:#8c1d1d}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:10px;border-bottom:1px solid #ccc;text-align:left}td:last-child,th:last-child{text-align:right}.t td{font-weight:700}</style><h1>Jay Shankar Bag Printing</h1><p>Near Sun Pharma School, Bolhegaon, Nagapur, Ahilyanagar, Maharashtra 414111 · 80100 96795</p><p><b>Order:</b> '+esc(o.order_number)+'<br><b>Date:</b> '+esc(day(o))+'<br><b>Customer:</b> '+esc(o.customer_name)+', '+esc(o.customer_mobile)+'<br>'+esc(o.delivery_address)+'</p><table><tr><th>Bag</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr>'+o.items.map((i,n)=>'<tr><td>'+esc(i.product_name)+', '+esc(i.colour)+', '+esc(i.size)+'</td><td>'+esc(i.quantity)+'</td><td>'+(c.rates[n]>0?money(c.rates[n])+'</td><td>'+money(c.rates[n]*Number(i.quantity)):'To be confirmed</td><td>—')+'</td></tr>').join("")+(c.other?line("Printing / delivery",c.other):"")+(c.discount?line("Discount",-c.discount):"")+'<tbody class="t">'+(unrated(o,c)?'<tr><td colspan="3">Total</td><td>To be confirmed</td></tr>'+(c.advance?line("Received",c.advance):""):line("Total",s.total)+line("Received",c.advance)+line("Balance",s.balance))+'</tbody></table><p>Thank you!</p>');
+  w.document.write('<!doctype html><meta charset="utf-8"><title>Bill '+esc(o.order_number)+'</title><style>body{font:16px system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;color:#17231b}h1{margin:0;color:#8c1d1d}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{padding:10px;border-bottom:1px solid #ccc;text-align:left}td:last-child,th:last-child{text-align:right}.t td{font-weight:700}</style><h1>Jay Shankar Bag Printing</h1><p>'+esc(shop.address)+' · '+esc(shop.phone)+(shop.gst?'<br>GST: '+esc(shop.gst):"")+'</p><p><b>Order:</b> '+esc(o.order_number)+'<br><b>Date:</b> '+esc(day(o))+'<br><b>Customer:</b> '+esc(o.customer_name)+', '+esc(o.customer_mobile)+'<br>'+esc(o.delivery_address)+'</p><table><tr><th>Bag</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr>'+o.items.map((i,n)=>'<tr><td>'+esc(i.product_name)+', '+esc(i.colour)+', '+esc(i.size)+'</td><td>'+esc(i.quantity)+'</td><td>'+(c.rates[n]>0?money(c.rates[n])+'</td><td>'+money(c.rates[n]*Number(i.quantity)):'To be confirmed</td><td>—')+'</td></tr>').join("")+(c.other?line("Printing / delivery",c.other):"")+(c.discount?line("Discount",-c.discount):"")+'<tbody class="t">'+(unrated(o,c)?'<tr><td colspan="3">Total</td><td>To be confirmed</td></tr>'+(c.advance?line("Received",c.advance):""):line("Total",s.total)+line("Received",c.advance)+line("Balance",s.balance))+'</tbody></table><p>Thank you!</p>');
   w.document.close();w.focus();w.print();return true;
  }
  function drawCost(){
@@ -213,7 +258,7 @@
   catch(error){feedback.textContent="Save failed: "+error.message;}
   finally{b.disabled=false;}
  });
- const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-people":"people-panel","tab-new":"new-panel"};
+ const TABS={"tab-home":"home-panel","tab-pending":"orders-panel","tab-orders":"orders-panel","tab-cost":"cost-panel","tab-people":"people-panel","tab-new":"new-panel","tab-products":"products-panel","tab-site":"site-panel"};
  for(const id in TABS)$(id).addEventListener("click",()=>{for(const t in TABS){$(t).setAttribute("aria-selected",String(t===id));$(TABS[t]).hidden=TABS[t]!==TABS[id];}
   // both order tabs share one list: Pending only sets the status filter
   if(TABS[id]==="orders-panel"){$("orders-panel").setAttribute("aria-labelledby",id);$("only").value=id==="tab-pending"?"Pending":"";$("find").value="";drawOrders();}});
@@ -221,7 +266,7 @@
   e.preventDefault();token=String(new FormData(login).get("token")||"").trim();
   if(!base()){showMessage("Render API URL setup pending. Add the deployed onrender.com URL in backend-config.js.");return;}
   showMessage("Checking admin access…");
-  try{await api("/api/admin/orders");login.hidden=true;dashboard.hidden=false;(login.elements.keep.checked?localStorage:sessionStorage).setItem(KEY,token);await load();}
+  try{await api("/api/admin/orders");login.hidden=true;dashboard.hidden=false;(login.elements.keep.checked?localStorage:sessionStorage).setItem(KEY,token);await load();loadSite();}
   catch(error){token="";showMessage(error.message);}
  });
  $("new-alert").querySelector("button").addEventListener("click",async()=>{await load();$("tab-orders").click();});
@@ -248,9 +293,9 @@
   catch(error){feedback.textContent="Update failed: "+error.message;}
   finally{b.disabled=false;}
  });
- document.getElementById("refresh").addEventListener("click",load);
+ document.getElementById("refresh").addEventListener("click",()=>{load();loadSite();});
  document.getElementById("logout").addEventListener("click",()=>{token="";sessionStorage.removeItem(KEY);localStorage.removeItem(KEY);dashboard.hidden=true;login.hidden=false;login.reset();});
  if(!base()){warning.hidden=false;login.hidden=true;}
  const saved=sessionStorage.getItem(KEY)||localStorage.getItem(KEY);
- if(saved&&base()){token=saved;login.hidden=true;dashboard.hidden=false;load();}
+ if(saved&&base()){token=saved;login.hidden=true;dashboard.hidden=false;load();addEventListener("DOMContentLoaded",loadSite);}
 })();

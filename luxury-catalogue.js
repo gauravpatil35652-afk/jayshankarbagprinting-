@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=11";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=12";
 await fontsReady;
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
@@ -53,7 +53,7 @@ $("resetView").addEventListener("click",()=>{$("rotateSlider").value=0;showBack=
 function english(id){const o=$(id).selectedOptions[0];return (o.firstChild.english||o.text).trim();}
 function quote(){
  const msg=["Hello Jay Shankar Bag Printing, I would like a quotation for a custom bag.","Bag style: "+english("bagStyle"),"Size: "+$("bagSize").value,"GSM: "+$("bagGsm").value,"Base colour: "+english("bagColour"),"Printing: "+$("printStyle").value,"Brand text: "+$("brandText").value,"Quantity: "+($("bagQty").value||"Please advise")].join("\n");
- window.open("https://wa.me/918010096795?text="+encodeURIComponent(msg),"_blank","noopener");
+ window.open("https://wa.me/"+SITE.shop.whatsapp+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 $("quoteNow").addEventListener("click",quote);$("finalQuote").addEventListener("click",quote);
 $("printCatalogue").addEventListener("click",()=>window.print());

@@ -1,26 +1,27 @@
-const BAG_DETAILS = {
- "d-cut":{name:"D-Cut Bags",desc:"Flat non-woven bags with a punched D-shaped handle. A popular option for garment, medical, gift and retail shops.",uses:"Retail shops, garments, pharmacies and gifts."},
- "u-cut":{name:"U-Cut Bags",desc:"Practical non-woven bags with a U-shaped handle opening. Share your intended use so we can discuss a suitable specification.",uses:"Grocery, vegetable, sweet and everyday shopping."},
- "loop-handle":{name:"Loop Handle Bags",desc:"Non-woven bags with loop-style handles for a neat carry-bag finish. Custom logo and business text printing can be discussed.",uses:"Showrooms, boutiques, events and promotions."},
- "box":{name:"Box Bags",desc:"Gusseted non-woven bags with a box-like shape that can provide extra room for products.",uses:"Boutiques, sweets, gifts and retail packaging."},
- "side-gusset":{name:"Side Gusset Bags",desc:"Non-woven bags with folded side panels to create extra space for wider or bulkier items.",uses:"Bulkier products and retail packaging."},
- "drawstring":{name:"Drawstring Bags",desc:"Non-woven bags with a pull-cord closure, useful when contents need to be gathered or secured.",uses:"Kits, shoes, gifts and event packs."}
-};
+// Bags, rates and colours are changed in the admin page (Products). The built-in copy is in content.js.
 const params=new URLSearchParams(location.search);
-const id=BAG_DETAILS[params.get("id")]?params.get("id"):"d-cut";
-const item=BAG_DETAILS[id];
+const asked=params.get("id")||"d-cut";
+const id=(SITE.product(asked)||SITE.visible[0]).id;
+let item=SITE.product(id);
+window.bagShape=item.shape; // the 3D model, also used by bag-3d.js and auto-design.js
 const $=s=>document.getElementById(s);
 document.title="Printed "+item.name+" in Ahilyanagar | Jay Shankar Bag Printing";
 document.querySelector('meta[name="description"]').content=item.name+": "+item.desc;
 {const link=document.createElement("link");link.rel="canonical";link.href="https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/product.html?id="+id;document.head.append(link);}
+function drawNames(){
 $("product-title").textContent=item.name;
 $("product-heading").textContent=item.name;
 $("product-description").textContent=item.desc;
 $("product-description-full").textContent=item.desc+" Reusable non-woven material makes it suitable for retail use, promotions and everyday carry.";
 $("spec-uses").textContent=item.uses;
+$("related").innerHTML=SITE.visible.filter(p=>p.id!==id).map(p=>'<a href="product.html?id='+p.id+'"><img data-bag="'+p.shape+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>'+SITE.esc(p.name)+'</span></a>').join("");
+const sizes=$("size-preset");
+if(item.sizes.length)sizes.replaceChildren(sizes.options[0],...item.sizes.map(s=>new Option(s.size.replace("x"," x "))),new Option("Custom size"));
+}
+drawNames();
 
-const COLOURS={"Milky White":"#f3eee4",White:"#ffffff",Brown:"#9a6846",Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22"};
-let colour=COLOURS[params.get("colour")]?params.get("colour"):"Milky White";
+const COLOURS={};const fillColours=()=>{for(const k in COLOURS)delete COLOURS[k];SITE.colours.forEach(c=>{COLOURS[c.name]=c.hex;});};fillColours();
+let colour=COLOURS[params.get("colour")]?params.get("colour"):COLOURS["Milky White"]?"Milky White":SITE.colours[0].name;
 let logoData="";
 window.addEventListener("bagstudio:remove-logo",()=>{logoData="";drawStage();});
 let previewSide="front";
@@ -39,7 +40,7 @@ function bagSvg(type,name,text,logo,side){
  const x=type==="box"?92:100;
  const fit=text.length>10?' textLength="96" lengthAdjust="spacingAndGlyphs"':"";
  const safe=text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
- return '<svg viewBox="0 0 200 236" role="img" aria-label="'+name+' '+BAG_DETAILS[type].name+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="'+(document.getElementById("print-font")?.value||"Arial")+',sans-serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
+ return '<svg viewBox="0 0 200 236" role="img" aria-label="'+SITE.esc(name)+' '+SITE.esc(item.name)+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="'+(document.getElementById("print-font")?.value||"Arial")+',sans-serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
  $("colour-name").textContent=colour;$("colour-name").dataset.colour=colour;
@@ -48,10 +49,10 @@ function drawStage(){
  if(window.updateBag3D){window.updateBag3D();return;}
  const frontText=$("brand-text").value.trim();
  const text=previewSide==="front"?frontText||"YOUR BRAND":$("back-brand-text").value.trim()||"THANK YOU";
- $("stage").innerHTML=bagSvg(id,colour,text,logoData,previewSide);
+ $("stage").innerHTML=bagSvg(item.shape,colour,text,logoData,previewSide);
  applyBagRotation();
 }
-$("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+n+'" aria-label="'+n+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");
+const drawSwatches=()=>{$("swatches").innerHTML=Object.keys(COLOURS).map(n=>'<button type="button" data-colour="'+SITE.esc(n)+'" aria-label="'+SITE.esc(n)+'" aria-pressed="'+(n===colour)+'" style="--c:'+COLOURS[n]+'"></button>').join("");};drawSwatches();
 $("swatches").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  colour=b.dataset.colour;
@@ -64,35 +65,20 @@ $("preview-front").addEventListener("click",()=>{previewSide="front";drawStage()
 $("preview-back").addEventListener("click",()=>{previewSide="back";drawStage();});
 drawStage();
 
-// D-Cut rates per bag at about 1000 bags: [size, GSM, 1 piece, 1000 pieces]. Keep the shop sizes the same as DCUT in store.js.
-const DCUT_RATES=[
- ["8 x 10","40–60",null,3],
- ["9 x 12","40–60",4.5,3.25],
- ["10 x 14","40–60",5.5,3.5],
- ["10 x 16","40–60",6,3.9],
- ["12 x 16","50–60",7,4.6],
- ["12 x 18","50–60",7.5,4.8],
- ["14 x 18","40–60",8,6],
- ["14 x 19","50–60",9,6.3],
- ["16 x 20","50–60",11,8.3],
- ["16 x 21","50–60",12,8.9]
-];
-const sizeKey=s=>String(s).toLowerCase().replace(/[×*]/g,"x").replace(/inch(es)?|in\b|["″\s]/g,"");
-const rateFor=size=>id==="d-cut"?DCUT_RATES.find(r=>sizeKey(r[0])===sizeKey(size))?.[3]:undefined;
+const sizeKey=SITE.sizeKey;
+const rateFor=size=>SITE.rate(id,size);
 const rupees=n=>n?"₹"+n.toFixed(2):"—";
 function drawRate(){
  const size=detailForm.elements.size.value.trim(),rate=rateFor(size);
- const all=DCUT_RATES.map(r=>r[3]);
- $("pd-rate").textContent=rate?"Approx. "+rupees(rate)+" / bag":id==="d-cut"&&!size?"Approx. "+rupees(Math.min(...all))+"–"+Math.max(...all).toFixed(2)+" / bag":"Price on request";
- $("pd-rate-fine").hidden=id!=="d-cut";
- $("pd-rate-note").textContent=id==="d-cut"&&!size?"Choose a size to see its rate.":"";
+ const all=item.sizes.map(r=>r.bulk),rated=all.length>0;
+ $("pd-rate").textContent=rate?"Approx. "+rupees(rate)+" / bag":rated&&!size?"Approx. "+rupees(Math.min(...all))+"–"+Math.max(...all).toFixed(2)+" / bag":"Price on request";
+ $("pd-rate-fine").hidden=!rated;
+ $("pd-rate-note").textContent=rated&&!size?"Choose a size to see its rate.":"";
 }
-const marketRates=$("dcut-market-rates");
-if(id==="d-cut"){
- marketRates.hidden=false;
- marketRates.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+DCUT_RATES.map(r=>'<tr><td>'+[r[0],r[1],rupees(r[2]),rupees(r[3])].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
+function drawTable(){
+ const box=$("dcut-market-rates");box.hidden=!item.sizes.length;
+ box.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th><th>1 pc*</th><th>1000 pcs**</th></tr></thead><tbody>'+item.sizes.map(r=>'<tr><td>'+[r.size.replace("x"," x "),SITE.esc(r.gsm)||"—",rupees(r.one),rupees(r.bulk)].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">*Estimated sample or retail rate. **Indicative bulk market reference. Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
-$("related").innerHTML=Object.keys(BAG_DETAILS).filter(k=>k!==id).map(k=>'<a href="product.html?id='+k+'"><img data-bag="'+k+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""><span>'+BAG_DETAILS[k].name+'</span></a>').join("");
 
 const detailForm=$("detail-form");
 $("brand-logo").addEventListener("change",e=>{
@@ -115,7 +101,15 @@ if(/^\d{1,2}x\d{1,2}$/.test(params.get("size")||"")){ // size chosen on a shop c
  detailForm.elements.size.value=size;
  const match=[...preset.options].find(o=>sizeKey(o.value)===sizeKey(size));if(match)preset.value=match.value;
 }
-drawRate();
+let started=false;
+SITE.onChange(()=>{
+ const now=SITE.product(id);
+ // a newer copy of the bag list: this bag may be new, hidden or have another shape
+ if(started&&(!now||now.shape!==item.shape||(asked!==id&&SITE.product(asked)))){location.reload();return;}
+ item=now||item;
+ if(started){fillColours();if(!COLOURS[colour])colour=SITE.colours[0].name;drawNames();drawSwatches();drawStage();}
+ started=true;drawTable();drawRate();
+});
 
 
 function readCart(){try{const c=JSON.parse(localStorage.getItem("jsbp-cart"));if(Array.isArray(c))return c;}catch(err){}return [];}

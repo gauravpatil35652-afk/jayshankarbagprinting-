@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import express from "express";
 import { neon } from "@neondatabase/serverless";
 import { flipkartConfigured, getFlipkartAccessToken, clearFlipkartTokenCache } from "./flipkart.js";
+import { CHECKS, isPhotoId, photoType } from "./content.js";
 
 const app = express();
 const port = Number(process.env.PORT || 10000);
@@ -10,7 +11,6 @@ const allowedStatuses = new Set(["Pending", "Confirmed", "Processing", "Dispatch
 const clean = (value, max = 1000) => String(value ?? "").trim().slice(0, max);
 
 app.disable("x-powered-by");
-app.use(express.json({ limit: "100kb" }));
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && origin !== allowedOrigin) return res.status(403).json({ error: "Origin not allowed" });
@@ -22,6 +22,9 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
+// Only the owner's website content and photos may be large; those routes check the token before reading the body.
+const smallBody = express.json({ limit: "100kb" });
+app.use((req, res, next) => /^\/api\/admin\/(content|photos)(\/|$)/.test(req.path) ? next() : smallBody(req, res, next));
 
 function database() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
@@ -57,6 +60,22 @@ function ensureSchema() {
         reminded_at timestamptz,
         created_at timestamptz not null default now(),
         updated_at timestamptz not null default now()
+      )
+    `)
+    // what the owner changes on the website: one row each for products, colours, shop, slides, work, styles, faq and texts
+    .then(() => database()`
+      create table if not exists public.site_content (
+        key text primary key,
+        data jsonb not null,
+        updated_at timestamptz not null default now()
+      )
+    `)
+    .then(() => database()`
+      create table if not exists public.photos (
+        id uuid primary key default gen_random_uuid(),
+        type text not null,
+        data bytea not null,
+        created_at timestamptz not null default now()
       )
     `)
     .catch(error => { schemaReady = undefined; throw error; });
@@ -234,6 +253,50 @@ app.patch("/api/admin/orders/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// The owner corrects an order. Saved rates stay with their bags, so the cost never moves to a different bag.
+app.patch("/api/admin/orders/:id/details", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    const b = req.body || {}, name = clean(b.customer_name, 100), mobile = clean(b.customer_mobile, 20);
+    const address = clean(b.delivery_address, 1000), printText = clean(b.print_text, 1000), digits = mobile.replace(/\D/g, "");
+    const rates = b.rates;
+    if (name.length < 2 || !/^\+?[0-9 ()-]{10,18}$/.test(mobile) || digits.length < 10 || digits.length > 15 || address.length < 5 || !validItems(b.items) ||
+        !Array.isArray(rates) || rates.length !== b.items.length || !rates.every(r => typeof r === "number" && r >= 0 && r <= 1e8)) {
+      return res.status(400).json({ error: "Please check name, mobile, address and bag details." });
+    }
+    await ensureSchema();
+    const rows = await database()`
+      update orders set customer_name = ${name}, customer_mobile = ${mobile}, delivery_address = ${address}, print_text = ${printText},
+        items = ${JSON.stringify(b.items)}::jsonb,
+        cost = case when cost is null then null else jsonb_set(cost, '{rates}', ${JSON.stringify(rates)}::jsonb) end,
+        updated_at = now()
+      where id = ${req.params.id}
+      returning id, order_number
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true, order: rows[0] });
+  } catch (error) {
+    console.error("Order edit failed:", error.message);
+    res.status(500).json({ error: "Order could not be saved." });
+  }
+});
+
+// The order number must be sent too, so a wrong ID can never delete another order.
+app.post("/api/admin/orders/:id/remove", requireAdmin, async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: "Invalid order ID." });
+    await ensureSchema();
+    const rows = await database()`
+      delete from orders where id = ${req.params.id} and order_number = ${clean(req.body?.order_number, 40)} returning order_number
+    `;
+    if (!rows.length) return res.status(404).json({ error: "Order not found." });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Order removal failed:", error.message);
+    res.status(500).json({ error: "Order could not be deleted." });
+  }
+});
+
 // Private order cost: rates, charges and payments. Never returned by the public tracking route.
 app.patch("/api/admin/orders/:id/cost", requireAdmin, async (req, res) => {
   try {
@@ -338,7 +401,91 @@ app.post("/api/admin/customers/remove", requireAdmin, async (req, res) => {
   }
 });
 
+// ---- website content. Everyone can read it; only the owner can change it.
+app.get("/api/content", limit("content", 200, 20000), async (_req, res) => {
+  try {
+    await ensureSchema();
+    const rows = await database()`select key, data, updated_at from site_content`;
+    res.json({ content: Object.fromEntries(rows.map(r => [r.key, r.data])), saved: Object.fromEntries(rows.map(r => [r.key, new Date(r.updated_at).toISOString()])) });
+  } catch (error) {
+    console.error("Content load failed:", error.message);
+    res.status(500).json({ error: "Website content could not be loaded." });
+  }
+});
+
+// Photos no longer shown anywhere are removed after a day, so an unsaved upload is not lost at once.
+const clearPhotos = () => database()`
+  delete from photos where created_at < now() - interval '1 day' and not exists (
+    select 1 from site_content c, jsonb_array_elements(c.data) w where c.key = 'work' and w->>'photo' = photos.id::text)
+`.catch(error => console.error("Photo clean-up failed:", error.message));
+
+const knownPart = (req, res, next) => Object.hasOwn(CHECKS, req.params.key) ? next() : res.status(404).json({ error: "Unknown website part." });
+app.post("/api/admin/content/:key", requireAdmin, knownPart, express.json({ limit: "1mb" }), async (req, res) => {
+  const key = req.params.key;
+  let data;
+  try { data = CHECKS[key](req.body?.data); } catch (error) { return res.status(400).json({ error: error.message }); }
+  try {
+    await ensureSchema();
+    // "saved" is the time of the copy the owner was editing. A newer copy from another phone is not overwritten.
+    const before = clean(req.body?.saved, 40), json = JSON.stringify(data);
+    const rows = before
+      ? await database()`update site_content set data = ${json}::jsonb, updated_at = now() where key = ${key} and date_trunc('milliseconds', updated_at) = ${before}::timestamptz returning data, updated_at`
+      : await database()`insert into site_content (key, data) values (${key}, ${json}::jsonb) on conflict (key) do nothing returning data, updated_at`;
+    if (!rows.length) return res.status(409).json({ error: "This was changed on another phone or tab. Press Refresh, then make your change again." });
+    if (key === "work") await clearPhotos();
+    res.json({ ok: true, data: rows[0].data, saved: new Date(rows[0].updated_at).toISOString() });
+  } catch (error) {
+    console.error("Content save failed:", error.message);
+    res.status(500).json({ error: "Changes could not be saved." });
+  }
+});
+
+app.post("/api/admin/content/:key/reset", requireAdmin, knownPart, async (req, res) => {
+  try {
+    await ensureSchema();
+    await database()`delete from site_content where key = ${req.params.key}`;
+    if (req.params.key === "work") await clearPhotos();
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Content reset failed:", error.message);
+    res.status(500).json({ error: "Original could not be restored." });
+  }
+});
+
+app.post("/api/admin/photos", requireAdmin, express.json({ limit: "3mb" }), async (req, res) => {
+  try {
+    const bytes = Buffer.from(String(req.body?.data ?? ""), "base64"), type = photoType(bytes);
+    if (!type) return res.status(400).json({ error: "Please choose a JPG, PNG or WEBP photo." });
+    if (bytes.length > 2 * 1024 * 1024) return res.status(413).json({ error: "This photo is too large." });
+    await ensureSchema();
+    const [{ count }] = await database()`select count(*)::int as count from photos`;
+    if (count >= 200) return res.status(409).json({ error: "The photo store is full. Remove some photos first." });
+    const rows = await database()`insert into photos (type, data) values (${type}, decode(${bytes.toString("base64")}, 'base64')) returning id`;
+    res.status(201).json({ ok: true, id: rows[0].id });
+  } catch (error) {
+    console.error("Photo upload failed:", error.message);
+    res.status(500).json({ error: "Photo could not be saved." });
+  }
+});
+
+app.get("/api/photos/:id", limit("photo", 600, 40000), async (req, res) => {
+  try {
+    if (!isPhotoId(req.params.id)) return res.status(404).json({ error: "Photo not found." });
+    await ensureSchema();
+    const rows = await database()`select type, encode(data, 'base64') as data from photos where id = ${req.params.id}`;
+    if (!rows.length) return res.status(404).json({ error: "Photo not found." });
+    res.setHeader("Content-Type", rows[0].type);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.end(Buffer.from(rows[0].data, "base64"));
+  } catch (error) {
+    console.error("Photo load failed:", error.message);
+    res.status(500).json({ error: "Photo could not be loaded." });
+  }
+});
+
 app.use((error, _req, res, _next) => {
+  if (error.type === "entity.too.large") return res.status(413).json({ error: "This is too large to save." });
   if (error instanceof SyntaxError && "body" in error) return res.status(400).json({ error: "Invalid JSON body." });
   console.error("Unhandled API error:", error.message);
   res.status(500).json({ error: "Unexpected server error." });

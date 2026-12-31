@@ -1,17 +1,5 @@
-// EDIT YOUR DETAILS HERE (used on every page)
-const BUSINESS = {
-  whatsapp: "918010096795",   // country code + number, digits only, e.g. 91XXXXXXXXXX
-  phone: "+91 80100 96795",
-  address: "Near Sun Pharma School, Bolhegaon, Nagapur, Ahilyanagar, Maharashtra 414111",
-  hours: "Open all 7 days, 9 am to 9 pm",
-  // Paste full page links here, e.g. "https://www.instagram.com/yourpage". Empty ones are not shown.
-  instagram: "",
-  facebook: "",
-  google: "",      // Google Business Profile
-  indiamart: "",
-  flipkart: "",
-  amazon: ""
-};
+// Shop details are changed in the admin page (Website, Shop details). The built-in copy is in content.js.
+const BUSINESS = SITE.shop;
 
 // Useful links in the footer of every page
 (function () {
@@ -19,6 +7,8 @@ const BUSINESS = {
   if (!box) return;
   const nav = document.createElement("p");
   nav.className = "footer-links";
+  SITE.onChange(() => {
+  nav.replaceChildren();
   const maps = BUSINESS.google || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jay Shankar Bag Printing, " + BUSINESS.address);
   const links = [["Shop", "products.html"], ["3D viewer", "bag-viewer.html"], ["Rate calculator", "calculator.html"], ["Track your order", "track.html"], ["All categories", "menu.html"], ["Your orders and designs", "account.html"], ["About us", "about.html"], ["Privacy", "privacy.html"], ["मराठी माहिती", "bag-printing-marathi.html"], ["Owner login", "admin.html"],
     ["Instagram", BUSINESS.instagram], ["Facebook", BUSINESS.facebook], ["Find us on Google Maps", maps],
@@ -29,14 +19,9 @@ const BUSINESS = {
     if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
     nav.append(a);
   });
+  });
   box.append(nav);
 })();
-
-document.querySelectorAll("[data-info]").forEach(el => {
-  const value = BUSINESS[el.dataset.info];
-  el.textContent = value;
-  if (el.dataset.link === "tel" && !value.startsWith("[")) el.href = "tel:" + value.replace(/\s/g, "");
-});
 
 const menu = document.getElementById("menu");
 const siteNav = document.getElementById("nav");

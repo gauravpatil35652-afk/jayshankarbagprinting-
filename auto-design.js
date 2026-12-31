@@ -1,5 +1,5 @@
 // Auto design: turns a shop name and/or logo into ready bag designs. Everything runs on the visitor's own device.
-import {faceCanvas,contrast,fontsReady} from "./bag-models.js?v=11";
+import {faceCanvas,contrast,fontsReady} from "./bag-models.js?v=12";
 await fontsReady;
 
 const $=id=>document.getElementById(id);
@@ -9,10 +9,11 @@ const LAYOUTS={classic:"Ribbon",border:"Frame",band:"Bottom band",badge:"Round b
 // bag colour, print colour, second colour
 const PALETTES=[["White","#8a1216","#d9620b"],["Maroon","#fff6e4","#f0c05a"],["Black","#e9e6df","#d9ad4f"],["Milky White","#14603a","#c2410c"],["Yellow","#1b1a1c","#a61b1b"],["Blue","#ffffff","#ffd257"],["Green","#fffaf0","#ffd257"],["White","#1c3f94","#c2410c"],["Purple","#ffffff","#f7b9d4"],["Milky White","#6d1a24","#b98d3f"],["Orange","#ffffff","#ffe08a"],["White","#1b1d22","#b98d3f"]];
 const ORDER=["classic","band","border","badge","pattern","flowers"],TYPE=["Georgia","Impact","Arial","Verdana"],MARATHI=["Sign","Impact","Arial","Sign"];
-const id=new URLSearchParams(location.search).get("id")||"d-cut",style=id==="loop-handle"?"loop":id;
+const id=new URLSearchParams(location.search).get("id")||"d-cut",shape=window.bagShape||"d-cut",style=shape==="loop-handle"?"loop":shape;
 const state={layout:"classic",ink:"#8a1216",accent:"#d9620b",logo:null,main:null,seed:0};
 const value=i=>$(i).value.trim();
-const cloth=()=>CLOTH[$("colour-name").dataset.colour]||"#ffffff";
+const shade=n=>SITE.hex(n)||CLOTH[n]||"#ffffff",offered=n=>SITE.colours.some(c=>c.name===n);
+const cloth=()=>shade($("colour-name").dataset.colour);
 
 const pick=(cloth,...inks)=>inks.find(c=>c&&contrast(c,cloth)>=4)||(contrast("#1b1a1c",cloth)>=contrast("#fffaf0",cloth)?"#1b1a1c":"#fffaf0");
 function design(v){
@@ -34,15 +35,17 @@ window.bagArtwork=(res=1536)=>filled()?faceCanvas(style,cloth(),{design:design(c
 
 function variants(){
  const own=$("colour-name").dataset.colour,out=[],shift=state.seed;
- const palettes=PALETTES.slice();
+ let palettes=PALETTES.slice();
  if(state.main){ // colours taken from the logo
   const near=Object.keys(CLOTH).filter(n=>!["White","Milky White"].includes(n)).sort((a,b)=>gap(CLOTH[a],state.main)-gap(CLOTH[b],state.main))[0];
   palettes.unshift(["White",state.main,state.main],[near,"#fffaf0","#ffd257"],["Milky White",state.main,"#b98d3f"]);
  }
+ palettes=palettes.filter(p=>offered(p[0])); // only colours the shop offers today
+ if(!palettes.length)palettes=[[own,"#fffaf0","#ffd257"]];
  for(let i=0;i<6;i++){
   let p=palettes[(i+shift*5)%palettes.length];
   if(i===0){const same=palettes.filter(q=>q[0]===own);p=same.length?same[shift%same.length]:[own,"#fffaf0","#ffd257"];}
-  out.push({name:p[0],cloth:CLOTH[p[0]],ink:p[1],accent:p[2],layout:ORDER[(i+shift)%6],font:(/[\u0900-\u097F]/.test(value("brand-text"))?MARATHI:TYPE)[(i+shift)%4],auto:true});
+  out.push({name:p[0],cloth:shade(p[0]),ink:p[1],accent:p[2],layout:ORDER[(i+shift)%6],font:(/[\u0900-\u097F]/.test(value("brand-text"))?MARATHI:TYPE)[(i+shift)%4],auto:true});
  }
  return out;
 }
