@@ -10,14 +10,16 @@ import { isPushAddress, pushPublicKey, addDevice, removeDevice, sendAlert } from
 const app = express();
 const port = Number(process.env.PORT || 10000);
 const allowedOrigin = process.env.ALLOWED_ORIGIN || "https://gauravpatil35652-afk.github.io";
+// The website is also opened through its short address.
+const allowedOrigins = new Set([allowedOrigin, "https://jayshankarbags.github.io"]);
 const allowedStatuses = new Set(["Pending", "Confirmed", "Processing", "Dispatched", "Delivered", "Cancelled"]);
 const clean = (value, max = 1000) => String(value ?? "").trim().slice(0, max);
 
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && origin !== allowedOrigin) return res.status(403).json({ error: "Origin not allowed" });
-  if (origin) res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: "Origin not allowed" });
+  if (origin) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
