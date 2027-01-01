@@ -91,8 +91,15 @@ body .shop-colours button[aria-pressed="true"]::before{transform:scale(1.18)!imp
 body .shop-colours button:focus-visible{outline:3px solid var(--on,#0d5c3a)!important;outline-offset:-1px!important}
 :root body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 52%,#fff))!important;transition:background-color .3s!important}
 :root[data-theme="dark"] body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 42%,#77828b),color-mix(in srgb,var(--c) 52%,#1b2227))!important}
+/* our sign: a bag in saffron, white and green (logo.svg) */
+body header .bar .brand{position:relative!important;padding-left:50px!important}
+body header .bar .brand::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:42px!important;height:48px!important;transform:translateY(-50%)!important;background:url(logo.svg?v=1) center/contain no-repeat!important}
+body #account .acc-head{border-radius:14px!important;padding:18px!important;background:linear-gradient(100deg,#ff9a3d,#fff 42% 60%,#4fb876)!important;box-shadow:var(--edge)!important}
+body #account .acc-head :is(h1,h1 span){color:#161d23!important}
 @media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
+ body header .bar .brand{padding-left:40px!important}
+ body header .bar .brand::before{width:34px!important;height:40px!important}
  body .shop-show .wrap{min-height:124px!important;gap:8px!important}
  body .shop-show .listing-heading{flex:1!important;min-width:0!important;padding:12px 0!important}
  body .shop-show #shop-title{font-size:31px!important}
