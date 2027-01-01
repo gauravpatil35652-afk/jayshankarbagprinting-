@@ -68,4 +68,3 @@ function quote(){
  window.open("https://wa.me/"+SITE.shop.whatsapp+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 $("quoteNow").addEventListener("click",quote);$("finalQuote").addEventListener("click",quote);
-$("printCatalogue").addEventListener("click",()=>window.print());
