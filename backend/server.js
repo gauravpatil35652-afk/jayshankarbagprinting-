@@ -10,8 +10,9 @@ import { isPushAddress, pushPublicKey, addDevice, removeDevice, sendAlert } from
 const app = express();
 const port = Number(process.env.PORT || 10000);
 const allowedOrigin = process.env.ALLOWED_ORIGIN || "https://gauravpatil35652-afk.github.io";
-// The website is also opened through its short address.
-const allowedOrigins = new Set([allowedOrigin, "https://jayshankarbags.github.io"]);
+// The website's own address. The long one before it may still be open on someone's phone.
+const SITE = "https://jayshankarbags.github.io/";
+const allowedOrigins = new Set([allowedOrigin, new URL(SITE).origin]);
 const allowedStatuses = new Set(["Pending", "Confirmed", "Processing", "Dispatched", "Delivered", "Cancelled"]);
 const clean = (value, max = 1000) => String(value ?? "").trim().slice(0, max);
 
@@ -187,7 +188,6 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-const SITE_PATH = "/jayshankarbagprinting-/";
 // everything a quotation needs: saved rates, bags, shop details and the mail address
 async function quoteSettings() {
   const rows = await database()`
@@ -197,7 +197,7 @@ async function quoteSettings() {
   return { standard: { ...NO_STANDARD, ...all.standard }, products: all.products || DEFAULT_PRODUCTS, shop: all.shop || {}, mail: all.mail?.url || "" };
 }
 async function mailCustomer(order, { mail, shop, products }) {
-  await sendMail(mail, { to: order.customer_email, ...customerMail({ number: order.order_number, ...order }, shop, products, `${allowedOrigin}${SITE_PATH}track.html?order=${order.order_number}`) });
+  await sendMail(mail, { to: order.customer_email, ...customerMail({ number: order.order_number, ...order }, shop, products, `${SITE}track.html?order=${order.order_number}`) });
 }
 // Gmail allows 100 mails a day. A visitor can type any address, so each address gets at most 3 a day, and 50 together.
 // The time is written before sending, so orders that come at the same moment also count.
@@ -258,7 +258,7 @@ app.post("/api/orders", limit("order", 10, 100), async (req, res) => {
     // After the answer, so a slow alert never delays the customer. Orders the owner types in need no alert.
     if (!isAdmin(req)) sendAlert(database(), allowedOrigin).catch(error => console.error("Order alert failed:", error.message));
     if (!settings?.mail) return;
-    if (!isAdmin(req)) sendMail(settings.mail, ownerMail({ number: orderNumber, name, mobile, email, address, printText, items: body.items, quote }, `${allowedOrigin}${SITE_PATH}admin.html#pending`))
+    if (!isAdmin(req)) sendMail(settings.mail, ownerMail({ number: orderNumber, name, mobile, email, address, printText, items: body.items, quote }, `${SITE}admin.html#pending`))
       .catch(error => console.error("Order email failed:", error.message));
     if (email) mailNewOrder({ order_number: orderNumber, customer_email: email, status: "Pending", items: body.items, cost }, settings)
       .catch(error => console.error("Quotation email failed:", error.message));

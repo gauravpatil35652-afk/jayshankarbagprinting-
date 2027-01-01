@@ -14,7 +14,7 @@
   const from = () => {
     let host = "";
     try { host = new URL(document.referrer).hostname; } catch (error) { return "direct"; }
-    return host === location.hostname ? "direct" : /(^|\.)google\./.test(host) ? "google" : /(^|\.)(facebook|fb)\.com$/.test(host) ? "facebook" : /(^|\.)instagram\.com$/.test(host) ? "instagram" : /(^|\.)whatsapp\.com$|^wa\.me$/.test(host) ? "whatsapp" : "other";
+    return host === location.hostname || host === "gauravpatil35652-afk.github.io" ? "direct" : /(^|\.)google\./.test(host) ? "google" : /(^|\.)(facebook|fb)\.com$/.test(host) ? "facebook" : /(^|\.)instagram\.com$/.test(host) ? "instagram" : /(^|\.)whatsapp\.com$|^wa\.me$/.test(host) ? "whatsapp" : "other";
   };
   const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index", q = new URLSearchParams(location.search);
   const bag = page === "product" ? [q.get("id") || "d-cut", String(q.get("size") || "").toLowerCase().replace(/\s/g, "").replace("×", "x")].join(" ").trim() : "";

@@ -1,7 +1,9 @@
 # Jay Shankar Bag Printing
 
 Static storefront hosted on GitHub Pages:
-https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/
+https://jayshankarbags.github.io/
+
+The files are edited here and published from `jayshankarbags/jayshankarbags.github.io`. Run `scripts/publish-site.sh PATH_TO_ITS_CLONE`, then commit and push there. This repository's own GitHub Pages address is the old one; it only sends visitors to the new address (`scripts/old-address.py`).
 
 ## Backend architecture
 

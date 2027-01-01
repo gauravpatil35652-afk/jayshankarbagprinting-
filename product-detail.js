@@ -7,7 +7,7 @@ window.bagShape=item.shape; // the 3D model, also used by bag-3d.js and auto-des
 const $=s=>document.getElementById(s);
 document.title="Printed "+item.name+" in Ahilyanagar | Jay Shankar Bag Printing";
 document.querySelector('meta[name="description"]').content=item.name+": "+item.desc;
-{const link=document.createElement("link");link.rel="canonical";link.href="https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/product.html?id="+id;document.head.append(link);}
+{const link=document.createElement("link");link.rel="canonical";link.href="https://jayshankarbags.github.io/product.html?id="+id;document.head.append(link);}
 function drawNames(){
 $("product-title").textContent=item.name;
 $("product-heading").textContent=item.name;
@@ -25,7 +25,7 @@ document.querySelector('#nav a[href="products.html"]').removeAttribute("aria-cur
 drawNames();
 // The bag for Google search. A price is given only for bags whose rates are shown on this page.
 function googleData(){
- const root="https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/",url=root+"product.html?id="+id,rates=item.sizes.map(s=>SITE.tierRate(s,1000)).filter(Boolean);
+ const root="https://jayshankarbags.github.io/",url=root+"product.html?id="+id,rates=item.sizes.map(s=>SITE.tierRate(s,1000)).filter(Boolean);
  const graph=[{"@type":"BreadcrumbList",itemListElement:[["Home",root],["Shop",root+"products.html"],[item.name,url]].map(([name,link],n)=>({"@type":"ListItem",position:n+1,name,item:link}))}];
  if(rates.length)graph.push({"@type":"Product",name:"Printed "+item.name,description:item.desc,url,image:root+"design-jayshankar.jpg",material:"Non-woven fabric",brand:{"@type":"Brand",name:"Jay Shankar Bag Printing"},
   offers:{"@type":"AggregateOffer",priceCurrency:"INR",lowPrice:Math.min(...rates),highPrice:Math.max(...rates),offerCount:rates.length,availability:"https://schema.org/MadeToOrder",seller:{"@id":root+"#business"}}});

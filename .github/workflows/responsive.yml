@@ -25,7 +25,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test desktop and mobile layouts
         env:
-          SITE_URL: https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/
+          SITE_URL: https://jayshankarbags.github.io/
         run: node tests/responsive-smoke.mjs
       - name: Upload desktop and mobile screenshots
         if: always()

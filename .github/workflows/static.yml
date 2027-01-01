@@ -1,4 +1,5 @@
-# Simple workflow for deploying static content to GitHub Pages
+# The website itself is at https://jayshankarbags.github.io (see scripts/publish-site.sh).
+# This publishes the old, long address, where every page sends the visitor to the short one.
 name: Deploy static content to Pages
 
 on:
@@ -31,13 +32,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Build the old address
+        run: python3 scripts/old-address.py _old
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: _old
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
