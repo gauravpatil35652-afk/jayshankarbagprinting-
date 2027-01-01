@@ -1318,6 +1318,8 @@ const WORDS = {
 "See all": ["सर्व पहा", "सभी देखें"],
 "Need a rate for a bulk order?": ["जास्त बॅगचा दर हवा आहे?", "ज़्यादा बैग का रेट चाहिए?"],
 "Send the size, quantity and your logo on WhatsApp.": ["साइज, संख्या आणि लोगो WhatsApp वर पाठवा.", "साइज़, संख्या और लोगो WhatsApp पर भेजें।"],
+"Ask for a sample bag": ["नमुना बॅग मागवा", "सैंपल बैग मंगाएं"],
+"See the cloth and stitching before a big order. We tell you the cost and delivery of the sample on WhatsApp.": ["मोठी ऑर्डर देण्याआधी कापड आणि शिलाई पाहा. नमुन्याचा खर्च आणि डिलिव्हरी आम्ही WhatsApp वर सांगतो.", "बड़ा ऑर्डर देने से पहले कपड़ा और सिलाई देखें. सैंपल का खर्च और डिलीवरी हम WhatsApp पर बताते हैं."],
 "Ask on WhatsApp": ["WhatsApp वर विचारा", "WhatsApp पर पूछें"],
 "Other size (inch)": ["दुसरा साइज (इंच)", "दूसरा साइज़ (इंच)"],
 "Size in inches": ["साइज (इंच)", "साइज़ (इंच)"],

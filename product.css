@@ -159,3 +159,5 @@
 /* colours next to the name box, on phones only. The opened tools start below the bag, which stays on the screen. */
 .pd-quick{display:none!important}
 @media(max-width:860px){.pd-quick{display:block!important}.pd-quick .pd-swatches{flex-wrap:nowrap!important;gap:10px!important;overflow-x:auto!important;padding:7px 6px!important;scrollbar-width:none!important}.pd-quick .pd-swatches button{flex:none!important}.app body .pd-customizer{scroll-margin-top:250px}}
+
+.pd-sample{margin-top:16px}.pd-sample .pd-btn{width:100%}.pd-sample .pd-fine{margin:6px 2px 0}

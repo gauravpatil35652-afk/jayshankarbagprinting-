@@ -23,6 +23,17 @@ const drawChips=()=>{$("size-chips").innerHTML=[...$("size-preset").options].fil
 const markNav=()=>document.querySelectorAll("#nav [data-type]").forEach(a=>a.dataset.type===id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
 document.querySelector('#nav a[href="products.html"]').removeAttribute("aria-current");
 drawNames();
+// The bag for Google search. A price is given only for bags whose rates are shown on this page.
+function googleData(){
+ const root="https://gauravpatil35652-afk.github.io/jayshankarbagprinting-/",url=root+"product.html?id="+id,rates=item.sizes.map(s=>SITE.tierRate(s,1000)).filter(Boolean);
+ const graph=[{"@type":"BreadcrumbList",itemListElement:[["Home",root],["Shop",root+"products.html"],[item.name,url]].map(([name,link],n)=>({"@type":"ListItem",position:n+1,name,item:link}))}];
+ if(rates.length)graph.push({"@type":"Product",name:"Printed "+item.name,description:item.desc,url,image:root+"design-jayshankar.jpg",material:"Non-woven fabric",brand:{"@type":"Brand",name:"Jay Shankar Bag Printing"},
+  offers:{"@type":"AggregateOffer",priceCurrency:"INR",lowPrice:Math.min(...rates),highPrice:Math.max(...rates),offerCount:rates.length,availability:"https://schema.org/MadeToOrder",seller:{"@id":root+"#business"}}});
+ let tag=$("google-data");
+ if(!tag){tag=document.createElement("script");tag.type="application/ld+json";tag.id="google-data";document.head.append(tag);}
+ tag.textContent=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c");
+}
+googleData();
 
 const COLOURS={};const fillColours=()=>{for(const k in COLOURS)delete COLOURS[k];SITE.colours.forEach(c=>{COLOURS[c.name]=c.hex;});};fillColours();
 let colour=COLOURS[params.get("colour")]?params.get("colour"):COLOURS["Milky White"]?"Milky White":SITE.colours[0].name;
@@ -126,7 +137,7 @@ SITE.onChange(()=>{
  // a newer copy of the bag list: this bag may be new, hidden or have another shape
  if(started&&(!now||now.shape!==item.shape||(asked!==id&&SITE.product(asked)))){location.reload();return;}
  item=now||item;
- if(started){fillColours();if(!COLOURS[colour])colour=SITE.colours[0].name;drawNames();drawSwatches();drawStage();}
+ if(started){fillColours();if(!COLOURS[colour])colour=SITE.colours[0].name;drawNames();googleData();drawSwatches();drawStage();}
  started=true;drawChips();markNav();drawTable();drawRate();
 });
 
@@ -155,6 +166,10 @@ $("whatsapp-action").addEventListener("click",()=>{
  const f=detailForm.elements,brand=$("brand-text").value.trim();
  const text="Enquiry: "+item.name+"\nColour: "+colour+"\nSize: "+(f.size.value.trim()||"to discuss")+"\nQuantity: "+f.qty.value+(brand?"\nFront side: "+brand:"")+"\nBack side: "+($("back-brand-text").value.trim()||"No back text specified")+(logoData?"\nLogo selected for preview (please attach it in WhatsApp)":"")+ (window.bagDesignNote?.()?"\n"+window.bagDesignNote().split(" | ").join("\n")+"\nFont: "+$("print-font").selectedOptions[0].value+"\nLogo size: "+$("logo-size").value+"%":"")+(f.notes.value.trim()?"\nNotes: "+f.notes.value.trim():"");
  window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent(text),"_blank");
+});
+$("sample-action").addEventListener("click",()=>{
+ const size=detailForm.elements.size.value.trim();
+ window.open("https://wa.me/"+BUSINESS.whatsapp+"?text="+encodeURIComponent("Sample bag request: "+item.name+"\nColour: "+colour+"\nSize: "+(size||"to discuss")+"\nPlease tell me the cost and delivery of one sample bag."),"_blank");
 });
 $("share-product").addEventListener("click",()=>{
  if(navigator.share)navigator.share({title:item.name,url:location.href}).catch(()=>{});
