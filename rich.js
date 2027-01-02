@@ -38,10 +38,10 @@
   }).observe(counts[0], { childList: true, characterData: true, subtree: true });
 
   // ---- greeting with the flag: only in January and in August, for the two national days
-  const day = document.getElementById("flag-day"), month = new Date().getMonth();
+  const day = document.getElementById("flag-day-text"), month = new Date().getMonth();
   if (day && (month === 0 || month === 7)) {
-    document.getElementById("flag-day-text").textContent = month ? "Happy Independence Day" : "Happy Republic Day";
-    day.hidden = false;
+    day.textContent = month ? "Happy Independence Day" : "Happy Republic Day";
+    day.hidden = false; day.closest(".line-up").classList.add("festive"); // the flag and India Gate stand behind the hanging bags
   }
 
   // ---- our gold logo in 3D: it sways by itself and follows a finger
