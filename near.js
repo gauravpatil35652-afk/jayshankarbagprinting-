@@ -22,14 +22,14 @@ const near=new IntersectionObserver(l=>{const list=new Set();for(const e of l)if
 const seen=new WeakMap();
 function scan(){
  for(const i of document.querySelectorAll("img[data-bag]")){
-  if(seen.get(i)===key(i))continue;seen.set(i,key(i));
-  const file=i.dataset.art?"":i.dataset.look?"bag-look-"+i.dataset.look+".webp":ready(i),turns=live(i);
+  const file=i.dataset.art?"":i.dataset.look?"bag-look-"+i.dataset.look+".webp":ready(i),turns=live(i),now=key(i)+file;
+  if(seen.get(i)===now)continue;seen.set(i,now);
   if(file&&(!turns||/^data:/.test(i.src))){i.decoding="async";i.loading=turns?"lazy":"auto";i.onerror=()=>{i.onerror=null;if(!turns)near.observe(i);};i.src=file;} // a live bag shows its picture until it is built
   if(!file||turns){near.unobserve(i);near.observe(i);}
  }
 }
 new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-bag","data-colour"]});
-scan();
+SITE.onChange(scan); // runs now, and again when the owner's own colours or phone number arrive
 
 // the bag with the visitor's name on the home page: a picture stands there until somebody gets to it, and never before the rail at the top is done
 const stage=document.getElementById("live"),rail=document.getElementById("line-up");
