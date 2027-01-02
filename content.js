@@ -6,16 +6,16 @@ const SITE_DEFAULTS = {
     { id: "d-cut", name: "D-Cut Bags", shape: "d-cut", biz: ["textile", "medical", "events", "sweets"], desc: "Flat non-woven bags with a punched D-shaped handle. A popular option for garment, medical, gift and retail shops.", uses: "Retail shops, garments, pharmacies and gifts.",
       // rate per bag: bulk = 1000 bags; r500, r2000 and r5000 are filled in from the admin page. shop: false = only in the rate table of the bag page
       sizes: [
-        { size: "8x10", gsm: "40–60", one: null, bulk: 3, shop: true },
-        { size: "9x12", gsm: "40–60", one: 4.5, bulk: 3.25, shop: true },
-        { size: "10x14", gsm: "40–60", one: 5.5, bulk: 3.5, shop: true },
-        { size: "10x16", gsm: "40–60", one: 6, bulk: 3.9, shop: false },
-        { size: "12x16", gsm: "50–60", one: 7, bulk: 4.6, shop: true },
-        { size: "12x18", gsm: "50–60", one: 7.5, bulk: 4.8, shop: true },
-        { size: "14x18", gsm: "40–60", one: 8, bulk: 6, shop: false },
-        { size: "14x19", gsm: "50–60", one: 9, bulk: 6.3, shop: true },
-        { size: "16x20", gsm: "50–60", one: 11, bulk: 8.3, shop: false },
-        { size: "16x21", gsm: "50–60", one: 12, bulk: 8.9, shop: true }
+        { size: "8x10", gsm: "60+", one: null, bulk: 3, shop: true },
+        { size: "9x12", gsm: "60+", one: 4.5, bulk: 3.25, shop: true },
+        { size: "10x14", gsm: "60+", one: 5.5, bulk: 3.5, shop: true },
+        { size: "10x16", gsm: "60+", one: 6, bulk: 3.9, shop: false },
+        { size: "12x16", gsm: "60+", one: 7, bulk: 4.6, shop: true },
+        { size: "12x18", gsm: "60+", one: 7.5, bulk: 4.8, shop: true },
+        { size: "14x18", gsm: "60+", one: 8, bulk: 6, shop: false },
+        { size: "14x19", gsm: "60+", one: 9, bulk: 6.3, shop: true },
+        { size: "16x20", gsm: "60+", one: 11, bulk: 8.3, shop: false },
+        { size: "16x21", gsm: "60+", one: 12, bulk: 8.9, shop: true }
       ] },
     { id: "loop-handle", name: "Loop Handle Bags", shape: "loop-handle", biz: ["textile", "events"], desc: "Non-woven bags with loop-style handles for a neat carry-bag finish. Custom logo and business text printing can be discussed.", uses: "Showrooms, boutiques, events and promotions.", sizes: [] },
     { id: "box", name: "Box Bags", shape: "box", biz: ["sweets", "events", "food"], desc: "Gusseted non-woven bags with a box-like shape that can provide extra room for products.", uses: "Boutiques, sweets, gifts and retail packaging.", sizes: [] },

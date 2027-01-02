@@ -98,7 +98,7 @@ function drawRate(){
 function drawTable(){
  const box=$("dcut-market-rates");box.hidden=!item.sizes.length;
  const tiers=SITE.tiers(item.sizes);
- box.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, approx. 40–60 GSM.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th>'+tiers.map(n=>'<th>'+SITE.bags(n)+'</th>').join('')+'</tr></thead><tbody>'+item.sizes.map(r=>'<tr><td>'+[r.size.replace("x"," x "),SITE.esc(r.gsm)||"—",...tiers.map(n=>rupees(SITE.tierRate(r,n)))].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
+ box.innerHTML='<h2>Size-wise market rates</h2><p>Indicative rates per piece, standard non-woven, 60 GSM and above.</p><div class="pd-scroll"><table><thead><tr><th>Size (inch)</th><th>GSM</th>'+tiers.map(n=>'<th>'+SITE.bags(n)+'</th>').join('')+'</tr></thead><tbody>'+item.sizes.map(r=>'<tr><td>'+[r.size.replace("x"," x "),SITE.esc(r.gsm)||"—",...tiers.map(n=>rupees(SITE.tierRate(r,n)))].join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p class="pd-fine">Prices vary with fabric, colour, printing, size and supplier; GST and freight may be extra.</p>';
 }
 
 const detailForm=$("detail-form");
