@@ -1,5 +1,9 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"Write your shop name": ["तुमच्या दुकानाचं नाव लिहा", "अपनी दुकान का नाम लिखें"],
+"Stop the movement": ["हालचाल थांबवा", "हलचल रोकें"],
+"Other colours of this bag": ["या बॅगचे इतर रंग", "इस बैग के दूसरे रंग"],
+"3D bags hanging on a rail": ["दांड्याला लटकलेल्या 3D बॅग", "रॉड पर टंगे 3D बैग"],
 "The final rate is in your quotation.": ["पक्का दर कोटेशनमध्ये मिळेल.", "पक्का रेट कोटेशन में मिलेगा।"],
 "Swipe to turn a page. Tap a colour to change the bag.": ["पान बोटाने उलटा. रंगावर दाबून बॅगचा रंग बदला.", "पेज उंगली से पलटें। रंग दबाकर बैग का रंग बदलें।"],
 "Bag catalogue": ["बॅग कॅटलॉग", "बैग कैटलॉग"],
