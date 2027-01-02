@@ -1,6 +1,12 @@
 // Language switch, WhatsApp button, map and logo preview (used on every page)
 let LANG = "en";
-try { LANG = localStorage.getItem("jsbp-lang") || "en"; } catch (e) {}
+{
+  // a language chosen on the site comes first, then the first language of the browser that the site speaks
+  let chosen = "";
+  try { chosen = localStorage.getItem("jsbp-lang"); } catch (e) {}
+  const known = code => ["en", "mr", "hi"].includes(code);
+  LANG = known(chosen) ? chosen : (navigator.languages || [navigator.language]).map(l => String(l).toLowerCase().split("-")[0]).find(known) || "en";
+}
 
 function translate(text) {
   const n = { mr: 0, hi: 1 }[LANG];
