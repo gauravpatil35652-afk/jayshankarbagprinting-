@@ -131,4 +131,14 @@ function develop(img){
 const queue=new Set();let busy=false;
 function pump(){const img=queue.values().next().value;if(!img){busy=false;return;}queue.delete(img);develop(img);requestAnimationFrame(pump);}
 function ask(img){queue.add(img);if(!busy){busy=true;requestAnimationFrame(pump);}}
-export {ask as develop};
+// one large still picture of a bag on its stand, for the posters
+async function portrait(type,colour,width){
+ await openStudio();const {renderer,scene,camera,place,holder}=studio,height=Math.round(width*1.1),out=document.createElement("canvas");
+ disposeBag(holder);holder.rotation.y=-.42;
+ const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
+ holder.add(bag);place(bag,-.42,camera);
+ renderer.setSize(width,height,false);renderer.render(scene,camera);
+ out.width=width;out.height=height;out.getContext("2d").drawImage(renderer.domElement,0,0);
+ renderer.setSize(480,528,false);disposeBag(holder);return out;
+}
+export {ask as develop,portrait};
