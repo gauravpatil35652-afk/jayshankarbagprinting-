@@ -66,13 +66,13 @@ try {
       }
       if (path === "catalogue.html") {
         check(await page.locator("#lc-stage").count() === 1, "Catalogue: 3D preview stage missing");
-        const uCut = page.locator("#gallery3d .lc-3d-card", { hasText: "U-Cut" }).first();
-        if (await uCut.count()) {
-          await uCut.locator("button").click();
-          check(await page.locator("#bagStyle").inputValue() === "u-cut", "Catalogue: Customise did not select the bag style");
+        const boxCard = page.locator("#gallery3d .lc-3d-card", { hasText: "Box" }).first();
+        if (await boxCard.count()) {
+          await boxCard.locator("button").click();
+          check(await page.locator("#bagStyle").inputValue() === "box", "Catalogue: Customise did not select the bag style");
           await page.locator("#bagStyle").selectOption("d-cut");
         }
-        check(await page.locator("#bagStyle option").count() === 7, "Catalogue: bag style options missing");
+        check(await page.locator("#bagStyle option").count() === 6, "Catalogue: bag style options missing");
         check(await page.locator("#bagColour option").count() >= 8, "Catalogue: colour options missing");
         check(await page.locator("#bagSize option").count() >= 6, "Catalogue: size options missing");
         check(await page.locator("#bagQty").inputValue() === "1000", "Catalogue: default quantity missing");
@@ -160,7 +160,7 @@ try {
   await app.locator(".app-search input").press("Enter");
   await app.waitForURL(/products\.html\?q=/);
   await app.locator("#store .item").first().waitFor();
-  check(await app.locator('#store .item[data-id="u-cut"]').count() === 1 && await app.locator('#store .item[data-id="d-cut"]').count() === 0, "Search: grocery bags not found in Marathi");
+  check(await app.locator('#store .item[data-id="side-gusset"]').count() === 1 && await app.locator('#store .item[data-id="d-cut"]').count() === 0, "Search: grocery bags not found in Marathi");
   await app.goto(url("product.html?id=d-cut#customizer"), { waitUntil: "networkidle" });
   await app.locator("#brand-text").fill("TEST BRAND");
   await app.locator("#auto-designs button").nth(1).click();
