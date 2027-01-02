@@ -1,10 +1,11 @@
 // Turns our own 3D models into product photos for every <img data-bag="type" data-colour="Name"> that near.js hands over.
 // Images inside .bag-pic or [data-spin] become live bags on a stand. One after another turns, and all can be dragged.
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
-// data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
+// data-art="file.jpg" prints a customer design on the bag instead of the sample shop of that colour (shop-names.js).
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=26";
-await fontsReady;
+import {LOOKS,makeBag,makeStand,disposeBag,addLights} from "./bag-models.js?v=26";
+import {shopPrint,namesReady} from "./shop-names.js?v=2";
+await namesReady;
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
 const DEFAULTS={"d-cut":"Red","loop-handle":"Blue",loop:"Blue",box:"Brown","side-gusset":"Milky White",drawstring:"Purple"};
@@ -24,7 +25,7 @@ function photo(type,colour){
  const key=type+colour;if(cache.has(key))return cache.get(key);
  const {renderer,scene,camera,place,holder}=studio;
  disposeBag(holder);holder.rotation.y=-.5;
- const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
+ const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{...shopPrint(type,colour),both:true});
  holder.add(bag);
  place(bag,-.5,camera);
  renderer.render(scene,camera);
@@ -50,7 +51,7 @@ const watcher=new IntersectionObserver(list=>list.forEach(e=>{for(const s of spi
 const loadArt=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 async function spin(img){
  const host=img.closest(".bag-pic,[data-spin]"),file=img.dataset.art,style=LOOKS[img.dataset.look];
- const print=style?{look:img.dataset.look,res:1024}:file?{art:await loadArt(file),both:true,wedding:file==="design-lagna.jpg",res:768}:{shop:true,res:img.closest("[data-spin]")?1024:512};
+ const print=style?{look:img.dataset.look,res:1024}:file?{art:await loadArt(file),both:true,wedding:file==="design-lagna.jpg",res:768}:{...shopPrint(img.dataset.bag,img.dataset.colour),both:true,res:img.closest("[data-spin]")?1024:512};
  if(!img.isConnected||host.querySelector("canvas"))return;
 await openStudio();if(!img.isConnected||host.querySelector("canvas"))return;
  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=528;canvas.className="spin-canvas";

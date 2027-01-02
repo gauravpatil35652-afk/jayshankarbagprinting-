@@ -2,8 +2,8 @@
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import {makeBag,disposeBag,addLights} from "./bag-models.js?v=26";
-import {shopPrint,namesReady} from "./shop-names.js?v=1";
-import {shop} from "./rail-shop.js?v=2";
+import {shopPrint,namesReady} from "./shop-names.js?v=2";
+import {shop} from "./rail-shop.js?v=3";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the first colour hangs on the rail, the others are shown beside it
@@ -22,7 +22,7 @@ function show(i){
  const name=$("line-name"),n=$("line-number"),go=$("line-go"),row=$("line-side");
  name.textContent=p.name;n.textContent=(i+1)+" / "+looks.length;go.href=link(p,colour);
  row.replaceChildren(...side.map((c,k)=>{const a=document.createElement("a"),img=new Image(110,121),s=document.createElement("span"),file=c.toLowerCase().replace(/ /g,"-");
-  a.href=link(p,c);a.onclick=e=>{e.preventDefault();shop.open(p,c);};a.style.setProperty("--k",k);img.alt="";img.decoding="async";img.src="line-"+p.shape+"-"+file+".webp?v=2";img.onerror=()=>{img.src="book-"+p.shape+".webp";};s.textContent=c;a.append(img,s);return a;}));
+  a.href=link(p,c);a.onclick=e=>{e.preventDefault();shop.open(p,c);};a.style.setProperty("--k",k);img.alt="";img.decoding="async";img.src="line-"+p.shape+"-"+file+".webp?v=2";img.onerror=()=>{img.src="book-"+p.shape+".webp?v=2";};s.textContent=c;a.append(img,s);return a;}));
  if(!calm)for(const el of [name,n]){el.classList.remove("roll");void el.offsetWidth;el.classList.add("roll");}
 }
 

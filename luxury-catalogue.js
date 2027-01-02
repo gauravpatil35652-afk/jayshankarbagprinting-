@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=26";
-await fontsReady;
+import {makeBag,makeStand,disposeBag,addLights} from "./bag-models.js?v=26";
+import {shopPrint,namesReady} from "./shop-names.js?v=2";
+await namesReady;
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
 let queued=false;
@@ -11,8 +12,8 @@ function draw(){if(queued||!renderer)return;queued=true;requestAnimationFrame(()
 let place,hold=0;const wait=ms=>{hold=performance.now()+ms;};
 let renderer,scene,camera,bag,rotation=0,dragging=false,startX=0,startRotation=0,showBack=false;
 function printData(){
- // Until the customer types a name, show our own sample print.
- if(["","YOUR LOGO"].includes($("brandText").value.trim().toUpperCase()))return {shop:true,res:1024};
+ // Until the customer types a name, show the sample shop of this colour.
+ if(["","YOUR LOGO"].includes($("brandText").value.trim().toUpperCase()))return {...shopPrint($("bagStyle").value,$("bagColour").selectedOptions[0]?.textContent),both:true,res:1024};
  const text=($("brandText").value||"YOUR LOGO").toUpperCase().slice(0,22),mode=$("printStyle").value;
  if(mode==="Multi Colour")return {lines:[text,"CUSTOM PRINT"],ink:"#e0b04a",res:1024};
  if(mode==="2 Colour")return {lines:[text,"YOUR BRAND"],ink:"#e5c77d",res:1024};

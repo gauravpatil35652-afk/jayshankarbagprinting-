@@ -1,7 +1,8 @@
 // Bag Studio 3D preview on the product page. Uses the same realistic models as the catalogue.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=26";
-await fontsReady;
+import {makeBag,makeStand,disposeBag,addLights} from "./bag-models.js?v=26";
+import {shopPrint,namesReady} from "./shop-names.js?v=2";
+await namesReady;
 
 const stage=document.getElementById("stage");
 const $=id=>document.getElementById(id);
@@ -37,7 +38,7 @@ if(stage){try{
   const colour=(n=>SITE.hex(n)||COLOURS[n])($("colour-name")?.dataset.colour)||"#a61b1b";
   const design=window.bagDesign?.()||null;
   disposeBag(holder);
-  holder.add(makeBag(THREE,window.bagShape||"d-cut",colour,{res:1024,shop:!design,design,ink:design?.ink,back:[$("back-brand-text")?.value||"THANK YOU"]}));
+  holder.add(makeBag(THREE,window.bagShape||"d-cut",colour,{res:1024,...(design?{design}:{...shopPrint(window.bagShape||"d-cut",$("colour-name")?.dataset.colour||"Red"),both:true}),ink:design?.ink,back:[$("back-brand-text")?.value||"THANK YOU"]}));
   draw();
  };
  const resize=()=>{const w=el.clientWidth||360,h=el.clientHeight||390;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();};

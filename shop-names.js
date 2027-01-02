@@ -1,5 +1,5 @@
-// The sample shop printed on each bag colour: on the hanging bags of the home page (line-up.js) and on the colour pictures
-// (colour-*.webp and line-*.webp are made with this list). Change a name here; "\u00a0" keeps two words on one line.
+// The sample shop printed on each bag colour: on the home page, in the shop, on the product page and in the catalogue.
+// The pictures bag-*, book-*, colour-* and line-*.webp are made with this list. Change a name here; "\u00a0" keeps two words on one line.
 import {fontsReady} from "./bag-models.js?v=26";
 import {FONTS} from "./design-parts.js?v=11";
 

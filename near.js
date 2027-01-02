@@ -17,7 +17,7 @@ async function draw(list){
  await quiet();waiting=false;
  const now=[...wanted];wanted=new Set();const go=now.filter(i=>close(i)||(near.observe(i),false)); // what was only passed by waits for the next visit
  if(!go.length)return;
- studio??=import("./photo-studio.js?v=30");studio.then(s=>go.forEach(s.develop),e=>{studio=null;console.warn("3D bags unavailable",e);});
+ studio??=import("./photo-studio.js?v=31");studio.then(s=>go.forEach(s.develop),e=>{studio=null;console.warn("3D bags unavailable",e);});
 }
 // a slide show gets all its bags together, or the next slide would arrive empty
 const near=new IntersectionObserver(l=>{const list=new Set();for(const e of l)if(e.isIntersecting){const show=e.target.closest(".banner");for(const i of show?show.querySelectorAll("img[data-bag]"):[e.target]){near.unobserve(i);list.add(i);}}if(list.size)draw(list);},{rootMargin:"300px 0px"});

@@ -44,7 +44,7 @@ function draw(){
 }
 function view3d(){
  if(shop.studio)shop.studio.show(look.view,item.p.shape,hexOf(item.colour),item.colour);
- else{const img=new Image(),s=item.p.shape;img.alt="";img.onerror=()=>{img.onerror=null;img.src="book-"+s+".webp";};img.src="line-"+s+"-"+item.colour.toLowerCase().replace(/ /g,"-")+".webp?v=2";look.view.replaceChildren(img);}
+ else{const img=new Image(),s=item.p.shape;img.alt="";img.onerror=()=>{img.onerror=null;img.src="book-"+s+".webp?v=2";};img.src="line-"+s+"-"+item.colour.toLowerCase().replace(/ /g,"-")+".webp?v=2";look.view.replaceChildren(img);}
 }
 function open(p,colour){
  look||=build();

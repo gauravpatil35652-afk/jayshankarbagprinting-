@@ -2,7 +2,8 @@
 // The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
 // Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=26";
+import {makeBag,disposeBag,addLights} from "./bag-models.js?v=26";
+import {shopPrint,namesReady} from "./shop-names.js?v=2";
 
 const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units
@@ -73,7 +74,7 @@ function bagPage(p){
   draw(x,b,again,popped){
    const hex=hexOf(this.colour),c=pale(hex)?"#6f86a8":hex,g=x.createLinearGradient(0,BAND,0,PANEL.y+PANEL.h);g.addColorStop(0,c+"2e");g.addColorStop(.72,c+"5c");g.addColorStop(.721,c+"9c");g.addColorStop(1,c+"74");
    heading(x,p.name,b,pale(hex)?"#3d5273":hex);x.fillStyle=g;x.fillRect(0,BAND,W,PANEL.y+PANEL.h-BAND);
-   if(!popped){const img=picture("book-"+p.shape+".webp",again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
+   if(!popped){const img=picture("book-"+p.shape+".webp?v=2",again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
    // cloth samples: a tap shows the bag in that colour
    this.hits=[];const pitch=(b.r-b.l)/6;
    SITE.colours.slice(0,12).forEach((c,i)=>{const cx=b.l+pitch*(i%6+.5),cy=DOT.y+Math.floor(i/6)*DOT.step;
@@ -164,7 +165,7 @@ function paint(c,at,left,again,popped){
 let PAGES=[];
 
 async function start(){
- await Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]);
+ await Promise.race([namesReady,new Promise(r=>setTimeout(r,2500))]);
  await Promise.race([Promise.all([document.fonts.load('40px '+SIGN,"अa"),document.fonts.load("500 40px Hind","अa"),document.fonts.load("600 40px Hind","अa"),document.fonts.load("700 40px Hind","अa")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
  PAGES=pages();
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -270,7 +271,7 @@ async function start(){
  function dropBags(){while(bags.length){const b=bags.pop();disposeBag(b.group);b.group.removeFromParent();if(b.rec.map&&b.rec.popped){b.rec.popped=false;if(b.rec.c.width>1)b.rec.paint();}}}
  function raise(at,rec,left,z){
   const p=PAGES[at];if(!p?.shape||!rec?.map)return;
-  const group=new THREE.Group(),bag=makeBag(THREE,p.shape,hexOf(p.colour),{shop:true,res:768}),tall=bag.userData.top-bag.userData.floor,k=1.24/tall;
+  const group=new THREE.Group(),bag=makeBag(THREE,p.shape,hexOf(p.colour),{...shopPrint(p.shape,p.colour),both:true,res:768}),tall=bag.userData.top-bag.userData.floor,k=1.24/tall;
   bag.position.y-=(bag.userData.top+bag.userData.floor)/2;group.add(bag);group.position.set((left?-1:1)*(GAP+PW*(left?(W-(44+W-140)/2)/W:(140+W-44)/2/W)),PH/2-(PANEL.y+PANEL.h*.5)/H*PH-.12,z+.42);
   group.scale.setScalar(.001);book.add(group);bags.push({group,rec,k,z,born:performance.now()});
   rec.popped=true;rec.paint();

@@ -120,7 +120,7 @@ const SITE = window.SITE = (function () {
   // a ready picture of our own bag, drawn from the 3D bags; "" when the owner has changed the colour, phone number or place printed on it
   const DRAWN = ["d-cut", "loop-handle", "box", "side-gusset", "drawstring"];
   site.picture = (shape, colour) => DRAWN.includes(shape) && SITE_DEFAULTS.colours.some(d => d.name === colour) && !site.hex(colour) && site.phone() === "80100 96795" && site.shop.short === "Bolhegaon, Nagapur"
-    ? "bag-" + shape + "-" + colour.toLowerCase().replace(/ /g, "-") + ".webp?v=2" : "";
+    ? "bag-" + shape + "-" + colour.toLowerCase().replace(/ /g, "-") + ".webp?v=3" : "";
   site.photo = p => /^[0-9a-f-]{36}$/.test(p) ? api + "/api/photos/" + p : p;
 
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
