@@ -368,6 +368,7 @@ async function start(){
  const redraw=()=>{PAGES=pages();for(const k in blank){blank[k].dispose();delete blank[k];}build();jumps();label();};
  let first=true;SITE.onChange(()=>{if(first){first=false;return;}redraw();});
  document.querySelector("select.lang")?.addEventListener("change",()=>setTimeout(redraw,50));
+ document.addEventListener("words:ready",redraw);
  renderer.domElement.addEventListener("bags:back",()=>{dirty=true;});
  requestAnimationFrame(tick);
  window.notebook={go,get state(){return {turned,last,wide,pages:PAGES.length,moving:sheets.some(s=>s.tween),bags:bags.length};},where};

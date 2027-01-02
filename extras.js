@@ -1,5 +1,5 @@
 // Language switch, WhatsApp button, map and logo preview (used on every page)
-let LANG = "en";
+let LANG = "en", OTHER = null; // OTHER: see other-languages.js
 {
   // a language chosen on the site comes first, then the first language of the browser that the site speaks
   let chosen = "";
@@ -11,6 +11,11 @@ let LANG = "en";
 function translate(text) {
   const n = { mr: 0, hi: 1 }[LANG];
   const key = text.replace(/\s+/g, " ").trim();
+  if (OTHER) {
+    const changed = SITE.text(key, "en"), ours = changed || WORDS[key] || PATTERNS.some(p => p[0].test(key));
+    const out = ours && (OTHER(changed || key) || changed);
+    return SITE.swap(out ? text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0] : text);
+  }
   // text the owner changed in the admin page comes first
   let out = SITE.text(key, LANG, n !== undefined && WORDS[key]) || (n !== undefined && WORDS[key] && WORDS[key][n]);
   if (!out && n !== undefined) for (const p of PATTERNS) {
@@ -40,11 +45,13 @@ function apply(node) {
 }
 
 const lang = document.createElement("select");
-lang.className = "lang";
+lang.className = "lang notranslate"; lang.translate = false; // Chrome's own Translate leaves the names of languages alone
 lang.setAttribute("aria-label", "Language");
 lang.innerHTML = '<option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिंदी</option>';
 lang.value = LANG;
 lang.addEventListener("change", () => {
+  if (!["en", "mr", "hi"].includes(lang.value)) return; // other-languages.js
+  OTHER = null;
   LANG = lang.value;
   try { localStorage.setItem("jsbp-lang", LANG); } catch (e) {}
   document.documentElement.lang = LANG;
@@ -122,6 +129,11 @@ if (brand && !document.getElementById("brand-logo")) {
 }
 
 document.documentElement.lang = LANG;
+{
+  let before = ""; try { before = localStorage.getItem("jsbp-other-lang") || ""; } catch (e) {}
+  const all = navigator.languages || [navigator.language];
+  if (before || ("Translator" in self && all.some(l => !/^(en|mr|hi)\b/i.test(l)))) document.addEventListener("DOMContentLoaded", () => document.body.append(Object.assign(document.createElement("script"), { src: "other-languages.js?v=1" })));
+}
 SITE.onChange(() => { apply(document.body); wa.href = "https://wa.me/" + BUSINESS.whatsapp; });
 new MutationObserver(list => list.forEach(m => {
   if (m.type === "characterData") apply(m.target);
