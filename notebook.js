@@ -2,7 +2,7 @@
 // The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
 // Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=25";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=26";
 
 const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units
@@ -112,7 +112,7 @@ function pages(){
  bags.forEach(p=>{list.push(bagPage(p));if(ratesOf(p).length)list.push(ratePage(p));}); // in the open book: the bag on the left, its rates on the right
  list.push({title:"Colours",link:"index.html#colours",button:"See all colours",draw(x,b,again){
   heading(x,"Colours",b);
-  grid(x,SITE.colours.slice(0,12),250,3,222,222,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=4",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
+  grid(x,SITE.colours.slice(0,12),250,3,222,222,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=5",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
  }});
  const ready=SITE.styles.map(s=>{const d=SITE_DESIGNS[s.design];return d&&{caption:s.caption,src:d.look?"book-look-"+d.look+".webp":d.src};}).filter(s=>s?.src).slice(0,6);
  if(ready.length)list.push({title:"Ready designs",link:"product.html?id=d-cut#customizer",button:"Design your bag",draw(x,b,again){

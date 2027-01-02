@@ -31,16 +31,24 @@
       if (rule.cssRules) fitRules(rule.cssRules);
     }
   };
+  // a <picture> chooses its file by the same width rules, so a phone must not get the wide photo
+  const fitPictures = () => {
+    for (const source of document.querySelectorAll("picture source[media]")) {
+      if (!saved.has(source)) saved.set(source, source.media);
+      const media = scaled(saved.get(source)); if (source.media !== media) source.media = media;
+    }
+  };
   const fit = () => {
     const next = wanted();
     if (Math.abs(next - factor) < .02) return;
     factor = window.phoneFit = next;
     root.style.zoom = next === 1 ? "" : next;
     root.classList.toggle("phone-fit", next > 1);
-    for (const sheet of document.styleSheets) { try { fitRules(sheet.cssRules); } catch (e) { /* a font sheet from another site */ } }
+    for (const sheet of document.styleSheets) { try { fitRules(sheet.cssRules); } catch (e) { /* a font sheet from another site */ } }    fitPictures();
   };
   window.phoneFit = 1;
   window.matchMedia = query => nativeMatch(/width/.test(query) ? scaled(query) : query);
   fit();
+  document.addEventListener("DOMContentLoaded", fitPictures);
   if (window.screen.orientation) screen.orientation.addEventListener("change", () => setTimeout(fit, 250));
 })();

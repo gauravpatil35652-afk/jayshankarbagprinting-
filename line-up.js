@@ -1,8 +1,9 @@
 // The top of the home page: 3D bags hang on a steel rail that runs away from the visitor. The next bag comes in from the right,
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=25";
-import {shop} from "./rail-shop.js?v=1";
+import {makeBag,disposeBag,addLights} from "./bag-models.js?v=26";
+import {shopPrint,namesReady} from "./shop-names.js?v=1";
+import {shop} from "./rail-shop.js?v=2";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the first colour hangs on the rail, the others are shown beside it
@@ -21,13 +22,13 @@ function show(i){
  const name=$("line-name"),n=$("line-number"),go=$("line-go"),row=$("line-side");
  name.textContent=p.name;n.textContent=(i+1)+" / "+looks.length;go.href=link(p,colour);
  row.replaceChildren(...side.map((c,k)=>{const a=document.createElement("a"),img=new Image(110,121),s=document.createElement("span"),file=c.toLowerCase().replace(/ /g,"-");
-  a.href=link(p,c);a.onclick=e=>{e.preventDefault();shop.open(p,c);};a.style.setProperty("--k",k);img.alt="";img.decoding="async";img.src="line-"+p.shape+"-"+file+".webp";img.onerror=()=>{img.src="book-"+p.shape+".webp";};s.textContent=c;a.append(img,s);return a;}));
+  a.href=link(p,c);a.onclick=e=>{e.preventDefault();shop.open(p,c);};a.style.setProperty("--k",k);img.alt="";img.decoding="async";img.src="line-"+p.shape+"-"+file+".webp?v=2";img.onerror=()=>{img.src="book-"+p.shape+".webp";};s.textContent=c;a.append(img,s);return a;}));
  if(!calm)for(const el of [name,n]){el.classList.remove("roll");void el.offsetWidth;el.classList.add("roll");}
 }
 
 const rested=()=>new Promise(r=>setTimeout(r)); // lets taps and scrolling through between two heavy jobs
 async function start(){
- await Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]);
+ await Promise.race([namesReady,new Promise(r=>setTimeout(r,2500))]);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.outputColorSpace=THREE.SRGBColorSpace;
  const phone=innerWidth<861,weak=phone&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);
  let sharp=Math.min(devicePixelRatio||1,weak?1.5:2);renderer.setPixelRatio(sharp);
@@ -49,8 +50,8 @@ async function start(){
  const smap=new THREE.CanvasTexture(sc),sgeo=new THREE.PlaneGeometry(2.7,1.5);
 
  let deep=4.7,hung=[],pos=0,speed=0,goal=null,dirty=true;
- function build(shape,hex,res){
-   const swing=new THREE.Group(),holder=new THREE.Group(),bag=makeBag(THREE,shape,hex,{shop:true,res}),{top,floor}=bag.userData,k=2.72/(top-floor); // all bags are about equally long on the rail
+ function build(shape,hex,res,colour){
+   const swing=new THREE.Group(),holder=new THREE.Group(),bag=makeBag(THREE,shape,hex,{...shopPrint(shape,colour),both:true,res}),{top,floor}=bag.userData,k=2.72/(top-floor); // all bags are about equally long on the rail
    const wide=WIDE[shape],drop=wide?.36:.3;
    holder.add(bag);holder.scale.setScalar(k);holder.rotation.y=-.2;
    const grip=shape==="d-cut"?.2:wide?.05:.035;bag.position.y-=top-grip; // where the hook takes the bag
@@ -65,8 +66,8 @@ async function start(){
  let order=0;const away=list=>{for(const h of list){disposeBag(h.holder);h.mover.removeFromParent();h.shadow.material.dispose();}};
  async function hang(){
   const mine=++order,list=[];
-  for(const {p,hex} of looks){
-   const mover=new THREE.Group(),{swing,holder}=build(p.shape,hex,phone?640:1024);
+  for(const {p,hex,colour} of looks){
+   const mover=new THREE.Group(),{swing,holder}=build(p.shape,hex,phone?640:1024,colour);
    mover.add(swing);
    const shadow=new THREE.Mesh(sgeo,new THREE.MeshBasicMaterial({map:smap,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;mover.add(shadow);shadow.position.y=-RAIL-1.42;
    list.push({mover,swing,holder,shadow,a:0,v:0,up:0,side:Math.random()*6});await rested();
@@ -131,7 +132,7 @@ async function start(){
  const room=new THREE.Scene(),eye=new THREE.PerspectiveCamera(30,1,.1,60),beam=rail.clone();room.add(beam);addLights(THREE,room,renderer);renderer.shadowMap.enabled=false;room.onBeforeRender=()=>{};
  const still=document.createElement("canvas");still.className="line-still";
  shop.studio={
-  show(host,shape,hex){
+  show(host,shape,hex,colour){
    if(!guest){
     renderer.render(scene,camera);still.width=el.width;still.height=el.height;still.getContext("2d",{willReadFrequently:true}).drawImage(el,0,0);el.replaceWith(still);host.append(el);over=-1;goal=null;pos=Math.round(pos);
     guest={turn:-.1,a:0,v:0,grip:null,one:null,
@@ -139,7 +140,7 @@ async function start(){
      draw(dt){const g=this;g.v+=(-26*g.a-2.3*g.v)*dt;g.a+=g.v*dt;if(calm)g.a=0;else if(!g.grip)g.turn+=dt*.35;g.one.swing.setRotationFromAxisAngle(swingAxis,g.a);g.one.holder.rotation.y=g.one.hangs.rotation.y=g.turn;renderer.render(room,eye);}};
    }
    if(guest.one){disposeBag(guest.one.holder);guest.one.swing.removeFromParent();}
-   guest.one=build(shape,hex,phone?640:1024);guest.one.swing.position.y=RAIL;guest.v=1.5;room.add(guest.one.swing);guest.size();guest.draw(0);
+   guest.one=build(shape,hex,phone?640:1024,colour);guest.one.swing.position.y=RAIL;guest.v=1.5;room.add(guest.one.swing);guest.size();guest.draw(0);
   },
   shot(){if(!guest)return null;guest.a=0;guest.turn=-.2;beam.visible=false;guest.draw(0);beam.visible=true;const c=document.createElement("canvas");c.width=el.width;c.height=el.height;c.getContext("2d").drawImage(el,0,0);return c;},
   close(){if(!guest)return;disposeBag(guest.one.holder);guest.one.swing.removeFromParent();guest=null;still.replaceWith(el);resize();last=performance.now();place(last);renderer.render(scene,camera);}
@@ -154,7 +155,7 @@ async function start(){
  let first=true;SITE.onChange(()=>{if(first){first=false;return;}const key=looks.map(l=>l.p.id+l.hex).join();list();if(!looks.length)return;if(looks.map(l=>l.p.id+l.hex).join()!==key){pos=0;goal=null;hang();}now=-1;show(front());});
  el.addEventListener("bags:back",()=>{dirty=true;});
  requestAnimationFrame(tick);
- setTimeout(()=>looks.forEach(l=>l.side.forEach(c=>{new Image().src="line-"+l.p.shape+"-"+c.toLowerCase().replace(/ /g,"-")+".webp";})),2500); // so that the colours are there at once
+ setTimeout(()=>looks.forEach(l=>l.side.forEach(c=>{new Image().src="line-"+l.p.shape+"-"+c.toLowerCase().replace(/ /g,"-")+".webp?v=2";})),2500); // so that the colours are there at once
  window.lineUp={to,get state(){return {front:front(),n:looks.length,moving:!!goal,paused,over,guest:!!guest,tilt:hung.map(h=>+h.a.toFixed(3))};}};
 }
 list();

@@ -209,9 +209,10 @@ export const contrast=(a,b)=>{const p=lum(a),q=lum(b);return (Math.max(p,q)+.05)
 function drawDesign(x,H,style,cloth,d){
  const {layout,ink,accent,font}=d,top=H*(style==="u-cut"?.375:style==="drawstring"?.2:style.startsWith("d-cut")?.19:.09),end=H*.95;
  const weight=/Anton|Yatra/.test(font.split(",")[0])?"":"700 ",small="700 ",width=(t,px,w,f)=>{x.font=w+px+"px "+f;return x.measureText(t).width;};
- // text that shrinks, or breaks at a space, to fit its width
+ // text that shrinks, or breaks at a space, to fit its width; \u00a0 keeps two words together, but many Marathi fonts have no width for it
+ const joined=t=>t.replace(/\u00a0/g," ");
  const words=(value,size,max,lines,w,f,colour,lead=1.16)=>{
-  const list=value.split(/\s+/);const one=Math.min(size,size*max/width(value,size,w,f));let best=[value],px=one;
+  const list=value.split(/[ \t\n]+/).map(joined);value=joined(value);const one=Math.min(size,size*max/width(value,size,w,f));let best=[value],px=one;
   if(lines>1)for(let i=1;i<list.length;i++){const two=[list.slice(0,i).join(" "),list.slice(i).join(" ")],q=Math.min(size,...two.map(t=>size*max/width(t,size,w,f)));if(q>Math.max(px,one*1.25)){px=q;best=two;}}
   px=Math.max(px,16);return {h:best.length*px*lead,draw:()=>{x.fillStyle=colour;x.font=w+px+"px "+f;best.forEach((t,i)=>x.fillText(t,0,(i+.5)*px*lead+px*.04,max));}};
  };
@@ -250,7 +251,7 @@ function drawDesign(x,H,style,cloth,d){
   x.save();x.beginPath();x.arc(256,cy,r-19,0,7);x.clip();stack([inside],cy-r+22,cy+r-22);x.restore();
   stack([name(100),line(38,accent),phone(50),address(31)],cy+r+14,end,8);
  }else if(layout==="pattern"){
-  const word=d.name||d.line||"★";x.save();x.globalAlpha=.2;x.fillStyle=ink;x.font=weight+"26px "+font;const step=Math.max(110,x.measureText(word).width+34);
+  const word=joined(d.name||d.line||"★");x.save();x.globalAlpha=.2;x.fillStyle=ink;x.font=weight+"26px "+font;const step=Math.max(110,x.measureText(word).width+34);
   for(let row=0;row*54<H+60;row++)for(let px=(row%2)*step/2-step;px<512+step;px+=step){x.save();x.translate(px,row*54);x.rotate(-.32);x.fillText(word,0,0);x.restore();}x.restore();
   const a=top+4,b=end-10;x.fillStyle=cloth;x.beginPath();x.roundRect(52,a,408,b-a,22);x.fill();x.strokeStyle=ink;x.lineWidth=5;x.stroke();
   stack([logo(only,300),name(104,360),line(36,accent,340),rule(),address(29,ink,350),phone(46)],a+18,b-18,16);
