@@ -466,4 +466,10 @@ body .row .cart-logo .cart-add{display:inline-flex!important;width:auto!importan
 .biz-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .biz-links a{display:inline-flex;align-items:center;min-height:46px;padding:0 16px!important;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--on)!important;font-weight:600;text-decoration:none!important}
 @media(max-width:760px){.biz-top>.wrap{grid-template-columns:minmax(0,1fr)}.biz-top figure img{height:230px!important}.biz-sizes :is(td,th){padding:10px 8px!important}}
+.lang-offer{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px;background:#10291d;color:#fff}
+.lang-offer button{flex:none;width:auto!important;min-height:44px!important;padding:0 20px!important;border:0;border-radius:22px;background:#fff!important;color:#10291d!important;font:600 1.05rem Hind,sans-serif;cursor:pointer}
+.lang-offer button+button{width:44px!important;padding:0!important;background:transparent!important;color:#fff!important;font-size:1.5rem}
+.lang-offer button:disabled{opacity:.75}
+.lang{max-width:8.5em}
+@media print{.lang-offer{display:none}}
 }

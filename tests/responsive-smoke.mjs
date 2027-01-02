@@ -100,6 +100,13 @@ try {
   }
 
   // End-to-end luxury catalogue quote hand-off includes all chosen specifications.
+  // the first visit opens in the language of the browser, English when the site does not speak it
+  for (const [locale, want] of [["mr-IN", "mr"], ["hi-IN", "hi"], ["en-IN", "en"], ["ta-IN", "en"]]) {
+    const visitor = await browser.newContext({ locale }), first = await visitor.newPage();
+    await first.goto(url("contact.html"), { waitUntil: "domcontentloaded" });
+    check(await first.evaluate(() => document.documentElement.lang) === want, `Language: a ${locale} browser did not open in ${want}`);
+    await visitor.close();
+  }
   const catalogueContext = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
   const catalogue = await catalogueContext.newPage();
   await catalogue.goto(url("catalogue.html"), { waitUntil: "networkidle" });

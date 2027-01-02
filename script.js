@@ -64,7 +64,7 @@ if (form) {
 
 // Site-wide dark mode toggle (light by default).
 const themeButton = document.createElement("button");
-themeButton.id = "theme-toggle";
+themeButton.id = "theme-toggle"; themeButton.translate = false; themeButton.classList.add("notranslate");
 themeButton.type = "button";
 themeButton.setAttribute("aria-label", "Toggle dark mode");
 let savedTheme = "";
