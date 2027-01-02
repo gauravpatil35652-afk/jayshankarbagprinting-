@@ -202,6 +202,17 @@ try {
   await shop.locator("select.lang").selectOption("mr");
   check(/[\u0900-\u097F]/.test(await shop.locator(".faq-section h2").innerText()), "Language: FAQ is not shown in Marathi");
   await shop.locator("select.lang").selectOption("en");
+  // the print must cover the whole side of the bag in every sharpness: once it filled only a quarter
+  const bare = await shop.evaluate(async () => {
+    const { faceCanvas } = await import("./bag-models.js?v=" + Date.now()), wrong = [];
+    for (const style of ["d-cut", "loop", "box", "side-gusset", "drawstring"]) for (const res of [512, 640, 1024]) {
+      const c = faceCanvas(style, "#1c3f94", { shop: true, res }), x = c.getContext("2d", { willReadFrequently: true });
+      for (const [u, v] of [[.03, .97], [.97, .97], [.97, .5], [.5, .9]]) if (x.getImageData(Math.floor(c.width * u), Math.floor(c.height * v), 1, 1).data[3] < 250) { wrong.push(style + " " + res); break; }
+    }
+    return wrong;
+  });
+  check(!bare.length, "3D bag: the print does not cover the bag: " + bare.join(", "));
+
   await shop.goto(url("contact.html"), { waitUntil: "networkidle" });
   await shop.locator("#contact-pincode").fill("123");
   await shop.locator("#contact-pin button").click();
