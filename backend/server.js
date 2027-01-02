@@ -759,7 +759,7 @@ app.post("/api/admin/customers/remove", requireAdmin, async (req, res) => {
 
 // ---- website content. Everyone can read it; only the owner can change it.
 // ---- website visits. "from" is sent once a day by each phone or computer, so its total is the number of visitors.
-const VISIT_PAGES = new Set(["index", "products", "product", "catalogue", "printing", "calculator", "cart", "track", "contact", "about", "menu", "account", "privacy", "bag-printing-marathi", "bag-viewer"]);
+const VISIT_PAGES = new Set(["index", "products", "product", "catalogue", "printing", "calculator", "cart", "track", "contact", "about", "menu", "account", "privacy", "bag-printing-marathi", "bag-viewer", "cloth-shop-bags", "medical-shop-bags", "sweet-shop-bags", "grocery-shop-bags", "wedding-gift-bags"]);
 const VISIT_FROM = new Set(["direct", "google", "facebook", "instagram", "whatsapp", "other"]);
 app.post("/api/visits", limit("visit", 150, 6000), async (req, res) => {
   const page = String(req.body?.page ?? ""), bag = String(req.body?.bag ?? ""), from = String(req.body?.from ?? "");
